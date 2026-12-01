@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clickKind, clickLabel, contentLinks } from "../src/lib/clicks";
+import { clickKind, clickLabel, contentLinks, matchLink } from "../src/lib/clicks";
 import { LandingContent } from "../src/lib/landing";
 import { asShopperSees, TEST_PACKS, testContent, testPictures, testWineName, withTestPictures } from "../src/lib/winery-tests";
 import { ownSite } from "../src/lib/ai/winery";
@@ -35,7 +35,8 @@ test("contentLinks lists every link a page shows, once, with its words", () => {
   };
   const links = contentLinks(content);
   const urls = links.map((l) => l.url);
-  assert.equal(new Set(urls).size, urls.length, "each link once");
+  const pairs = links.map((l) => `${l.url} ${l.label}`);
+  assert.equal(new Set(pairs).size, pairs.length, "each button once");
   assert.ok(urls.includes("tel:7075550100"));
   assert.ok(!urls.some((u) => u.startsWith("javascript") || u.startsWith("/")));
   // The family of wines, the site links and the three quick buttons are all there, with their words.
@@ -93,4 +94,16 @@ test("withTestPictures puts the bottle up top and the winery above its family of
 test("clickKind reads shop addresses when the button's words don't say", () => {
   assert.equal(clickKind("All our wines", "https://robertmondaviwinery.com/collections/our-wines"), "shop");
   assert.equal(clickKind("", "https://x.com/products/e-gift-card"), "gifts");
+});
+
+test("a tap counts for the button the shopper pressed, even when two buttons share a page", () => {
+  const pack = TEST_PACKS.find((p) => p.key === "mondavi")!;
+  const links = contentLinks(testContent(pack, 0));
+  const shopUrl = "https://robertmondaviwinery.com/collections/our-wines";
+  const sharing = links.filter((l) => l.url === shopUrl);
+  assert.ok(sharing.length >= 2, "several buttons lead to the shop");
+  assert.equal(matchLink(links, shopUrl, "Go to webstore")?.label, "Go to webstore");
+  assert.equal(matchLink(links, shopUrl, "Shop →")?.label, "Shop");
+  assert.ok(matchLink(links, shopUrl, ""), "falls back to a link with that address");
+  assert.equal(matchLink(links, "https://evil.example/", "Shop"), null);
 });

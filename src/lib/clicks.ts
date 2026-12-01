@@ -70,7 +70,8 @@ function linkHref(url: string, kind: unknown): string {
 }
 
 /**
- * Every link a page shows a shopper, with the words on it: the quick buttons, section links, shop
+ * Every link a page shows a shopper, with the words on it (one entry per button, so two buttons to the
+ * same page are both listed): the quick buttons, section links, shop
  * buttons, family-of-wines links and so on. Walks the whole content so new link fields are counted
  * without changes here. Pictures (/media/...) are not links and are skipped.
  */
@@ -81,14 +82,29 @@ export function contentLinks(content: LandingContent): PageLink[] {
     if (!value || typeof value !== "object") return;
     const obj = value as Record<string, unknown>;
     const url = typeof obj.url === "string" ? linkHref(obj.url, obj.kind) : "";
-    if (trackableUrl(url) && !out.has(url)) {
-      const label = [obj.label, obj.name, obj.title].find((v): v is string => typeof v === "string" && v.trim() !== "");
-      out.set(url, { label: (label ?? "").trim(), url });
+    if (trackableUrl(url)) {
+      const label = ([obj.label, obj.name, obj.title].find((v): v is string => typeof v === "string" && v.trim() !== "") ?? "").trim();
+      // Two buttons can lead to the same page ("Shop" and "Go to webstore"); each keeps its own words.
+      if (!out.has(`${url}\n${label}`)) out.set(`${url}\n${label}`, { label, url });
     }
     for (const [key, child] of Object.entries(obj)) if (key !== "url") walk(child);
   };
   walk(content);
   return [...out.values()];
+}
+
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * The page's link a shopper tapped: one with that address, preferring the one whose words match the
+ * words on the tapped button (several buttons can share an address). Null if the page has no such link.
+ */
+export function matchLink(links: PageLink[], url: string, tappedText = ""): PageLink | null {
+  const same = links.filter((l) => l.url === url.trim());
+  if (!same.length) return null;
+  const text = squash(tappedText);
+  const named = same.filter((l) => l.label && text.includes(squash(l.label)));
+  return named.sort((a, b) => b.label.length - a.label.length)[0] ?? same[0];
 }
 
 /** Short name to store for a click: the words on the button, or the site and page it went to. */

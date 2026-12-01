@@ -15,7 +15,8 @@ export function ClickTracker({ slug, tagCode }: { slug: string; tagCode?: string
       const href = a.getAttribute("href") ?? "";
       if (!/^(https?:|mailto:|tel:)/i.test(href)) return;
       if (/^https?:/i.test(href) && new URL(href, location.href).origin === location.origin) return;
-      const body = JSON.stringify({ slug, url: href, tag: tagCode ?? null });
+      const text = (a.innerText || a.getAttribute("aria-label") || "").trim().slice(0, 200);
+      const body = JSON.stringify({ slug, url: href, tag: tagCode ?? null, text });
       try {
         if (!navigator.sendBeacon?.("/api/click", new Blob([body], { type: "text/plain" }))) {
           void fetch("/api/click", { method: "POST", body, keepalive: true });
