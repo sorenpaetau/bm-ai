@@ -89,3 +89,8 @@ test("withTestPictures puts the bottle up top and the winery above its family of
   assert.equal(family.images?.[0]?.url, "/media/w");
   assert.equal(family.sitePhoto, undefined);
 });
+
+test("clickKind reads shop addresses when the button's words don't say", () => {
+  assert.equal(clickKind("All our wines", "https://robertmondaviwinery.com/collections/our-wines"), "shop");
+  assert.equal(clickKind("", "https://x.com/products/e-gift-card"), "gifts");
+});

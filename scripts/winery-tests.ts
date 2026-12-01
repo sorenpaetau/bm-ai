@@ -190,25 +190,35 @@ function pick<T>(rand: () => number, items: T[], weight: (t: T) => number = () =
 }
 
 /** How likely a shopper is to tap each kind of button, for made-up clicks. */
-const KIND_WEIGHT: Record<string, number> = { shop: 10, gifts: 5, club: 4, visit: 3, find: 2, contact: 1, other: 1 };
+const KIND_WEIGHT: Record<string, number> = { shop: 10, gifts: 6, club: 5, visit: 3, find: 2, contact: 1, other: 1 };
+/** Made-up clicks carry this in their visitor id; a new value replaces older made-up clicks on the next deploy. */
+const SAMPLE_CLICKS = "sample3";
+
+/** True when the company's made-up clicks are the current kind (older ones are removed so they're redone). */
+async function sampleClicksCurrent(companyId: string): Promise<boolean> {
+  const [current] = await sql`SELECT 1 FROM link_clicks WHERE company_id = ${companyId} AND visitor_id LIKE ${SAMPLE_CLICKS + "-%"} LIMIT 1`;
+  if (current) return true;
+  await sql`DELETE FROM link_clicks WHERE company_id = ${companyId} AND visitor_id LIKE 'sample%'`;
+  return false;
+}
 
 async function seedSampleNumbers(pack: TestPack, companyId: string) {
   const [flag] = await sql<{ sampleNumbers: boolean }[]>`SELECT sample_numbers FROM companies WHERE id = ${companyId}`;
   if (!flag?.sampleNumbers) return;
-  const [has] = await sql`SELECT 1 FROM taps WHERE company_id = ${companyId} LIMIT 1`;
-  if (has) return;
+  const [hasTaps] = await sql`SELECT 1 FROM taps WHERE company_id = ${companyId} LIMIT 1`;
+  const clicksCurrent = await sampleClicksCurrent(companyId);
+  if (hasTaps && clicksCurrent) return;
   const products = await sql<{ id: string; content: unknown }[]>`
     SELECT id, content FROM products WHERE company_id = ${companyId} AND sku LIKE 'BM-TEST-%' ORDER BY sku`;
   if (!products.length) return;
-  await seedActivity({ seed: pack.key, companyId, products, days: 90, perDay: 9 });
+  await seedActivity({ seed: pack.key, companyId, products, days: 90, perDay: 9, clicksOnly: Boolean(hasTaps) });
 }
 
 /** Ridgeline Cellars (the fictional demo) gets made-up button clicks once, to match its made-up taps. */
 async function seedDemoClicks() {
   const [company] = await sql<{ id: string }[]>`SELECT id FROM companies WHERE name = ${DEMO_COMPANY.name}`;
   if (!company) return;
-  const [has] = await sql`SELECT 1 FROM link_clicks WHERE company_id = ${company.id} LIMIT 1`;
-  if (has) return;
+  if (await sampleClicksCurrent(company.id)) return;
   const products = await sql<{ id: string; content: unknown }[]>`
     SELECT id, coalesce(published_content, content) AS content FROM products WHERE company_id = ${company.id} AND status = 'published'`;
   if (!products.length) return;
@@ -264,13 +274,16 @@ async function seedActivity(o: {
       }
       // About 4 in 10 shoppers tap a button on to the winery's website.
       if (page.links.length && rand() < 0.42) {
-        const link: PageLink = pick(rand, page.links, (l) => KIND_WEIGHT[clickKind(clickLabel(l), l.url)] ?? 1);
+        // Pick what the shopper wanted first (shop, gift sets, club...), then one of the page's buttons for it.
+        const kinds = [...new Set(page.links.map((l) => clickKind(clickLabel(l), l.url)))];
+        const kind = pick(rand, kinds, (k) => KIND_WEIGHT[k] ?? 1);
+        const link: PageLink = pick(rand, page.links.filter((l) => clickKind(clickLabel(l), l.url) === kind));
         const label = clickLabel(link);
         clicks.push({
           product_id: page.id,
           company_id: o.companyId,
           tag_code: null,
-          visitor_id: visitor,
+          visitor_id: `${SAMPLE_CLICKS}-${o.seed}-${visitorNo}`,
           label,
           url: link.url,
           kind: clickKind(label, link.url),

@@ -28,7 +28,7 @@ const KIND_WORDS: [ClickKind, RegExp][] = [
   ["gifts", /\bgift/],
   ["club", /\b(club|member|membership|belong|fellowship|allocation|society)\b/],
   ["find", /\b(locator|finder|find (our wines|near|locally|it)|where to buy|stores?)\b|find-our-wines|find-near|wine-finder|locally/],
-  ["shop", /\b(shop|store|webstore|buy|order|wines? for sale|collection)\b/],
+  ["shop", /\b(shop|store|webstore|buy|order|wines? for sale|collections?|products?)\b/],
   ["visit", /\b(visit|tasting|tour|events?|reserve a|reservations?|experiences?|weddings?)\b/],
 ];
 
