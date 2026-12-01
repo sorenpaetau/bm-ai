@@ -9,3 +9,15 @@ if (!url) {
   process.exit(0);
 }
 execSync("tsx scripts/migrate.ts && tsx scripts/seed.ts && tsx scripts/stripe-webhook.ts", { stdio: "inherit", env: { ...process.env, DATABASE_URL: url } });
+
+// Jens's five-winery test pages (scripts/winery-tests.ts). Best effort: it copies pictures from the
+// wineries' websites, and a slow or unreachable site must never stop the deploy.
+try {
+  execSync("node --conditions=react-server --import tsx scripts/winery-tests.ts", {
+    stdio: "inherit",
+    env: { ...process.env, DATABASE_URL: url },
+    timeout: 200_000,
+  });
+} catch (err) {
+  console.warn("⚠ Winery test pages skipped this time:", err instanceof Error ? err.message : err);
+}

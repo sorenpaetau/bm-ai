@@ -74,7 +74,7 @@ function scope(f: DashboardFilter, column = "product_id") {
 }
 
 // Start of the first day in range, in REPORT_TZ, as a timestamptz.
-function rangeStart(daysBack: number) {
+export function rangeStart(daysBack: number) {
   return sql`((date_trunc('day', now() AT TIME ZONE ${REPORT_TZ}) - ${daysBack - 1}::int * interval '1 day') AT TIME ZONE ${REPORT_TZ})`;
 }
 

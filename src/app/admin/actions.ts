@@ -13,7 +13,8 @@ const id = z.uuid();
 
 export async function verifyCompany(companyId: string) {
   await requireBmAdmin();
-  await sql`UPDATE companies SET verified_at = now() WHERE id = ${id.parse(companyId)} AND verified_at IS NULL`;
+  // Test accounts for real wineries (src/lib/winery-tests) are never verified, so their pages can't go live.
+  await sql`UPDATE companies SET verified_at = now() WHERE id = ${id.parse(companyId)} AND verified_at IS NULL AND test_pack IS NULL`;
   revalidatePath("/admin");
 }
 

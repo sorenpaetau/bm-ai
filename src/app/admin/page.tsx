@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ConfirmSubmit } from "@/app/portal/_components/confirm-submit";
 import { QUOTE_STATUS } from "@/app/portal/_lib/quotes";
 import { formatShipTo, orderNumber, type OrderLine, type ShipTo } from "@/lib/checkout";
@@ -139,6 +140,12 @@ export default async function AdminPage() {
     <div className="space-y-10">
       <div>
         <h1 className="font-serif text-3xl font-medium tracking-[-0.01em] sm:text-4xl">Everything at a glance</h1>
+        <p className="mt-2 text-sm text-muted">
+          Jens’s five-winery test pages:{" "}
+          <Link href="/winery-tests" className="font-semibold text-brand underline">
+            open the test pages
+          </Link>
+        </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Stat href="#orders" n={waiting.toShip} label="paid tag orders to program and ship" />
           <Stat href="#companies" n={waiting.companies} label="companies waiting to be verified" />

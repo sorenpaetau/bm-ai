@@ -45,12 +45,14 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
   const jobs: Job[] = [];
   if (!content.hero.imageUrl && content.hero.sitePhoto) jobs.push({ key: "(hero)", ...content.hero.sitePhoto, alt: content.hero.title });
   for (const s of content.sections) {
-    if (s.type === "tab" && s.sitePhoto && !(s.images ?? []).length) jobs.push({ key: s.id, ...s.sitePhoto, alt: s.sitePhoto.alt || s.title });
+    // Website tabs (Nov 18 pages) and the picture of the winery above its family of wines (version 6).
+    if ((s.type === "tab" || s.type === "products") && s.sitePhoto && !(s.images ?? []).length)
+      jobs.push({ key: s.id, ...s.sitePhoto, alt: s.sitePhoto.alt || s.title });
   }
   const strip = (c: LandingContent): LandingContent => ({
     ...c,
     hero: { ...c.hero, sitePhoto: undefined },
-    sections: c.sections.map((s) => (s.type === "tab" ? { ...s, sitePhoto: undefined } : s)),
+    sections: c.sections.map((s) => (s.type === "tab" || s.type === "products" ? { ...s, sitePhoto: undefined } : s)),
   });
   if (!jobs.length || !opts.website) return strip(content);
 
@@ -97,13 +99,40 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
       ...content,
       hero: hero ? { ...content.hero, imageUrl: hero.url, imageSource: hero.source } : content.hero,
       sections: content.sections.map((s): Section => {
-        const pic = s.type === "tab" ? found.get(s.id) : undefined;
+        const pic = s.type === "tab" || s.type === "products" ? found.get(s.id) : undefined;
         return pic ? { ...s, images: [pic, ...(s.images ?? [])] } : s;
       }),
     });
   } catch (err) {
     console.warn("Couldn't copy pictures from the winery's website", err);
     return strip(content);
+  }
+}
+
+/**
+ * Copies one known picture from a winery's own website into our storage, the way attachSitePhotos
+ * does, when the page that shows it is already known (the five-winery test, src/lib/winery-tests).
+ * The caller checks that `page` is on the winery's own site. Returns the stored picture, marked with
+ * the page it came from, or null if it couldn't be copied. Never throws.
+ */
+export async function copySitePicture(
+  url: string,
+  opts: { companyId: string; productId?: string | null; userId?: string | null; page: string; alt: string },
+): Promise<{ url: string; alt: string; source: string } | null> {
+  try {
+    // Ask for the formats we can store, so image services don't answer with AVIF.
+    const image = await safeFetch(url, { maxBytes: DOWNLOAD_BYTES, accept: "image/webp,image/jpeg,image/png;q=0.9,*/*;q=0.1" });
+    if (!image || image.bytes.length < 4000) return null;
+    const photo = await shrink(image.bytes);
+    if (!photo) return null;
+    const [row] = await sql<{ id: string }[]>`
+      INSERT INTO uploads (company_id, product_id, uploaded_by, content_type, bytes, size_bytes, width, height)
+      VALUES (${opts.companyId}, ${opts.productId ?? null}, ${opts.userId ?? null}, ${photo.type}, ${photo.bytes}, ${photo.bytes.length}, ${photo.width || null}, ${photo.height || null})
+      RETURNING id`;
+    return { url: mediaUrl(row.id), alt: opts.alt, source: shortPage(opts.page) };
+  } catch (err) {
+    console.warn(`Couldn't copy the picture ${url}`, err);
+    return null;
   }
 }
 
