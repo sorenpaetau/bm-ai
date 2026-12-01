@@ -267,7 +267,23 @@ export function partId(title: string): string {
   );
 }
 
-export type WineryInput = { companyName: string; productName: string; description: string; website?: string | null; sku?: string | null };
+export type WineryInput = {
+  companyName: string;
+  productName: string;
+  description: string;
+  website?: string | null;
+  sku?: string | null;
+  /**
+   * The winery's other own websites, when its shop lives on a second site of its own (Caymus's wines
+   * are sold on wagnerfamilyofwine.com, its family company's site). Treated exactly like its website.
+   */
+  ownSites?: string[] | null;
+};
+
+/** True if `url` is on the winery's website or one of its other own sites. */
+export function ownSite(url: string, input: Pick<WineryInput, "website" | "ownSites">): boolean {
+  return onSite(url, input.website) || (input.ownSites ?? []).some((site) => onSite(url, site));
+}
 
 /** A safe picture address from the AI, or undefined. Only http(s) image links are kept; site-photos.ts checks the rest. */
 function photoLink(url: string | undefined): string | undefined {
@@ -316,7 +332,7 @@ export function winerySections(input: WineryInput, draft?: AiWineryDraft): Secti
   const starterRows = b.rows.map((label) => ({ label, value: rowValue(label) || (label === "Vintage" ? year : "") }));
   const siteRows = b.siteOnlyRows.map((label) => ({ label, value: rowValue(label) }));
   const extraRows = aiRows.filter((r) => ![...b.rows, ...b.siteOnlyRows].some((label) => sameLabel(label, r.label)));
-  const winePage = found?.pageUrl && onSite(found.pageUrl, input.website) ? webLink(found.pageUrl) : "";
+  const winePage = found?.pageUrl && ownSite(found.pageUrl, input) ? webLink(found.pageUrl) : "";
   const wine: Section = {
     ...(hasAi && found ? { visible: true, aiGenerated: true, reviewed: false, sources: sourcesFor(found.basis, found.pages) } : own),
     id: b.id,
@@ -335,7 +351,7 @@ export function winerySections(input: WineryInput, draft?: AiWineryDraft): Secti
 
   // The winery's family of wines, under a picture of the winery.
   const familyLinks = cleanButtons(draft?.family.links);
-  const wineryPage = draft?.winery.pageUrl && onSite(draft.winery.pageUrl, input.website) ? webLink(draft.winery.pageUrl) : "";
+  const wineryPage = draft?.winery.pageUrl && ownSite(draft.winery.pageUrl, input) ? webLink(draft.winery.pageUrl) : "";
   const winerySuggested = photoLink(draft?.winery.photoUrl);
   const family: Section = {
     ...(familyLinks.length ? { visible: true, aiGenerated: true, reviewed: false, sources: sourcesFor("brand_pages", input.website ? [input.website] : []) } : own),
@@ -369,7 +385,7 @@ export function winerySections(input: WineryInput, draft?: AiWineryDraft): Secti
  * picture address the AI saw there. Undefined if the AI found no page for it on the site.
  */
 export function wineSitePhoto(input: WineryInput, draft?: AiWineryDraft): { page: string; suggested?: string } | undefined {
-  const page = draft?.wine.pageUrl && onSite(draft.wine.pageUrl, input.website) ? webLink(draft.wine.pageUrl) : "";
+  const page = draft?.wine.pageUrl && ownSite(draft.wine.pageUrl, input) ? webLink(draft.wine.pageUrl) : "";
   if (!page) return undefined;
   const suggested = photoLink(draft?.wine.photoUrl);
   return { page, ...(suggested ? { suggested } : {}) };
@@ -393,10 +409,10 @@ export function wineryHeroExtras(draft?: AiWineryDraft): { price?: string; price
 export function wineryButtons(input: WineryInput, draft?: AiWineryDraft): LandingContent["buttons"] {
   const buttons: LandingContent["buttons"] = [];
   const shop = draft?.shopUrl ? webLink(draft.shopUrl) : "";
-  if (shop && onSite(shop, input.website)) buttons.push({ label: "Go to webstore", url: shop, style: "primary", kind: "shopify", slot: "webstore" });
+  if (shop && ownSite(shop, input)) buttons.push({ label: "Go to webstore", url: shop, style: "primary", kind: "shopify", slot: "webstore" });
   const site = input.website ? webLink(input.website) : "";
   if (site) buttons.push({ label: "Go to website", url: site, style: "secondary", kind: "link", slot: "website" });
   const contact = draft?.contactUrl ? webLink(draft.contactUrl) : "";
-  if (contact && onSite(contact, input.website)) buttons.push({ label: "Contact us", url: contact, style: "secondary", kind: "link", slot: "contact" });
+  if (contact && ownSite(contact, input)) buttons.push({ label: "Contact us", url: contact, style: "secondary", kind: "link", slot: "contact" });
   return buttons;
 }

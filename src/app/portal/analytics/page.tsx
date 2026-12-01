@@ -17,6 +17,7 @@ import {
   type Breakdown,
 } from "@/lib/analytics";
 import { requireUser } from "@/lib/auth";
+import { CLICK_KIND_LABELS, getClicksByKind, getTopButtons, hasSampleNumbers, type ClickTotals, type TopButton } from "@/lib/clicks";
 import { isUuid, listProducts } from "@/lib/tags";
 import { formatDate, PageHeader } from "../tags/_components/page-header";
 import { DailyChart } from "./_components/daily-chart";
@@ -34,13 +35,16 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const productId = sp.product && isUuid(sp.product) && products.some((p) => p.id === sp.product) ? sp.product : null;
   const filter = { companyId: user.companyId, productId, days };
 
-  const [totals, daily, cities, devices, topProducts, optins] = await Promise.all([
+  const [totals, daily, cities, devices, topProducts, optins, clicks, topButtons, sample] = await Promise.all([
     getTotals(filter),
     getDaily(filter),
     getTopCities(filter),
     getDevices(filter),
     productId ? Promise.resolve([] as Breakdown[]) : getTopProducts(filter),
     getOptins(filter, 10),
+    getClicksByKind(filter),
+    getTopButtons(filter),
+    hasSampleNumbers(user.companyId),
   ]);
   const scale = niceScale(Math.max(0, ...daily.map((d) => d.taps)));
   const change = percentChange(totals.taps, totals.previousTaps);
@@ -59,6 +63,13 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         title="Analytics"
         intro="Who is tapping your tags, where, and how many sign up. A “tap” is one NFC tap or QR scan. Visitors are counted once per phone."
       />
+
+      {sample && (
+        <p className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <span className="font-semibold">Sample numbers.</span> These taps, button clicks and sign-ups are made up to show
+          how this page works. Real numbers start the day your tags go on bottles.
+        </p>
+      )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <ProductFilter products={products} value={productId ?? ""} days={days} />
@@ -123,6 +134,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         )}
       </Card>
 
+      <ClicksCard clicks={clicks} top={topButtons} />
+
       {totals.taps > 0 && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <BreakdownCard title="Where people tapped" note="City, from the phone’s internet connection" rows={cities} />
@@ -163,6 +176,64 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         )}
       </Card>
     </div>
+  );
+}
+
+// What shoppers did next: which buttons on the page they tapped to go on to the brand's own website
+// (Jens, Nov 26: "Shop, Gift Sets, Memberships").
+const MAIN_KINDS = ["shop", "gifts", "club", "visit"] as const;
+
+function ClicksCard({ clicks, top }: { clicks: ClickTotals; top: TopButton[] }) {
+  const total = clicks.reduce((n, c) => n + c.clicks, 0);
+  return (
+    <Card className="p-4 sm:p-6">
+      <h2 className="text-lg font-semibold text-ink">What shoppers tapped next</h2>
+      <p className="mb-4 text-sm text-muted">
+        Buttons on your product pages that take shoppers to your own website, such as your shop, gift sets or wine club.
+      </p>
+      {total === 0 ? (
+        <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">
+          No button taps in this period yet. They appear here when a shopper taps a button on a live product page.
+        </p>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {MAIN_KINDS.map((kind) => {
+              const c = clicks.find((x) => x.kind === kind);
+              return (
+                <Tile
+                  key={kind}
+                  label={CLICK_KIND_LABELS[kind]}
+                  value={compactNumber(c?.clicks ?? 0)}
+                  note={`${(c?.visitors ?? 0).toLocaleString()} ${c?.visitors === 1 ? "shopper" : "shoppers"} · ${share(c?.clicks ?? 0, total)}% of taps`}
+                />
+              );
+            })}
+          </div>
+          {top.length > 0 && (
+            <div className="mt-6">
+              <h3 className="text-sm font-semibold text-ink">Most-tapped buttons</h3>
+              <ul className="mt-3 space-y-3">
+                {top.map((b) => (
+                  <li key={b.label} className="text-sm">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate text-ink">
+                        {b.label}
+                        <span className="text-muted"> · {CLICK_KIND_LABELS[b.kind]}</span>
+                      </span>
+                      <span className="font-medium text-ink tabular-nums">{b.clicks.toLocaleString()}</span>
+                    </div>
+                    <div className="mt-1 h-1.5 rounded-full bg-paper">
+                      <div className="h-1.5 rounded-full bg-brand" style={{ width: `${(b.clicks / Math.max(1, top[0].clicks)) * 100}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
 

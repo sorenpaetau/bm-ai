@@ -25,10 +25,10 @@ import { readUpload, uploadIdFromUrl } from "@/lib/uploads";
 
 export type ActionState = { error?: string; ok?: string; values?: Record<string, string> };
 
-type Company = { name: string; vertical: Vertical; website: string | null; verifiedAt: Date | null };
+type Company = { name: string; vertical: Vertical; website: string | null; verifiedAt: Date | null; testPack: string | null };
 
 async function currentCompany(companyId: string) {
-  const [company] = await sql<Company[]>`SELECT name, vertical, website, verified_at FROM companies WHERE id = ${companyId}`;
+  const [company] = await sql<Company[]>`SELECT name, vertical, website, verified_at, test_pack FROM companies WHERE id = ${companyId}`;
   return company;
 }
 
@@ -386,6 +386,8 @@ export async function publish(productId: string, content: unknown, approved = fa
   await sql`UPDATE products SET content = ${sql.json(parsed.data)}, updated_at = now() WHERE id = ${productId}`;
   // B&M.ai staff build pages for a winery, but only the winery approves and publishes them (Jens, Nov 18).
   if (user.staff) return { error: `Only ${company.name} can approve and publish this page. Your changes are saved; hand the page over from the admin page.` };
+  // The five-winery test: real wineries that haven't signed up. Their pages are never published.
+  if (company.testPack) return { error: `This is a test page for ${company.name}. Test pages can't go live until ${company.name} signs up and approves them.` };
   const blockers = publishBlockers(parsed.data, Boolean(company.verifiedAt));
   if (blockers.length) return { error: blockers[0] };
   if (!approved) return { error: "Tick the box to confirm you've checked the page and approve it." };

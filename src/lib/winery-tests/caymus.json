@@ -1,0 +1,188 @@
+{
+  "key": "caymus",
+  "company": {
+    "name": "Caymus Vineyards",
+    "website": "https://www.caymus.com/",
+    "ownSites": ["https://www.wagnerfamilyofwine.com/"],
+    "city": "Rutherford",
+    "state": "CA"
+  },
+  "readOn": "2026-12-01",
+  "catalog": [
+    { "name": "2024 Caymus Vineyards Napa Valley Cabernet Sauvignon", "pageUrl": "https://www.wagnerfamilyofwine.com/product/2024-caymus-vineyards-napa-valley-cabernet-sauvignon" },
+    { "name": "2023 Caymus Vineyards California Cabernet Sauvignon", "pageUrl": "https://www.wagnerfamilyofwine.com/product/2023-caymus-vineyards-california-cabernet-sauvignon" },
+    { "name": "2021 Caymus Vineyards Special Selection Cabernet Sauvignon", "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-special-selection-cabernet-sauvignon" },
+    { "name": "2021 Mead Ranch Zinfandel", "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-mead-ranch-zinfandel" },
+    { "name": "2021 Butala Vineyard Zinfandel", "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-butala-vineyard-zinfandel" },
+    { "name": "2021 Balestra-Siebe Zinfandel", "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-balestra-siebe-zinfandel" },
+    { "name": "2021 Coin Flip Ranch Zinfandel", "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-coin-flip-zinfandel" },
+    { "name": "2019 Honor Flight Napa Valley Cabernet Sauvignon", "pageUrl": "https://www.wagnerfamilyofwine.com/product/2019-caymus-vineyards-honor-flight-napa-valley-cabernet-sauvignon" }
+  ],
+  "shared": {
+    "winery": {
+      "pageUrl": "https://www.caymus.com/",
+      "photoUrl": "https://www.caymus.com/wp-content/uploads/2022/04/3_Caymus_Header_Caymus_Vineyards_1900x1080.jpg",
+      "photoAlt": "Caymus Vineyards in Rutherford, Napa Valley"
+    },
+    "family": {
+      "title": "Wagner Family of Wines",
+      "links": [
+        { "label": "Conundrum", "url": "http://www.conundrumwines.com/" },
+        { "label": "Mer Soleil", "url": "https://www.mersoleilwines.com/" },
+        { "label": "Emmolo", "url": "https://www.emmolowines.com/" },
+        { "label": "Red Schooner", "url": "https://www.wagnerfamilyofwine.com/wine-shop/red-schooner/" },
+        { "label": "Sea Sun", "url": "https://www.seasunvineyards.com/" },
+        { "label": "Bonanza", "url": "https://www.wagnerfamilyofwine.com/wine-shop/bonanza/" },
+        { "label": "Caymus-Suisun", "url": "https://www.caymus-suisun.com/" }
+      ]
+    },
+    "siteLinks": [
+      { "label": "Shop Caymus", "url": "https://www.wagnerfamilyofwine.com/wine-shop/caymus/" },
+      { "label": "Our History", "url": "https://www.caymus.com/#history" },
+      { "label": "Come Visit", "url": "https://www.wagnerfamilyofwine.com/come-visit/" },
+      { "label": "Videos", "url": "https://www.wagnerfamilyofwine.com/videos/" },
+      { "label": "Gift Sets", "url": "https://www.wagnerfamilyofwine.com/gift-sets/" },
+      { "label": "Wine Locator", "url": "https://www.wagnerfamilyofwine.com/find-our-wines/" },
+      { "label": "Gift Cards", "url": "https://www.wagnerfamilyofwine.com/gift-cards/" },
+      { "label": "Stay in Touch", "url": "https://www.wagnerfamilyofwine.com/stay-in-touch/" }
+    ],
+    "shopUrl": "https://www.wagnerfamilyofwine.com/wine-shop/caymus/",
+    "contactUrl": "https://www.wagnerfamilyofwine.com/stay-in-touch/",
+    "optin": { "headline": "Register this bottle", "prompt": "Get Caymus news, new releases and invitations to visit us in Rutherford." }
+  },
+  "wines": [
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Napa Valley Cabernet Sauvignon",
+        "body": "Caymus has a signature style that is dark in color, with rich fruit and ripe tannins, as approachable in youth as in maturity. Grapes for this wine are farmed in a range of Napa's sub-appellations, from Coombsville to Calistoga, with fruit from the valley floor creating lushness and the hillsides providing backbone. Layered, lush aromas and flavors include cocoa, cassis and ripe berries.",
+        "items": [
+          { "label": "Grape", "value": "Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2024" },
+          { "label": "Region", "value": "Napa Valley, from Coombsville to Calistoga" }
+        ],
+        "chips": ["Cocoa", "Cassis", "Ripe berries", "Ripe tannins"],
+        "basis": "brand_pages",
+        "pages": ["https://www.wagnerfamilyofwine.com/product/2024-caymus-vineyards-napa-valley-cabernet-sauvignon"],
+        "pageUrl": "https://www.wagnerfamilyofwine.com/product/2024-caymus-vineyards-napa-valley-cabernet-sauvignon",
+        "photoUrl": "https://images.commerce7.com/caymus/images/large/2024-nv-napa-cab-1-1793837525067.png",
+        "price": "$72.00",
+        "sizes": ["750ml", "1L"]
+      }
+    },
+    {
+      "subtitle": "California",
+      "wine": {
+        "answer": "California Cabernet Sauvignon",
+        "body": "Introduced by Caymus Vineyards with the 2021 vintage, this is a California-appellation Cabernet Sauvignon: supple, dark and rich, bearing the signature hallmarks of Caymus. It is sourced from sites throughout the state with climate, soils and topography ideally suited to Cabernet, often in lesser-known areas with the potential to produce exceptional wine.",
+        "items": [
+          { "label": "Grape", "value": "Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "California" }
+        ],
+        "chips": ["Supple", "Dark fruit", "Rich"],
+        "basis": "brand_pages",
+        "pages": ["https://www.wagnerfamilyofwine.com/product/2023-caymus-vineyards-california-cabernet-sauvignon"],
+        "pageUrl": "https://www.wagnerfamilyofwine.com/product/2023-caymus-vineyards-california-cabernet-sauvignon",
+        "photoUrl": "https://images.commerce7.com/caymus/images/large/wfw-website-non-vintage-caymus-ca-cab-sauv-bottle-shot-1762203498169.jpg",
+        "price": "$55.00",
+        "sizes": ["750ml", "1L"]
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Our best barrels of Napa Cabernet",
+        "body": "Each year, we set aside the best barrels of our Cabernet Sauvignon from Napa Valley to produce Special Selection. Distinguished by extremely fine, velvety tannins and enjoyable upon release or with aging. A wine of structure with intense concentration of supple flavors and dark fruits.",
+        "items": [
+          { "label": "Grape", "value": "Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2021" },
+          { "label": "Region", "value": "Napa Valley" }
+        ],
+        "chips": ["Dark fruits", "Velvety tannins", "Structure"],
+        "basis": "brand_pages",
+        "pages": ["https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-special-selection-cabernet-sauvignon"],
+        "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-special-selection-cabernet-sauvignon",
+        "photoUrl": "https://images.commerce7.com/caymus/images/large/2021-caymus-special-selection-bottle-wfw-web-1794765357671.jpg",
+        "price": "$180.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Atlas Peak, Napa Valley",
+      "wine": {
+        "answer": "Single-vineyard Zinfandel from Atlas Peak",
+        "body": "Produced from vines first planted in the 1950s on Mead Ranch, a historic vineyard in the Atlas Peak AVA of Napa Valley, and Caymus' first single-vineyard Mead Ranch Zin. Vines sit on a ridgeline above the fog, in full sunlight, with San Francisco visible 41 miles to the south. A classic Zin character, with scents of jerky and sweet smoke, flavors of raspberry and the freshness of wet soil.",
+        "items": [
+          { "label": "Grape", "value": "Zinfandel" },
+          { "label": "Vintage", "value": "2021" },
+          { "label": "Region", "value": "Atlas Peak AVA, Napa Valley" }
+        ],
+        "chips": ["Raspberry", "Sweet smoke", "Jerky", "Wet soil"],
+        "basis": "brand_pages",
+        "pages": ["https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-mead-ranch-zinfandel"],
+        "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-mead-ranch-zinfandel",
+        "photoUrl": "https://images.commerce7.com/caymus/images/medium/2021-caymus-mead-ranch-zinfandel-bottle-shot-750ml-front-150dpi-1731354474589.png",
+        "price": "$62.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "St. Helena, Napa Valley",
+      "wine": {
+        "answer": "Our most Caymus-like Zinfandel",
+        "body": "From a vineyard named for a pioneering local family, the Butalas, who planted Zinfandel vines over 35 years ago and farmed them for generations. On the valley floor along the west edge of St. Helena, with warm, sun-filled days, the site produces a small crop. Harvested ripe, it is round, rich and soft, with notes of sweet spice and a little cocoa powder.",
+        "items": [
+          { "label": "Grape", "value": "Zinfandel" },
+          { "label": "Vintage", "value": "2021" },
+          { "label": "Region", "value": "St. Helena, Napa Valley" }
+        ],
+        "chips": ["Sweet spice", "Cocoa powder", "Round", "Soft"],
+        "basis": "brand_pages",
+        "pages": ["https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-butala-vineyard-zinfandel"],
+        "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-butala-vineyard-zinfandel",
+        "photoUrl": "https://images.commerce7.com/caymus/images/medium/2021-caymus-butala-zinfandel-bottle-shot-750ml-front-150dpi-1731353753119.png",
+        "price": "$62.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Wooden Valley, Napa Valley",
+      "wine": {
+        "answer": "Hillside Zinfandel, won on a coin flip",
+        "body": "The vineyard got its name when Caymus founder Chuck Wagner and one of his kids flipped a coin to decide if it should be planted to Cabernet or Zinfandel, and Zinfandel won. With an east-facing slope and red, rocky loam in Wooden Valley, the site is perfect for Zin. One of our more earthy Zins, with cranberry, espresso and cigar humidor, and a soft, alluring texture.",
+        "items": [
+          { "label": "Grape", "value": "Zinfandel" },
+          { "label": "Vintage", "value": "2021" },
+          { "label": "Region", "value": "Wooden Valley, Napa Valley AVA" }
+        ],
+        "chips": ["Cranberry", "Espresso", "Cigar humidor", "Earthy"],
+        "basis": "brand_pages",
+        "pages": ["https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-coin-flip-zinfandel"],
+        "pageUrl": "https://www.wagnerfamilyofwine.com/product/2021-caymus-vineyards-coin-flip-zinfandel",
+        "photoUrl": "https://images.commerce7.com/caymus/images/medium/2021-caymus-coin-flip-zinfandel-bottle-shot-750ml-front-150dpi-1731354464283.png",
+        "price": "$50.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "A Cabernet that honors our veterans",
+        "body": "Caymus, a Legacy Partner of Honor Flight, released a special bottle of Cabernet Sauvignon featuring four World War II veterans on the front label, with a significant portion of the proceeds benefiting Honor Flight. Honor Flight gives veterans all-expense paid trips to the war memorials in Washington, D.C.",
+        "items": [
+          { "label": "Grape", "value": "Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2019" },
+          { "label": "Region", "value": "Napa Valley" }
+        ],
+        "chips": [],
+        "basis": "brand_pages",
+        "pages": ["https://www.wagnerfamilyofwine.com/product/2019-caymus-vineyards-honor-flight-napa-valley-cabernet-sauvignon"],
+        "pageUrl": "https://www.wagnerfamilyofwine.com/product/2019-caymus-vineyards-honor-flight-napa-valley-cabernet-sauvignon",
+        "photoUrl": "https://images.commerce7.com/caymus/images/large/honor-flight-front-final-1794766506709.png",
+        "price": "$48.00",
+        "sizes": ["750ml"]
+      }
+    }
+  ]
+}

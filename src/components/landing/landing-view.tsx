@@ -65,12 +65,14 @@ import {
   tapNoun,
   type GenuineCheck,
 } from "./helpers";
+import { ClickTracker } from "./click-tracker";
 import { MapCard } from "./map-card";
 import { OptinForm } from "./optin-form";
 import { VideoCard } from "./video-card";
 
 // The consumer landing page, rendered from LandingContent. Used by the live page at /p/[slug] and by
-// the portal editor's preview. It has no side effects: no age gate, tap logging or cookies here.
+// the portal editor's preview. It has no side effects: no age gate, tap logging or cookies here (on a
+// live page, ClickTracker counts taps on links that leave it).
 // With `preview`, the opt-in form is switched off and AI sections awaiting review are shown and badged.
 //
 // Everything is themed from the brand's two colors (--lp-*), and decoration is CSS and inline SVG
@@ -121,6 +123,7 @@ export function LandingView({
 
   return (
     <div style={style} className="min-h-dvh bg-[var(--lp-page)] text-ink sm:py-8">
+      {!preview && slug && <ClickTracker slug={slug} tagCode={tagCode} />}
       {preview && (
         <div className="sticky top-0 z-40 bg-amber-300 px-4 py-1.5 text-center text-xs font-semibold text-amber-950">
           Preview: this is how consumers will see the page

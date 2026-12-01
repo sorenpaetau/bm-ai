@@ -1,0 +1,314 @@
+import { sql } from "../src/lib/db";
+import { copySitePicture } from "../src/lib/ai/site-photos";
+import { shortPage } from "../src/lib/ai/winery";
+import { clickKind, clickLabel, contentLinks, type PageLink } from "../src/lib/clicks";
+import { slugify } from "../src/lib/codes";
+import { DEMO_COMPANY } from "../src/lib/demo";
+import { LandingContent } from "../src/lib/landing";
+import {
+  TEST_PACKS,
+  testContent,
+  testPictures,
+  testSku,
+  testWineName,
+  withTestPictures,
+  type StoredPicture,
+  type TestPack,
+} from "../src/lib/winery-tests";
+
+// Stores Jens's five-winery test (src/lib/winery-tests) in the database, on every deploy:
+//
+// - one account per winery, started by B&M (started_by_bm) and never verified, so nothing can go live;
+// - one draft page per wine, built by the same page builder the live AI writer uses, with the bottle's
+//   and the winery's pictures copied from the winery's OWN website into our storage;
+// - made-up taps, button clicks and sign-ups (companies.sample_numbers) so the analytics page shows
+//   what a winery would see. Sign-ups use example.com addresses.
+//
+// Safe to re-run: pages that already exist are left alone (a page that is still untouched and missed
+// its pictures gets another try), and sample numbers are only added once. Never fails the deploy.
+
+const TIME_CAP_MS = 150_000;
+const started = Date.now();
+
+async function main() {
+  for (const pack of TEST_PACKS) {
+    if (Date.now() - started > TIME_CAP_MS) {
+      console.warn("winery tests: out of time, the rest is done on the next deploy");
+      break;
+    }
+    try {
+      await storePack(pack);
+    } catch (err) {
+      console.warn(`winery tests: ${pack.company.name} failed`, err);
+    }
+  }
+  try {
+    await seedDemoClicks();
+  } catch (err) {
+    console.warn("winery tests: demo clicks failed", err);
+  }
+}
+
+async function storePack(pack: TestPack) {
+  const c = pack.company;
+  let [company] = await sql<{ id: string }[]>`SELECT id FROM companies WHERE test_pack = ${pack.key}`;
+  if (!company) {
+    [company] = await sql<{ id: string }[]>`
+      INSERT INTO companies (name, vertical, city, state, website, started_by_bm, sample_numbers, test_pack)
+      VALUES (${c.name}, 'wine_spirits', ${c.city}, ${c.state}, ${c.website}, true, true, ${pack.key})
+      RETURNING id`;
+  }
+  const companyId = company.id;
+
+  const existing = await sql<{ id: string; sku: string; content: unknown; untouched: boolean }[]>`
+    SELECT id, sku, content, updated_at = created_at AS untouched FROM products
+    WHERE company_id = ${companyId} AND sku LIKE 'BM-TEST-%'`;
+
+  // The winery's picture is the same on every page: copy it once and reuse it.
+  let winery: StoredPicture | null = findWineryPicture(pack, existing.map((e) => e.content));
+  const wineryPicture = async (): Promise<StoredPicture | null> => {
+    if (winery) return winery;
+    const pic = testPictures(pack, 0).winery;
+    winery = pic ? await copySitePicture(pic.url, { companyId, page: pic.page, alt: pic.alt }) : null;
+    return winery;
+  };
+
+  let made = 0;
+  let pictures = 0;
+  await runLimited(
+    pack.wines.map((_, i) => async () => {
+      const sku = testSku(i);
+      const before = existing.find((e) => e.sku === sku);
+      const name = testWineName(pack, i);
+      const pics = testPictures(pack, i);
+
+      if (before) {
+        // Retry missing pictures only on pages nobody has edited yet.
+        const parsed = LandingContent.safeParse(before.content);
+        if (!before.untouched || !parsed.success) return;
+        const needsBottle = !parsed.data.hero.imageUrl && pics.bottle;
+        const needsWinery = parsed.data.sections.some((s) => s.type === "products" && s.sitePhoto);
+        if (!needsBottle && !needsWinery) return;
+        const bottle = needsBottle && pics.bottle ? await copyBottle(pics.bottle, companyId, before.id) : null;
+        const wineryPic = needsWinery ? await wineryPicture() : null;
+        if (!bottle && !wineryPic) return;
+        pictures += Number(Boolean(bottle)) + Number(Boolean(wineryPic));
+        const content = withTestPictures(parsed.data, { bottle, winery: wineryPic });
+        // updated_at is left as it was, so the page still counts as untouched by people.
+        await sql`UPDATE products SET content = ${sql.json(content)} WHERE id = ${before.id}`;
+        return;
+      }
+
+      const slug = await uniqueSlug(slugify(`${c.name} ${name}`));
+      const draft = testContent(pack, i);
+      const [row] = await sql<{ id: string }[]>`
+        INSERT INTO products (company_id, sku, name, description, slug, content, brand_links, vertical)
+        VALUES (${companyId}, ${sku}, ${name}, ${""}, ${slug}, ${sql.json(draft)}, ${[c.website, pack.wines[i].wine.pageUrl]}, 'wine_spirits')
+        RETURNING id`;
+      made++;
+      const bottle = pics.bottle ? await copyBottle(pics.bottle, companyId, row.id) : null;
+      const wineryPic = await wineryPicture();
+      pictures += Number(Boolean(bottle)) + Number(Boolean(wineryPic));
+      if (bottle || wineryPic) {
+        const content = withTestPictures(draft, { bottle, winery: wineryPic });
+        await sql`UPDATE products SET content = ${sql.json(content)} WHERE id = ${row.id}`;
+      }
+    }),
+    3,
+  );
+
+  await seedSampleNumbers(pack, companyId);
+  console.log(`winery tests: ${c.name}: ${made} new pages, ${pictures} pictures copied`);
+}
+
+function copyBottle(pic: { url: string; page: string; alt: string }, companyId: string, productId: string) {
+  return copySitePicture(pic.url, { companyId, productId, page: pic.page, alt: pic.alt });
+}
+
+/** The winery picture an earlier run already copied, from any of the winery's test pages. */
+function findWineryPicture(pack: TestPack, contents: unknown[]): StoredPicture | null {
+  const source = shortPage(pack.shared.winery.pageUrl);
+  for (const raw of contents) {
+    const parsed = LandingContent.safeParse(raw);
+    if (!parsed.success) continue;
+    for (const s of parsed.data.sections) {
+      const img = s.type === "products" ? (s.images ?? []).find((i) => i.source === source) : undefined;
+      if (img?.source) return { url: img.url, alt: img.alt, source: img.source };
+    }
+  }
+  return null;
+}
+
+async function uniqueSlug(base: string): Promise<string> {
+  const root = base || "wine";
+  for (let n = 1; n < 50; n++) {
+    const slug = n === 1 ? root : `${root}-${n}`;
+    const [hit] = await sql`SELECT 1 FROM products WHERE slug = ${slug}`;
+    if (!hit) return slug;
+  }
+  return `${root}-${Date.now().toString(36)}`;
+}
+
+async function runLimited(jobs: (() => Promise<void>)[], limit: number) {
+  const queue = [...jobs];
+  await Promise.all(
+    Array.from({ length: limit }, async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        if (Date.now() - started > TIME_CAP_MS) return;
+        await job().catch((err) => console.warn("winery tests: a page failed", err));
+      }
+    }),
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sample numbers
+
+/** Small, repeatable random numbers, so every deploy makes the same kind of picture. */
+function random(seed: string) {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+const CITIES: [string, string, number][] = [
+  ["Napa", "CA", 14], ["St. Helena", "CA", 8], ["San Francisco", "CA", 12], ["Los Angeles", "CA", 10], ["Sacramento", "CA", 5],
+  ["San Diego", "CA", 5], ["Seattle", "WA", 4], ["Dallas", "TX", 5], ["Chicago", "IL", 5], ["New York", "NY", 7],
+  ["Miami", "FL", 3], ["Denver", "CO", 3], ["Phoenix", "AZ", 3], ["Atlanta", "GA", 3],
+];
+const FIRST_NAMES = ["Alex", "Sam", "Jordan", "Taylor", "Casey", "Morgan", "Jamie", "Riley", "Drew", "Avery", "Quinn", "Reese"];
+
+function pick<T>(rand: () => number, items: T[], weight: (t: T) => number = () => 1): T {
+  const total = items.reduce((n, t) => n + weight(t), 0);
+  let r = rand() * total;
+  for (const t of items) if ((r -= weight(t)) <= 0) return t;
+  return items[items.length - 1];
+}
+
+/** How likely a shopper is to tap each kind of button, for made-up clicks. */
+const KIND_WEIGHT: Record<string, number> = { shop: 10, gifts: 5, club: 4, visit: 3, find: 2, contact: 1, other: 1 };
+
+async function seedSampleNumbers(pack: TestPack, companyId: string) {
+  const [flag] = await sql<{ sampleNumbers: boolean }[]>`SELECT sample_numbers FROM companies WHERE id = ${companyId}`;
+  if (!flag?.sampleNumbers) return;
+  const [has] = await sql`SELECT 1 FROM taps WHERE company_id = ${companyId} LIMIT 1`;
+  if (has) return;
+  const products = await sql<{ id: string; content: unknown }[]>`
+    SELECT id, content FROM products WHERE company_id = ${companyId} AND sku LIKE 'BM-TEST-%' ORDER BY sku`;
+  if (!products.length) return;
+  await seedActivity({ seed: pack.key, companyId, products, days: 90, perDay: 9 });
+}
+
+/** Ridgeline Cellars (the fictional demo) gets made-up button clicks once, to match its made-up taps. */
+async function seedDemoClicks() {
+  const [company] = await sql<{ id: string }[]>`SELECT id FROM companies WHERE name = ${DEMO_COMPANY.name}`;
+  if (!company) return;
+  const [has] = await sql`SELECT 1 FROM link_clicks WHERE company_id = ${company.id} LIMIT 1`;
+  if (has) return;
+  const products = await sql<{ id: string; content: unknown }[]>`
+    SELECT id, coalesce(published_content, content) AS content FROM products WHERE company_id = ${company.id} AND status = 'published'`;
+  if (!products.length) return;
+  await seedActivity({ seed: "ridgeline", companyId: company.id, products, days: 90, perDay: 6, clicksOnly: true });
+}
+
+async function seedActivity(o: {
+  seed: string;
+  companyId: string;
+  products: { id: string; content: unknown }[];
+  days: number;
+  perDay: number;
+  clicksOnly?: boolean;
+}) {
+  const rand = random(o.seed);
+  const pages = o.products.map((p, i) => {
+    const parsed = LandingContent.safeParse(p.content);
+    const links = parsed.success ? contentLinks(parsed.data) : [];
+    return { id: p.id, links, content: parsed.success ? parsed.data : null, weight: i === 0 ? 3 : 1 };
+  });
+  const taps: Record<string, unknown>[] = [];
+  const clicks: Record<string, unknown>[] = [];
+  const optins: Record<string, unknown>[] = [];
+  const now = Date.now();
+  let visitorNo = 0;
+
+  for (let d = o.days - 1; d >= 0; d--) {
+    // Gentle growth over the period, a little busier at weekends.
+    const day = new Date(now - d * 86_400_000);
+    const weekend = day.getDay() === 0 || day.getDay() === 6;
+    const count = Math.round(o.perDay * (0.5 + (o.days - d) / o.days) * (weekend ? 1.4 : 1) * (0.7 + rand() * 0.6));
+    for (let n = 0; n < count; n++) {
+      const at = new Date(day.getTime() - Math.floor(rand() * 12 * 3_600_000));
+      if (at.getTime() > now) continue;
+      const page = pick(rand, pages, (p) => p.weight);
+      const visitor = `sample-${o.seed}-${visitorNo++}`;
+      const [city, region] = pick(rand, CITIES, (c) => c[2]);
+      if (!o.clicksOnly) {
+        const ios = rand() < 0.58;
+        taps.push({
+          tag_code: null,
+          product_id: page.id,
+          company_id: o.companyId,
+          source: rand() < 0.8 ? "nfc" : "qr",
+          visitor_id: visitor,
+          device_type: rand() < 0.95 ? "mobile" : "tablet",
+          os: ios ? "ios" : "android",
+          country: "US",
+          region,
+          city,
+          created_at: at,
+        });
+      }
+      // About 4 in 10 shoppers tap a button on to the winery's website.
+      if (page.links.length && rand() < 0.42) {
+        const link: PageLink = pick(rand, page.links, (l) => KIND_WEIGHT[clickKind(clickLabel(l), l.url)] ?? 1);
+        const label = clickLabel(link);
+        clicks.push({
+          product_id: page.id,
+          company_id: o.companyId,
+          tag_code: null,
+          visitor_id: visitor,
+          label,
+          url: link.url,
+          kind: clickKind(label, link.url),
+          created_at: new Date(at.getTime() + 40_000),
+        });
+      }
+      if (!o.clicksOnly && page.content?.optin.enabled && rand() < 0.07) {
+        const first = pick(rand, FIRST_NAMES);
+        optins.push({
+          product_id: page.id,
+          company_id: o.companyId,
+          email: `${first.toLowerCase()}.${visitorNo}@example.com`,
+          phone: null,
+          first_name: first,
+          consent_text: page.content.optin.consentText,
+          tag_code: null,
+          visitor_id: visitor,
+          created_at: new Date(at.getTime() + 90_000),
+        });
+      }
+    }
+  }
+
+  for (let i = 0; i < taps.length; i += 500) await sql`INSERT INTO taps ${sql(taps.slice(i, i + 500))}`;
+  for (let i = 0; i < clicks.length; i += 500) await sql`INSERT INTO link_clicks ${sql(clicks.slice(i, i + 500))}`;
+  for (let i = 0; i < optins.length; i += 500) await sql`INSERT INTO optins ${sql(optins.slice(i, i + 500))}`;
+  console.log(`winery tests: sample numbers for ${o.seed}: ${taps.length} taps, ${clicks.length} clicks, ${optins.length} sign-ups`);
+}
+
+const timer = setTimeout(() => {
+  console.warn("winery tests: stopped at the time limit; the rest is done on the next deploy");
+  process.exit(0);
+}, TIME_CAP_MS + 20_000);
+
+main()
+  .catch((err) => console.warn("winery tests: skipped", err))
+  .finally(async () => {
+    clearTimeout(timer);
+    await sql.end({ timeout: 5 }).catch(() => {});
+    process.exit(0);
+  });

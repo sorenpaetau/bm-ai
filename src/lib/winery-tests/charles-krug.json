@@ -1,0 +1,174 @@
+{
+  "key": "charles-krug",
+  "company": { "name": "Charles Krug", "website": "https://charleskrug.com/", "ownSites": [], "city": "St. Helena", "state": "CA" },
+  "readOn": "2026-12-01",
+  "catalog": [
+    { "name": "2023 Napa Valley Cabernet Sauvignon", "pageUrl": "https://charleskrug.com/product/2023-napa-valley-cabernet-sauvignon" },
+    { "name": "2024 Carneros-Napa Valley Chardonnay", "pageUrl": "https://charleskrug.com/product/2023-napa-valley-carneros-chardonnay-duplicate" },
+    { "name": "2023 Napa Valley Merlot", "pageUrl": "https://charleskrug.com/product/2023-napa-valley-merlot" },
+    { "name": "2024 Napa Valley Sauvignon Blanc", "pageUrl": "https://charleskrug.com/product/2024-napa-valley-sauvignon-blanc" },
+    { "name": "2022 Vintage Selection Cabernet Sauvignon", "pageUrl": "https://charleskrug.com/product/2022-vintage-selection-cabernet-sauvignon" },
+    { "name": "2021 Family Reserve Generations Napa Valley", "pageUrl": "https://charleskrug.com/product/2021-family-reserve-generations-750-ml" },
+    { "name": "2021 Family Reserve Howell Mountain Cabernet Sauvignon", "pageUrl": "https://charleskrug.com/product/2021-family-reserve-howell-mountain-cabernet-sauvignon-750ml" },
+    { "name": "2025 Limited Release Sauvignon Blanc", "pageUrl": "https://charleskrug.com/product/2025-limited-release-sauvignon-blanc" },
+    { "name": "2025 Limited Release St. Helena Rosé", "pageUrl": "https://charleskrug.com/product/2025-limited-release-rose" },
+    { "name": "2024 Limited Release Chardonnay", "pageUrl": "https://charleskrug.com/product/2024-limited-release-chardonnay" },
+    { "name": "2025 Limited Release Napa Valley Chenin Blanc", "pageUrl": "https://charleskrug.com/product/2025-limited-release-chenin-blanc" },
+    { "name": "Limited Release Lot XXII Zinfandel Dessert Wine", "pageUrl": "https://charleskrug.com/product/lot-xxii-zinfandel-dessert-wine-375ml" },
+    { "name": "2023 Limited Release Yountville Cabernet Sauvignon", "pageUrl": "https://charleskrug.com/product/2023-limited-release-yountville-cabernet-sauvignon" },
+    { "name": "2022 Limited Release Merlot", "pageUrl": "https://charleskrug.com/product/2022-limited-release-merlot-750ml" },
+    { "name": "2022 Limited Release Petite Sirah", "pageUrl": "https://charleskrug.com/product/2022-limited-release-petite-sirah-750-ml" },
+    { "name": "2024 Limited Release Petit Verdot", "pageUrl": "https://charleskrug.com/product/2024-limited-release-petit-verdot" },
+    { "name": "2024 Limited Release St. Helena Cabernet Sauvignon", "pageUrl": "https://charleskrug.com/product/2024-limited-release-st-helena-cabernet-sauvignon" },
+    { "name": "2019 Limited Release Voltz Cabernet Sauvignon", "pageUrl": "https://charleskrug.com/product/2019-limited-release-voltz-cabernet-750-ml" },
+    { "name": "2019 Limited Release Slinsen Cabernet Sauvignon", "pageUrl": "https://charleskrug.com/product/2019-limited-release-slinsen-cabernet-sauvignon-750-ml" },
+    { "name": "2021 Limited Release Cold Springs Cabernet Sauvignon", "pageUrl": "https://charleskrug.com/product/2021-limited-release-cold-springs-cabernet-sauvignon" },
+    { "name": "Carolina Bale Blanc de Blancs", "pageUrl": "https://charleskrug.com/product/carolina-bale-blanc-de-blancs" },
+    { "name": "Carolina Bale Brut Rosé", "pageUrl": "https://charleskrug.com/product/carolina-bale-brut-rose-750ml" }
+  ],
+  "shared": {
+    "winery": { "pageUrl": "https://charleskrug.com/visit", "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/virtual-carriage-v2.png", "photoAlt": "The Charles Krug Carriage House in St. Helena" },
+    "family": {
+      "title": "Charles Krug wines",
+      "links": [
+        { "label": "Napa Valley", "url": "https://charleskrug.com/shop#napa-valley" },
+        { "label": "Limited Release", "url": "https://charleskrug.com/shop#limited-release" },
+        { "label": "Family Reserve", "url": "https://charleskrug.com/shop#family-reserve" },
+        { "label": "All our wines", "url": "https://charleskrug.com/wines" }
+      ]
+    },
+    "siteLinks": [
+      { "label": "Shop", "url": "https://charleskrug.com/shop" },
+      { "label": "Holiday Gift Collection", "url": "https://charleskrug.com/shop/2026-holiday-collection" },
+      { "label": "Belong: Membership", "url": "https://charleskrug.com/belong" },
+      { "label": "Visit", "url": "https://charleskrug.com/visit" },
+      { "label": "Events", "url": "https://charleskrug.com/upcoming-events" },
+      { "label": "Our Legacy", "url": "https://charleskrug.com/legacy" },
+      { "label": "Wine Finder", "url": "https://charleskrug.com/wine-finder" },
+      { "label": "Weddings", "url": "https://charleskrug.com/visit/wedding-celebrations" },
+      { "label": "Private Events", "url": "https://charleskrug.com/visit/custom-experiences" }
+    ],
+    "shopUrl": "https://charleskrug.com/shop",
+    "contactUrl": "https://charleskrug.com/contact",
+    "optin": { "headline": "Register this bottle", "prompt": "Get Charles Krug news, new releases and invitations to events at Napa Valley's first winery." }
+  },
+  "wines": [
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Napa Valley Cabernet from our Yountville estates",
+        "body": "Grapes grown at our five family estates in Yountville form the foundation for our Napa Valley Cabernet Sauvignon. It opens with inviting aromas of sweet blueberries, cherries and black plum, layered with toasty oak, a hint of eucalyptus, dried currant and baking chocolate. This full-bodied wine presents a firm structure and rich layers of blue and red fruit. The finish is long, firm and elegant.",
+        "items": [
+          { "label": "Grape", "value": "Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Napa Valley" },
+          { "label": "Wine rating", "value": "93 Points, James Suckling. 90 Points, Vinous" }
+        ],
+        "chips": ["Blueberry", "Black plum", "Toasty oak", "Baking chocolate", "Dried currant"],
+        "basis": "brand_pages",
+        "pages": ["https://charleskrug.com/product/2023-napa-valley-cabernet-sauvignon"],
+        "pageUrl": "https://charleskrug.com/product/2023-napa-valley-cabernet-sauvignon",
+        "photoUrl": "https://images.commerce7.com/charles-krug-winery/images/large/charles-krug-nv-cabernet-sauvignon-2023-1763666521155.png",
+        "price": "$42.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Carneros, Napa Valley",
+      "wine": {
+        "answer": "Bright, elegant Carneros Chardonnay",
+        "body": "Our 2024 Napa Valley Carneros Chardonnay opens with elegant aromas of honeysuckle, kaffir lime, pear, nectarine and subtle minerality with a hint of wet stone. On the palate, zesty acidity lifts a creamy layer of lemon curd and white nectarine, creating a refined and beautifully balanced finish.",
+        "items": [
+          { "label": "Grape", "value": "Chardonnay" },
+          { "label": "Vintage", "value": "2024" },
+          { "label": "Region", "value": "Carneros" }
+        ],
+        "chips": ["Honeysuckle", "Kaffir lime", "Pear", "Lemon curd", "Wet stone"],
+        "basis": "brand_pages",
+        "pages": ["https://charleskrug.com/product/2023-napa-valley-carneros-chardonnay-duplicate"],
+        "pageUrl": "https://charleskrug.com/product/2023-napa-valley-carneros-chardonnay-duplicate",
+        "photoUrl": "https://images.commerce7.com/charles-krug-winery/images/large/ckg-nv-chardonnay-2024-1766512719083.png",
+        "price": "$26.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Supple, silky Napa Valley Merlot",
+        "body": "Our 2023 Merlot opens with layered aromas of raspberry, red cherry, pomegranate, brown sugar, plum and chocolate-covered cranberry. The palate is supple and silky, echoing cherry and pomegranate with dark chocolate and brownie richness, ending in a long, refined finish lifted by bright acidity.",
+        "items": [
+          { "label": "Grape", "value": "Merlot" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Napa Valley" }
+        ],
+        "chips": ["Raspberry", "Red cherry", "Pomegranate", "Dark chocolate", "Plum"],
+        "basis": "brand_pages",
+        "pages": ["https://charleskrug.com/product/2023-napa-valley-merlot"],
+        "pageUrl": "https://charleskrug.com/product/2023-napa-valley-merlot",
+        "photoUrl": "https://images.commerce7.com/charles-krug-winery/images/large/ckg-nv-merlot-2023-b-1766512984245.png",
+        "price": "$31.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Crisp Sauvignon Blanc from our St. Helena estate",
+        "body": "Fruit principally from our historic St. Helena estate was hand-picked in the cool of night, cold-soaked on the skins to lift its natural aromatics, and slowly fermented in stainless steel. Light to medium bodied, with vibrant aromas of lemon blossom, honeydew melon, pink grapefruit, passionfruit and lemongrass. On the palate it is crisp, with pink grapefruit, guava, Bartlett pear and lemongrass.",
+        "items": [
+          { "label": "Grape", "value": "100% Sauvignon Blanc" },
+          { "label": "Vintage", "value": "2024" },
+          { "label": "Region", "value": "Napa Valley" },
+          { "label": "Wine rating", "value": "92 Points, James Suckling" }
+        ],
+        "chips": ["Lemon blossom", "Pink grapefruit", "Passionfruit", "Guava", "Lemongrass"],
+        "basis": "brand_pages",
+        "pages": ["https://charleskrug.com/product/2024-napa-valley-sauvignon-blanc"],
+        "pageUrl": "https://charleskrug.com/product/2024-napa-valley-sauvignon-blanc",
+        "photoUrl": "https://images.commerce7.com/charles-krug-winery/images/large/ckg-nv-sblanc-2024-1766512878339.png",
+        "price": "$23.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Our flagship Cabernet, first made in 1944",
+        "body": "First produced in 1944, Vintage Selection is the ultimate expression of the Charles Krug portfolio, an elegant, artfully balanced wine that has stood the test of time. The 2022 release brings together two flagship vineyards, Voltz in Yountville and Cold Springs on Howell Mountain, with aromas of raspberry, red cherry and black cherry, flavors of tea leaf, cigar, clove and thyme, vibrant acidity and a long, velvety finish. Limited production: 604 cases, 100% estate grown.",
+        "items": [
+          { "label": "Grape", "value": "100% Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2022" },
+          { "label": "Region", "value": "Napa Valley (Yountville and Howell Mountain)" }
+        ],
+        "chips": ["Raspberry", "Black cherry", "Cigar", "Clove", "Thyme"],
+        "basis": "brand_pages",
+        "pages": ["https://charleskrug.com/product/2022-vintage-selection-cabernet-sauvignon"],
+        "pageUrl": "https://charleskrug.com/product/2022-vintage-selection-cabernet-sauvignon",
+        "photoUrl": "https://images.commerce7.com/charles-krug-winery/images/large/ckg-vs-2022-1785965849666.png",
+        "price": "$175.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "A Bordeaux-style blend honoring our family",
+        "body": "Generations is a Bordeaux-style blend created to honor our family's past, present and future. The fruit is night-picked from our estate vineyards and aged in new French oak barrels. Aromas of red and black fruit, raspberry, tobacco leaf and tea leaf; flavors of blackberry and a touch of menthol open to layers of chocolate tart, with a finish of macadamia nut and silky, restrained tannins.",
+        "items": [
+          { "label": "Grape", "value": "90% Cabernet Sauvignon, 6% Petit Verdot, 2% Cabernet Franc, 2% Merlot" },
+          { "label": "Vintage", "value": "2021" },
+          { "label": "Region", "value": "Napa Valley" },
+          { "label": "Wine rating", "value": "94 Points, Vinous. 94 Points, James Suckling" }
+        ],
+        "chips": ["Blackberry", "Raspberry", "Tobacco leaf", "Chocolate", "Menthol"],
+        "basis": "brand_pages",
+        "pages": ["https://charleskrug.com/product/2021-family-reserve-generations-750-ml"],
+        "pageUrl": "https://charleskrug.com/product/2021-family-reserve-generations-750-ml",
+        "photoUrl": "https://images.commerce7.com/charles-krug-winery/images/large/ckg-generations-2021-1770747427946.png",
+        "price": "$85.00",
+        "sizes": ["750ml"]
+      }
+    }
+  ]
+}

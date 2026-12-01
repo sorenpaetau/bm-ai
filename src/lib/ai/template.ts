@@ -20,6 +20,8 @@ export type DraftInput = {
   website?: string | null;
   /** The brand's own item code or SKU, if it gave one, to help the AI find the product on its site. */
   sku?: string | null;
+  /** The brand's other own websites (e.g. a winery whose shop is on its family company's site). See winery.ts. */
+  ownSites?: string[] | null;
   /** Wine pages: this wine's own page on the winery's site, when the winery picked it from the wines we found there. */
   winePage?: string | null;
   /** The brand's own web pages the AI may read (product page, about page). Max MAX_LINKS. */

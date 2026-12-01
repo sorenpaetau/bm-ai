@@ -250,3 +250,27 @@ CREATE TABLE IF NOT EXISTS handovers (
 CREATE INDEX IF NOT EXISTS handovers_company_idx ON handovers (company_id, created_at DESC);
 -- Companies B&M.ai started for a winery (shown on the admin page until the winery takes over).
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS started_by_bm boolean NOT NULL DEFAULT false;
+
+-- What shoppers tap on a live page (Jens, Nov 26 2026: show wineries "the analytics for consumers
+-- clicking ... on the winery's website, such as Shop, Gift Sets, Memberships"). One row per tap on a
+-- button or link that leaves the page. `kind` groups buttons by what they lead to (clicks.ts).
+CREATE TABLE IF NOT EXISTS link_clicks (
+  id          bigserial PRIMARY KEY,
+  product_id  uuid NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  company_id  uuid NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  tag_code    text,
+  visitor_id  text,
+  label       text NOT NULL,
+  url         text NOT NULL,
+  kind        text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS link_clicks_company_idx ON link_clicks (company_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS link_clicks_product_idx ON link_clicks (product_id, created_at DESC);
+
+-- Jens's five-winery test (Nov 28 2026): accounts B&M started for real wineries to show them test pages
+-- (src/lib/winery-tests). `test_pack` names the test; `sample_numbers` marks analytics filled with
+-- made-up numbers to show how the dashboard works, so the portal can say so.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS test_pack text;
+CREATE UNIQUE INDEX IF NOT EXISTS companies_test_pack_idx ON companies (test_pack) WHERE test_pack IS NOT NULL;
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS sample_numbers boolean NOT NULL DEFAULT false;

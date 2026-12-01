@@ -1,0 +1,182 @@
+{
+  "key": "rombauer",
+  "company": { "name": "Rombauer Vineyards", "website": "https://www.rombauer.com/", "ownSites": [], "city": "St. Helena", "state": "CA" },
+  "readOn": "2026-12-01",
+  "catalog": [
+    { "name": "Carneros Chardonnay", "pageUrl": "https://www.rombauer.com/product/carneros-chardonnay" },
+    { "name": "Sonoma County Sauvignon Blanc", "pageUrl": "https://www.rombauer.com/product/rombauer-sauvignon-blanc" },
+    { "name": "California Zinfandel", "pageUrl": "https://www.rombauer.com/product/california-zinfandel" },
+    { "name": "Napa Valley Cabernet Sauvignon", "pageUrl": "https://www.rombauer.com/product/napa-valley-cabernet-sauvignon" },
+    { "name": "Napa Valley Merlot", "pageUrl": "https://www.rombauer.com/product/napa-valley-merlot" },
+    { "name": "Santa Lucia Highlands Pinot Noir", "pageUrl": "https://www.rombauer.com/product/rombauer-pinot-noir" },
+    { "name": "Gratitude Blanc de Blancs", "pageUrl": "https://www.rombauer.com/product/gratitude-blanc-de-blancs" },
+    { "name": "Amador County Barbera", "pageUrl": "https://www.rombauer.com/product/amador-county-barbera" },
+    { "name": "Proprietor Selection Chardonnay", "pageUrl": "https://www.rombauer.com/product/proprietor-selection-chardonnay" },
+    { "name": "Home Ranch Chardonnay", "pageUrl": "https://www.rombauer.com/product/home-ranch-chardonnay" },
+    { "name": "Buchli Station Chardonnay", "pageUrl": "https://www.rombauer.com/product/buchli-station-chardonnay" },
+    { "name": "Joy Late Harvest Chardonnay 375ml", "pageUrl": "https://www.rombauer.com/product/joy-late-harvest-chardonnay-375ml" },
+    { "name": "Twin Rivers El Dorado Zinfandel", "pageUrl": "https://www.rombauer.com/product/twin-rivers-el-dorado-zinfandel" },
+    { "name": "Proprietor Selection Zinfandel", "pageUrl": "https://www.rombauer.com/product/proprietor-zinfandel" },
+    { "name": "Fiddletown Zinfandel", "pageUrl": "https://www.rombauer.com/product/fiddletown-zinfandel" },
+    { "name": "Bennett Lane Calistoga Zinfandel", "pageUrl": "https://www.rombauer.com/product/napa-valley-zinfandel" },
+    { "name": "Proprietor Selection Cabernet Sauvignon", "pageUrl": "https://www.rombauer.com/product/proprietor-selection-cabernet-sauvigon" },
+    { "name": "Stice Lane Cabernet Sauvignon", "pageUrl": "https://www.rombauer.com/product/stice-lane-cabernet-sauvignon" },
+    { "name": "Atlas Peak Cabernet Sauvignon", "pageUrl": "https://www.rombauer.com/product/atlas-peak-cabernet-sauvignon" },
+    { "name": "Le Meilleur du Chai Cabernet Sauvignon", "pageUrl": "https://www.rombauer.com/product/le-meilleur-du-chai" },
+    { "name": "Solera Red Dessert Wine 375ml", "pageUrl": "https://www.rombauer.com/product/solera-375ml" }
+  ],
+  "shared": {
+    "winery": { "pageUrl": "https://www.rombauer.com/about/", "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/09/Vineyard.jpg", "photoAlt": "Rombauer vineyards" },
+    "family": {
+      "title": "Rombauer wines",
+      "links": [
+        { "label": "Chardonnay", "url": "https://www.rombauer.com/collection/chardonnay/" },
+        { "label": "Sauvignon Blanc", "url": "https://www.rombauer.com/collection/sauvignon-blanc/" },
+        { "label": "Zinfandel", "url": "https://www.rombauer.com/collection/zinfandel/" },
+        { "label": "Pinot Noir", "url": "https://www.rombauer.com/collection/pinot-noir" },
+        { "label": "Cabernet Sauvignon", "url": "https://www.rombauer.com/collection/cabernet-sauvignon/" },
+        { "label": "Merlot", "url": "https://www.rombauer.com/collection/merlot/" },
+        { "label": "Magnums", "url": "https://www.rombauer.com/collection/magnums/" }
+      ]
+    },
+    "siteLinks": [
+      { "label": "Shop", "url": "https://www.rombauer.com/collection/shop/" },
+      { "label": "Gift Packs", "url": "https://www.rombauer.com/collection/gift-packs/" },
+      { "label": "Wine Club", "url": "https://www.rombauer.com/wine-clubs/" },
+      { "label": "Visit", "url": "https://www.rombauer.com/visit/" },
+      { "label": "Events", "url": "https://www.rombauer.com/events/" },
+      { "label": "Recipes", "url": "https://www.rombauer.com/recipes/" },
+      { "label": "Our Story", "url": "https://www.rombauer.com/about/" },
+      { "label": "Vineyards", "url": "https://www.rombauer.com/vineyards/" },
+      { "label": "Find Near You", "url": "https://www.rombauer.com/find-near-you/" }
+    ],
+    "shopUrl": "https://www.rombauer.com/collection/shop/",
+    "contactUrl": "https://www.rombauer.com/contact/",
+    "optin": { "headline": "Register this bottle", "prompt": "Get Rombauer news, new releases and invitations to our events in Napa Valley and the Sierra Foothills." }
+  },
+  "wines": [
+    {
+      "subtitle": "Carneros",
+      "wine": {
+        "answer": "The iconic California Chardonnay",
+        "body": "This wine will delight with its ripe fruit intensity, hints of vanilla oak, a creamy midpalate and a buttery finish, all supported by bright acidity tying it all together. Bring it to a party or open it on a quiet night at home.",
+        "items": [
+          { "label": "Grape", "value": "Chardonnay" },
+          { "label": "Vintage", "value": "2025" },
+          { "label": "Region", "value": "Carneros" },
+          { "label": "Food pairing", "value": "Apple crisp, delicata squash with whipped goat cheese" },
+          { "label": "Alcohol (ABV)", "value": "14.6%" }
+        ],
+        "chips": ["Yellow peach", "Guava", "Honeysuckle", "Nutmeg", "Toasted oak", "Vanilla"],
+        "basis": "brand_pages",
+        "pages": ["https://www.rombauer.com/product/carneros-chardonnay"],
+        "pageUrl": "https://www.rombauer.com/product/carneros-chardonnay",
+        "photoUrl": "https://images.commerce7.com/rombauer-vineyards/images/large/carneros-chardonnay-1626388167907.png",
+        "price": "$42.00",
+        "sizes": ["750ml", "1.5L"]
+      }
+    },
+    {
+      "subtitle": "Sonoma County",
+      "wine": {
+        "answer": "California sunshine in a glass",
+        "body": "Incredibly aromatic: your mouth will water once you twist that cap. A pale lemon-green color with vibrant aromas of key lime and freshly cut grass, carrying on to flavors of grapefruit, stone fruit and lychee. Brilliant acidity and a mouthwatering finish keep you reaching for the next sip.",
+        "items": [
+          { "label": "Grape", "value": "Sauvignon Blanc" },
+          { "label": "Vintage", "value": "2025" },
+          { "label": "Region", "value": "Sonoma County" },
+          { "label": "Alcohol (ABV)", "value": "14.6%" }
+        ],
+        "chips": ["Key lime", "Cut grass", "Grapefruit", "Stone fruit", "Lychee"],
+        "basis": "brand_pages",
+        "pages": ["https://www.rombauer.com/product/rombauer-sauvignon-blanc"],
+        "pageUrl": "https://www.rombauer.com/product/rombauer-sauvignon-blanc",
+        "photoUrl": "https://images.commerce7.com/rombauer-vineyards/images/large/nv-sauvignon-blanc-2019-1788283635346.png",
+        "price": "$28.00",
+        "sizes": ["750ml", "375ml"]
+      }
+    },
+    {
+      "subtitle": "California",
+      "wine": {
+        "answer": "Our most popular red wine",
+        "body": "This Zinfandel is rich, bold and balanced. Enjoy it on its own as a silky sipper or pair it with food that packs a punch: this wine will hold its own.",
+        "items": [
+          { "label": "Grape", "value": "Zinfandel" },
+          { "label": "Vintage", "value": "2024" },
+          { "label": "Region", "value": "Amador, El Dorado, Lake and Napa counties" },
+          { "label": "Alcohol (ABV)", "value": "15.9%" }
+        ],
+        "chips": ["Cranberry", "Blackberry", "White pepper", "Dried roses", "Vanilla"],
+        "basis": "brand_pages",
+        "pages": ["https://www.rombauer.com/product/california-zinfandel"],
+        "pageUrl": "https://www.rombauer.com/product/california-zinfandel",
+        "photoUrl": "https://images.commerce7.com/rombauer-vineyards/images/large/cali-zin-1791410548859.png",
+        "price": "$38.00",
+        "sizes": ["750ml", "375ml", "3L", "9L"]
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Full-bodied Napa Valley Cabernet",
+        "body": "Ripe aromas of cherry, cassis and vanilla rise from the glass, layered with savory hints of white pepper, olive and tomato leaf. The palate is full-bodied and expressive with a nice softness on the finish. Balanced acidity and very fine tannins frame each sip.",
+        "items": [
+          { "label": "Grape", "value": "Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Napa Valley" },
+          { "label": "Food pairing", "value": "Grilled steak, charcuterie board" },
+          { "label": "Alcohol (ABV)", "value": "14.8%" }
+        ],
+        "chips": ["Cherry", "Cassis", "Vanilla", "White pepper", "Olive"],
+        "basis": "brand_pages",
+        "pages": ["https://www.rombauer.com/product/napa-valley-cabernet-sauvignon"],
+        "pageUrl": "https://www.rombauer.com/product/napa-valley-cabernet-sauvignon",
+        "photoUrl": "https://images.commerce7.com/rombauer-vineyards/images/large/nv-napa-valley-cabernet-sauvignon-2014-onwardtransparentindd-1644965902828.png",
+        "price": "$65.00",
+        "sizes": ["750ml", "375ml", "5L"]
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "A shining star of the 2023 vintage",
+        "body": "This Merlot from the southern parts of Napa Valley is an absolute stunner. Think pure, intense fruit on both the nose and palate with a body featuring silky tannins and bright acidity. To try it is to love it.",
+        "items": [
+          { "label": "Grape", "value": "Merlot" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Southern Napa Valley" },
+          { "label": "Food pairing", "value": "Wagyu sliders, chicken parmigiana" },
+          { "label": "Alcohol (ABV)", "value": "14.8%" }
+        ],
+        "chips": ["Dark fruit", "Cassis", "Red plum", "Blackberry", "Spice"],
+        "basis": "brand_pages",
+        "pages": ["https://www.rombauer.com/product/napa-valley-merlot"],
+        "pageUrl": "https://www.rombauer.com/product/napa-valley-merlot",
+        "photoUrl": "https://images.commerce7.com/rombauer-vineyards/images/large/rombauer-merlot-bottle-shot-2-1651854371781.png",
+        "price": "$60.00",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Santa Lucia Highlands",
+      "wine": {
+        "answer": "Elegant, rich Santa Lucia Highlands Pinot",
+        "body": "Alluring Damson plum and cherry notes dance in the glass, supported by hints of lavender, cedar and English Breakfast tea. Red licorice and mild vanilla join on the palate. Silky, refined tannins and bright acidity lead to a long, fresh finish. This wine will be beautiful for many years.",
+        "items": [
+          { "label": "Grape", "value": "Pinot Noir" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Santa Lucia Highlands" },
+          { "label": "Alcohol (ABV)", "value": "14.8%" }
+        ],
+        "chips": ["Damson plum", "Cherry", "Lavender", "Cedar", "Red licorice"],
+        "basis": "brand_pages",
+        "pages": ["https://www.rombauer.com/product/rombauer-pinot-noir"],
+        "pageUrl": "https://www.rombauer.com/product/rombauer-pinot-noir",
+        "photoUrl": "https://images.commerce7.com/rombauer-vineyards/images/large/pinottransparent-1680269945622.png",
+        "price": "$55.00",
+        "sizes": ["750ml"]
+      }
+    }
+  ]
+}

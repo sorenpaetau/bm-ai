@@ -110,6 +110,33 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
 }
 
 /**
+ * Copies one known picture from a winery's own website into our storage, the way attachSitePhotos
+ * does, when the page that shows it is already known (the five-winery test, src/lib/winery-tests).
+ * The caller checks that `page` is on the winery's own site. Returns the stored picture, marked with
+ * the page it came from, or null if it couldn't be copied. Never throws.
+ */
+export async function copySitePicture(
+  url: string,
+  opts: { companyId: string; productId?: string | null; userId?: string | null; page: string; alt: string },
+): Promise<{ url: string; alt: string; source: string } | null> {
+  try {
+    // Ask for the formats we can store, so image services don't answer with AVIF.
+    const image = await safeFetch(url, { maxBytes: DOWNLOAD_BYTES, accept: "image/webp,image/jpeg,image/png;q=0.9,*/*;q=0.1" });
+    if (!image || image.bytes.length < 4000) return null;
+    const photo = await shrink(image.bytes);
+    if (!photo) return null;
+    const [row] = await sql<{ id: string }[]>`
+      INSERT INTO uploads (company_id, product_id, uploaded_by, content_type, bytes, size_bytes, width, height)
+      VALUES (${opts.companyId}, ${opts.productId ?? null}, ${opts.userId ?? null}, ${photo.type}, ${photo.bytes}, ${photo.bytes.length}, ${photo.width || null}, ${photo.height || null})
+      RETURNING id`;
+    return { url: mediaUrl(row.id), alt: opts.alt, source: shortPage(opts.page) };
+  } catch (err) {
+    console.warn(`Couldn't copy the picture ${url}`, err);
+    return null;
+  }
+}
+
+/**
  * The picture at most 1600px wide or tall, as a JPEG (WebP if it has see-through parts), with its
  * metadata removed, like the photos brands upload. Pictures too small to show well are skipped.
  */

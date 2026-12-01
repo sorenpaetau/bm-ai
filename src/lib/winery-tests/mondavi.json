@@ -1,0 +1,175 @@
+{
+  "key": "mondavi",
+  "company": { "name": "Robert Mondavi Winery", "website": "https://robertmondaviwinery.com/", "ownSites": [], "city": "Oakville", "state": "CA" },
+  "readOn": "2026-12-01",
+  "catalog": [
+    { "name": "2023 Napa Valley Cabernet Sauvignon", "pageUrl": "https://robertmondaviwinery.com/products/2023-napa-valley-cabernet-sauvignon" },
+    { "name": "2024 Napa Valley Chardonnay", "pageUrl": "https://robertmondaviwinery.com/products/2024-napa-valley-chardonnay" },
+    { "name": "2023 Napa Valley Sauvignon Blanc", "pageUrl": "https://robertmondaviwinery.com/products/2023-napa-valley-sauvignon-blanc" },
+    { "name": "2024 Napa Valley Pinot Noir", "pageUrl": "https://robertmondaviwinery.com/products/2024-napa-valley-pinot-noir" },
+    { "name": "2023 The Reserve Cabernet Sauvignon, To Kalon Vineyard", "pageUrl": "https://robertmondaviwinery.com/products/2023-the-reserve-cabernet-sauvignon-to-kalon-vineyard" },
+    { "name": "2024 The Estates Fumé Blanc, Oakville", "pageUrl": "https://robertmondaviwinery.com/products/2024-the-estates-fume-blanc-oakville" },
+    { "name": "Robert Mondavi Winery 60th Anniversary Commemorative Cabernet Sauvignon", "pageUrl": "https://robertmondaviwinery.com/products/2023-napa-valley-cabernet-sauvignon-60th-anniversary" },
+    { "name": "2021 Napa Valley Red Blend", "pageUrl": "https://robertmondaviwinery.com/products/2021-red-blend-napa-valley" },
+    { "name": "2024 The Estates Sauvignon Blanc, Stags' Leap District", "pageUrl": "https://robertmondaviwinery.com/products/2024-the-estates-sauvignon-blanc-stags-leap-district" },
+    { "name": "2023 The Estates Chardonnay Carneros", "pageUrl": "https://robertmondaviwinery.com/products/2023-the-estates-chardonnay-carneros" },
+    { "name": "2023 The Estates Cabernet Sauvignon, Oakville", "pageUrl": "https://robertmondaviwinery.com/products/2023-the-estates-cabernet-sauvignon-oakville" },
+    { "name": "2023 The Estates Cabernet Sauvignon, Stags Leap District", "pageUrl": "https://robertmondaviwinery.com/products/2023-the-estates-cabernet-sauvignon-stags-leap-district" },
+    { "name": "2023 The Estates Cabernet Sauvignon, Pollard Vineyard St Helena", "pageUrl": "https://robertmondaviwinery.com/products/2023-the-estates-cabernet-sauvignon-pollard-vineyard-st-helena" },
+    { "name": "2023 The Estates Cabernet Sauvignon, W.H Vineyard", "pageUrl": "https://robertmondaviwinery.com/products/2023-the-estates-cabernet-sauvignon-stags-leap-district-w-h-vineyard" },
+    { "name": "2024 The Estates Merlot, Oakville", "pageUrl": "https://robertmondaviwinery.com/products/2024-the-estates-merlot-oak-knoll-copy" },
+    { "name": "2022 The Estates Malbec, Oakville", "pageUrl": "https://robertmondaviwinery.com/products/2022-the-estates-malbec-oakville" },
+    { "name": "2021 The Estates Sparkling Wine", "pageUrl": "https://robertmondaviwinery.com/products/2021-the-estates-sparkling-wine-napa-valley" },
+    { "name": "2024 The Reserve Fumé Blanc, To Kalon Vineyard", "pageUrl": "https://robertmondaviwinery.com/products/2024-the-reserve-fume-blanc-to-kalon-vineyard" },
+    { "name": "2023 The Reserve Red Blend, To Kalon Vineyard", "pageUrl": "https://robertmondaviwinery.com/products/2023-the-reserve-red-blend-to-kalon-vineyard" },
+    { "name": "2021 The Reserve Cabernet Franc, To Kalon Vineyard", "pageUrl": "https://robertmondaviwinery.com/products/2021-to-kalon-reserve-cabernet-franc" },
+    { "name": "2022 Ode to Soul Proprietary Red Wine", "pageUrl": "https://robertmondaviwinery.com/products/2022-ode-to-soul-proprietary-red-wine" },
+    { "name": "2021 Napa Valley Rosé", "pageUrl": "https://robertmondaviwinery.com/products/2021-rose-napa-valley" },
+    { "name": "2020 Moscato d'Oro", "pageUrl": "https://robertmondaviwinery.com/products/2020-moscato-doro-napa-valley-375ml" }
+  ],
+  "shared": {
+    "winery": {
+      "pageUrl": "https://robertmondaviwinery.com/",
+      "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/RMW_Homepage_Website_Image_1440x810_fbf3ad5e-cf32-44a8-a313-cde11923d205.webp?v=1786566015&width=3840",
+      "photoAlt": "The Robert Mondavi Winery tasting room and the original Arch and Tower"
+    },
+    "family": {
+      "title": "Robert Mondavi Winery wines",
+      "links": [
+        { "label": "All our wines", "url": "https://robertmondaviwinery.com/collections/our-wines" },
+        { "label": "Ode to Soul", "url": "https://robertmondaviwinery.com/pages/ode-to-soul" }
+      ]
+    },
+    "siteLinks": [
+      { "label": "Shop", "url": "https://robertmondaviwinery.com/collections/our-wines" },
+      { "label": "Gifting", "url": "https://robertmondaviwinery.com/pages/gifting" },
+      { "label": "Wine Club", "url": "https://robertmondaviwinery.com/pages/wine-club" },
+      { "label": "Visit", "url": "https://robertmondaviwinery.com/pages/visit-us" },
+      { "label": "Events", "url": "https://robertmondaviwinery.com/pages/events" },
+      { "label": "Our Story", "url": "https://robertmondaviwinery.com/pages/our-story" },
+      { "label": "Our Team", "url": "https://robertmondaviwinery.com/pages/our-team" },
+      { "label": "Renovation", "url": "https://robertmondaviwinery.com/pages/renovation" },
+      { "label": "Find Locally", "url": "https://robertmondaviwinery.com/pages/locally" },
+      { "label": "Gift Cards", "url": "https://robertmondaviwinery.com/products/e-gift-card" }
+    ],
+    "shopUrl": "https://robertmondaviwinery.com/collections/our-wines",
+    "contactUrl": "https://robertmondaviwinery.com/pages/contact-us",
+    "optin": { "headline": "Register this bottle", "prompt": "Get news, new releases and invitations from Robert Mondavi Winery in Oakville." }
+  },
+  "wines": [
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "A vibrant Napa Valley Cabernet",
+        "body": "Juicy dark fruit, ripe black currant, savory complexity, plush tannins and a lengthy finish. Fruit is sourced from Robert Mondavi Winery vineyards in Oakville and Stags Leap, complemented by longtime grower vineyards throughout Napa Valley. The exceptional 2023 season delivered concentrated fruit balanced by fresh acidity. Aged 18 months in 30% new French oak.",
+        "items": [
+          { "label": "Grape", "value": "Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Napa Valley (Oakville, Stags Leap and grower vineyards)" }
+        ],
+        "chips": ["Dark fruit", "Black currant", "Savory", "Plush tannins"],
+        "basis": "brand_pages",
+        "pages": ["https://robertmondaviwinery.com/products/2023-napa-valley-cabernet-sauvignon"],
+        "pageUrl": "https://robertmondaviwinery.com/products/2023-napa-valley-cabernet-sauvignon",
+        "photoUrl": "https://cdn.shopify.com/s/files/1/0540/2686/2769/files/ErinScott_RobertMondavi_July2025_2022_NapaValleyCabernetSauvignon_65949_WB1Web2-1000Kwide-300dpi_bf24d3e6-b1ae-4952-8a4f-e59301b5817c.jpg?v=1754314098",
+        "price": "$55.00",
+        "sizes": []
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Creamy, fresh Napa Valley Chardonnay",
+        "body": "Fruit for our Napa Valley Chardonnay was selected from our distinctive vineyards as well as from growers with whom we have long-term relationships. This wine is creamy with well-balanced acidity, medium body and freshness.",
+        "items": [
+          { "label": "Grape", "value": "Chardonnay" },
+          { "label": "Vintage", "value": "2024" },
+          { "label": "Region", "value": "Napa Valley" }
+        ],
+        "chips": ["Creamy", "Fresh", "Medium body"],
+        "basis": "brand_pages",
+        "pages": ["https://robertmondaviwinery.com/products/2024-napa-valley-chardonnay"],
+        "pageUrl": "https://robertmondaviwinery.com/products/2024-napa-valley-chardonnay",
+        "photoUrl": "https://cdn.shopify.com/s/files/1/0540/2686/2769/files/ErinScott_RobertMondavi_July2025_2022_NapaValley_Chardonnay_65985_WB1Web2-1000Kwide-300dpi_403b8181-b1fe-4ef4-b3eb-be7ad61e4c80.jpg?v=1754314100",
+        "price": "$35.00",
+        "sizes": []
+      }
+    },
+    {
+      "subtitle": "Napa Valley",
+      "wine": {
+        "answer": "Bright, expressive Sauvignon Blanc",
+        "body": "Vibrant tropical and citrus fruit, refreshing acidity and a touch of creamy texture. Sauvignon Blanc from estate vineyards in the Stags Leap District and Oakville brings ripe fruit, freshness and concentration, while a small amount of Oakville Sémillon adds roundness and balance. A long, mild, sunny 2023 season kept the flavors bright and the acidity zesty.",
+        "items": [
+          { "label": "Grape", "value": "Sauvignon Blanc, with a little Sémillon" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Stags Leap District and Oakville, Napa Valley" }
+        ],
+        "chips": ["Tropical fruit", "Citrus", "Zesty", "Creamy texture"],
+        "basis": "brand_pages",
+        "pages": ["https://robertmondaviwinery.com/products/2023-napa-valley-sauvignon-blanc"],
+        "pageUrl": "https://robertmondaviwinery.com/products/2023-napa-valley-sauvignon-blanc",
+        "photoUrl": "https://cdn.shopify.com/s/files/1/0540/2686/2769/files/ErinScott_RobertMondavi_July2025_2022_NapaValley_SauvignonBlanc_65979_WB1Web2-1000Kwide-300dpi_7a56fb7d-0682-4841-a4c1-2788e51bbf45.jpg?v=1754314105",
+        "price": "$35.00",
+        "sizes": []
+      }
+    },
+    {
+      "subtitle": "Carneros, Napa Valley",
+      "wine": {
+        "answer": "Juicy, lively Carneros Pinot Noir",
+        "body": "Juicy and lively with silky tannins, dark fruits carry through the 2024 Napa Valley Pinot Noir from nose to finish. Sourced from two long-standing grower partners in Carneros, the unique combination of terroir makes for an expressive and complex Pinot Noir.",
+        "items": [
+          { "label": "Grape", "value": "Pinot Noir" },
+          { "label": "Vintage", "value": "2024" },
+          { "label": "Region", "value": "Carneros, Napa Valley" }
+        ],
+        "chips": ["Dark fruit", "Silky tannins", "Juicy"],
+        "basis": "brand_pages",
+        "pages": ["https://robertmondaviwinery.com/products/2024-napa-valley-pinot-noir"],
+        "pageUrl": "https://robertmondaviwinery.com/products/2024-napa-valley-pinot-noir",
+        "photoUrl": "https://cdn.shopify.com/s/files/1/0540/2686/2769/files/NV_750ml_Napa_PinotNoir_PDP_1000x1252_jpg.png?v=1765489474",
+        "price": "$40.00",
+        "sizes": []
+      }
+    },
+    {
+      "subtitle": "To Kalon Vineyard, Oakville",
+      "wine": {
+        "answer": "Our Reserve Cabernet from To Kalon",
+        "body": "The 2023 Reserve Cabernet is elegant and plush with beautifully integrated tannins and a lengthy finish. Sourced from To Kalon Vineyard, where well-drained soils combine with ideal sun exposure to yield rich, complex flavors and flawless fruit maturity.",
+        "items": [
+          { "label": "Grape", "value": "Cabernet Sauvignon" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "To Kalon Vineyard, Oakville" }
+        ],
+        "chips": ["Elegant", "Plush", "Integrated tannins"],
+        "basis": "brand_pages",
+        "pages": ["https://robertmondaviwinery.com/products/2023-the-reserve-cabernet-sauvignon-to-kalon-vineyard"],
+        "pageUrl": "https://robertmondaviwinery.com/products/2023-the-reserve-cabernet-sauvignon-to-kalon-vineyard",
+        "photoUrl": "https://cdn.shopify.com/s/files/1/0540/2686/2769/files/ErinScott_RobertMondavi_July2025_2018_TheReserve_CabernetSauvignon_ToKalonVineyard_66124_WB1Web2-1000Kwide-300dpi_49b8a83b-e50c-4078-aea7-e1af8b034aea.jpg?v=1790111229",
+        "price": "$250.00",
+        "sizes": []
+      }
+    },
+    {
+      "subtitle": "Oakville, Napa Valley",
+      "wine": {
+        "answer": "Estate Fumé Blanc from Oakville",
+        "body": "Crafted from our Oakville estate vineyard, this Sauvignon Blanc reflects the exceptional 2024 vintage. Sourced from four estate blocks, including I-Block clone Sauvignon Blanc and a touch of Sémillon, it offers vibrant layers of stone fruit, tropical fruit and citrus with a beautifully rounded texture. Ten months in 20.5% new French oak adds depth and refinement.",
+        "items": [
+          { "label": "Grape", "value": "Sauvignon Blanc, with a touch of Sémillon" },
+          { "label": "Vintage", "value": "2024" },
+          { "label": "Region", "value": "Oakville, Napa Valley" }
+        ],
+        "chips": ["Stone fruit", "Tropical fruit", "Citrus", "Rounded"],
+        "basis": "brand_pages",
+        "pages": ["https://robertmondaviwinery.com/products/2024-the-estates-fume-blanc-oakville"],
+        "pageUrl": "https://robertmondaviwinery.com/products/2024-the-estates-fume-blanc-oakville",
+        "photoUrl": "https://cdn.shopify.com/s/files/1/0540/2686/2769/files/ErinScott_RobertMondavi_July2025_2022_TheEstates_FumeBlanc_Oakville_NapaValley_66033_WB1Web2-1000Kwide-300dpi_f0d2724c-0224-47ab-916e-bd5368111db8.jpg?v=1754314072",
+        "price": "$65.00",
+        "sizes": []
+      }
+    }
+  ]
+}

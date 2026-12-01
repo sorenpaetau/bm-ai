@@ -1,0 +1,141 @@
+{
+  "key": "frogs-leap",
+  "company": { "name": "Frog's Leap Winery", "website": "https://www.frogsleap.com/", "ownSites": [], "city": "Rutherford", "state": "CA" },
+  "readOn": "2026-12-01",
+  "catalog": [
+    { "name": "2023 Estate Grown Cabernet Sauvignon", "pageUrl": "https://www.frogsleap.com/product/2023_estate-grown-cabernet-sauvignon" },
+    { "name": "2025 Sauvignon Blanc", "pageUrl": "https://www.frogsleap.com/product/2025-sauvignon-blanc" },
+    { "name": "2023 Shale and Stone Chardonnay", "pageUrl": "https://www.frogsleap.com/product/2023-shale-and-stone-chardonnay" },
+    { "name": "2023 Merlot", "pageUrl": "https://www.frogsleap.com/product/2023-merlot" },
+    { "name": "2022 Zinfandel", "pageUrl": "https://www.frogsleap.com/product/2022-zinfandel" },
+    { "name": "2020 Estate Grown Cabernet Sauvignon Half Bottle (375ml)", "pageUrl": "https://www.frogsleap.com/product/2020-estate-grown-cabernet-sauvignon-375ml" },
+    { "name": "2025 Sauvignon Blanc Half Bottle (375ml)", "pageUrl": "https://www.frogsleap.com/product/2025-sauvignon-blanc-375ml" },
+    { "name": "2022 Merlot Half Bottle (375ml)", "pageUrl": "https://www.frogsleap.com/product/2022-merlot-375" }
+  ],
+  "shared": {
+    "winery": { "pageUrl": "https://www.frogsleap.com/", "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2023/11/PhotoEmmaKMorris-1705-cropped-scaled.jpg", "photoAlt": "Frog's Leap Winery in Rutherford" },
+    "family": {
+      "title": "The wines of Frog's Leap",
+      "links": [
+        { "label": "Our Core Wines", "url": "https://www.frogsleap.com/shop/current-releases" },
+        { "label": "Reserves", "url": "https://www.frogsleap.com/shop/reserves/" },
+        { "label": "Rarities", "url": "https://www.frogsleap.com/shop/rarities" },
+        { "label": "Renegades", "url": "https://www.frogsleap.com/shop/renegades/" },
+        { "label": "Library Wines", "url": "https://www.frogsleap.com/shop/library-wines/" },
+        { "label": "Large Formats", "url": "https://www.frogsleap.com/shop/large-formats/" }
+      ]
+    },
+    "siteLinks": [
+      { "label": "Shop", "url": "https://www.frogsleap.com/shop/current-releases" },
+      { "label": "Gift Sets", "url": "https://www.frogsleap.com/shop/gift-sets" },
+      { "label": "Fellowship of the Frog", "url": "https://www.frogsleap.com/fellowship-of-the-frog/" },
+      { "label": "Plan a Visit", "url": "https://www.frogsleap.com/visit-us/" },
+      { "label": "We Grow It", "url": "https://www.frogsleap.com/we-grow-it/" },
+      { "label": "Our Story", "url": "https://www.frogsleap.com/our-history/" },
+      { "label": "Wine Note Library", "url": "https://www.frogsleap.com/fact-sheets/" },
+      { "label": "Field Notes", "url": "https://www.frogsleap.com/field-notes/" },
+      { "label": "Gift Cards", "url": "https://www.frogsleap.com/shop/gift-cards" }
+    ],
+    "shopUrl": "https://www.frogsleap.com/shop/current-releases",
+    "contactUrl": "https://www.frogsleap.com/contact/",
+    "optin": { "headline": "Register this bottle", "prompt": "Get Frog's Leap news, new releases and invitations to visit us in Rutherford." }
+  },
+  "wines": [
+    {
+      "subtitle": "Rutherford, Napa Valley",
+      "wine": {
+        "answer": "Rutherford estate Cabernet, organic and dry farmed",
+        "body": "A vintage twelve years in the making: the 2023 Rutherford Estate Cabernet Sauvignon captures one of Napa Valley's standout years in a wine of remarkable depth, structure and finesse. Organic viticulture, dry farming and minimal cellar intervention on the gravelly loams of the Rutherford bench yield a wine that could not be made outside the 10 square miles of its appellation. Aged 20 months in French oak.",
+        "items": [
+          { "label": "Grape", "value": "96% Cabernet Sauvignon, 4% Cabernet Franc" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Rutherford, Napa Valley" },
+          { "label": "Awards", "value": "Top domestic wine, Vinous Top 100 of 2025" }
+        ],
+        "chips": ["Depth", "Structure", "Finesse", "Organic", "Dry farmed"],
+        "basis": "brand_pages",
+        "pages": ["https://www.frogsleap.com/product/2023_estate-grown-cabernet-sauvignon"],
+        "pageUrl": "https://www.frogsleap.com/product/2023_estate-grown-cabernet-sauvignon",
+        "photoUrl": "https://images.commerce7.com/frogs-leap-winery/images/x-large/2023-estate-cab-1762815890809.png",
+        "price": "$75",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Rutherford, Napa Valley",
+      "wine": {
+        "answer": "Our first wine, crisp and minerally since 1981",
+        "body": "Stone fruit and white flower aromatics are perfectly complemented with crisp, minerally flavors. Fermented and aged in stainless steel to preserve the purity of this noble grape. Still made from 100 percent Sauvignon Blanc, farmed to keep the alcohol low, the acidity high and the flavors crisp, refreshing and complex, as it has been since our 1981 debut.",
+        "items": [
+          { "label": "Grape", "value": "Sauvignon Blanc" },
+          { "label": "Vintage", "value": "2025" },
+          { "label": "Region", "value": "Rutherford, Napa Valley" }
+        ],
+        "chips": ["Stone fruit", "White flowers", "Crisp", "Minerally"],
+        "basis": "brand_pages",
+        "pages": ["https://www.frogsleap.com/product/2025-sauvignon-blanc"],
+        "pageUrl": "https://www.frogsleap.com/product/2025-sauvignon-blanc",
+        "photoUrl": "https://images.commerce7.com/frogs-leap-winery/images/medium/frogsleap-sauvblanc-2025--rutherford_napa-valley-1780007583457.png",
+        "price": "$30",
+        "sizes": ["750ml", "375ml"]
+      }
+    },
+    {
+      "subtitle": "Carneros",
+      "wine": {
+        "answer": "Mineral, bright Carneros Chardonnay",
+        "body": "'Shale and Stone' on the label reflects the deep minerality of the vineyard's ancient fractured shale soils and the freshness of the variety. With long sur lie aging in concrete, it is taut but generous, and full yet bright on the palate. We have worked with the same Truchard family vineyard, planted in 1979 on the steep hillsides of Carneros, since our first Chardonnay in 1985.",
+        "items": [
+          { "label": "Grape", "value": "100% Chardonnay" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Carneros" }
+        ],
+        "chips": ["Mineral", "Fresh", "Taut", "Bright"],
+        "basis": "brand_pages",
+        "pages": ["https://www.frogsleap.com/product/2023-shale-and-stone-chardonnay"],
+        "pageUrl": "https://www.frogsleap.com/product/2023-shale-and-stone-chardonnay",
+        "photoUrl": "https://images.commerce7.com/frogs-leap-winery/images/x-large/frogsleap-chard-2023-1773426380643.png",
+        "price": "$42",
+        "sizes": ["750ml"]
+      }
+    },
+    {
+      "subtitle": "Rutherford, Napa Valley",
+      "wine": {
+        "answer": "Lush Merlot from cool Rutherford clay",
+        "body": "Extravagant plum fruit aromas enriched by the lush flavors that Merlot is famous for. Grown in cool clay soils, this wine shows why some of the rarest wines in the world start with Merlot. Part of the Frog's Leap family since 1990, it thrives only on a narrow slice of Rutherford's soils, with dry farming and organic practices playing a key role.",
+        "items": [
+          { "label": "Grape", "value": "Merlot" },
+          { "label": "Vintage", "value": "2023" },
+          { "label": "Region", "value": "Rutherford, Napa Valley" }
+        ],
+        "chips": ["Plum", "Lush", "Organic", "Dry farmed"],
+        "basis": "brand_pages",
+        "pages": ["https://www.frogsleap.com/product/2023-merlot"],
+        "pageUrl": "https://www.frogsleap.com/product/2023-merlot",
+        "photoUrl": "https://images.commerce7.com/frogs-leap-winery/images/x-large/2023-merlot-1763068903520.png",
+        "price": "$50",
+        "sizes": ["750ml", "375ml"]
+      }
+    },
+    {
+      "subtitle": "St. Helena, Napa Valley",
+      "wine": {
+        "answer": "A classic field-blend Zinfandel that can age",
+        "body": "A Zinfandel that draws its power from sophistication instead of raw alcohol content, made in the classic field blend style with significant portions of Petite Sirah and Carignane. We farm it in St. Helena, five miles north of our home in Rutherford, mostly from the White Barn and Molinari vineyards on gravel soils, aiming for freshness, balance and elegance.",
+        "items": [
+          { "label": "Grape", "value": "Zinfandel, with Petite Sirah and Carignane" },
+          { "label": "Vintage", "value": "2022" },
+          { "label": "Region", "value": "St. Helena, Napa Valley" }
+        ],
+        "chips": ["Exuberant fruit", "Fresh", "Balanced", "Elegant"],
+        "basis": "brand_pages",
+        "pages": ["https://www.frogsleap.com/product/2022-zinfandel"],
+        "pageUrl": "https://www.frogsleap.com/product/2022-zinfandel",
+        "photoUrl": "https://images.commerce7.com/frogs-leap-winery/images/medium/2022-napa-valley-zin-1752092427107.png",
+        "price": "$45",
+        "sizes": ["750ml"]
+      }
+    }
+  ]
+}
