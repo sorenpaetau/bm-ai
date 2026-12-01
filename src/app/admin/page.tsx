@@ -5,7 +5,7 @@ import { sql } from "@/lib/db";
 import { formatCents, HOSTING_PLANS, TAG_TYPES, type PlanId, type TagType } from "@/lib/pricing";
 import { stripePaymentLink, stripeSubscriptionLink } from "@/lib/stripe";
 import { VERTICALS, type Vertical } from "@/lib/site";
-import { setQuoteStatus, setStarterKitStatus, unverifyCompany, verifyCompany, workOnCompany } from "./actions";
+import { setContactStatus, setQuoteStatus, setStarterKitStatus, unverifyCompany, verifyCompany, workOnCompany } from "./actions";
 import { HandoverForm, StartWineryForm } from "./build-forms";
 import { StatusForm } from "./status-form";
 
@@ -45,6 +45,18 @@ type Kit = {
   status: string;
   createdAt: Date;
 };
+type Message = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  company: string | null;
+  product: string | null;
+  message: string;
+  status: string;
+  createdAt: Date;
+};
 type Quote = {
   id: string;
   companyName: string;
@@ -61,6 +73,7 @@ type Quote = {
 };
 type Product = { id: string; name: string; slug: string; status: string; companyName: string; updatedAt: Date };
 
+const MESSAGE_STATUS = { new: "New", replied: "Replied", closed: "Closed" };
 const KIT_STATUS = { new: "New", approved: "Approved", shipped: "Shipped", declined: "Declined" };
 const ADMIN_QUOTE_STATUS = Object.fromEntries(Object.entries(QUOTE_STATUS).filter(([k]) => k !== "draft"));
 
@@ -80,7 +93,7 @@ function domainMatches(email: string | null, website: string | null) {
 }
 
 export default async function AdminPage() {
-  const [companies, kits, quotes, products] = await Promise.all([
+  const [companies, kits, messages, quotes, products] = await Promise.all([
     sql<Company[]>`
       SELECT c.id, c.name, c.vertical, c.website, c.city, c.state, c.verified_at, c.created_at,
              c.plan, c.plan_interval, c.plan_status, c.stripe_subscription_id, c.started_by_bm,
@@ -95,6 +108,7 @@ export default async function AdminPage() {
       LEFT JOIN LATERAL (SELECT * FROM users WHERE company_id = c.id ORDER BY created_at LIMIT 1) u ON true
       ORDER BY (c.verified_at IS NULL) DESC, c.created_at DESC`,
     sql<Kit[]>`SELECT * FROM starter_kit_requests ORDER BY (status = 'new') DESC, created_at DESC LIMIT 100`,
+    sql<Message[]>`SELECT * FROM contact_requests ORDER BY (status = 'new') DESC, created_at DESC LIMIT 100`,
     sql<Quote[]>`
       SELECT q.id, c.name AS company_name, u.email, q.lines, q.total_cents, q.status, q.notes, q.created_at,
              q.paid_at, q.amount_paid_cents, q.stripe_payment_intent_id, q.ship_to
@@ -110,6 +124,7 @@ export default async function AdminPage() {
   const waiting = {
     companies: companies.filter((c) => !c.verifiedAt).length,
     kits: kits.filter((k) => k.status === "new").length,
+    messages: messages.filter((m) => m.status === "new").length,
     quotes: quotes.filter((q) => q.status === "sent").length,
     toShip: quotes.filter((q) => q.status === "paid").length,
   };
@@ -124,9 +139,10 @@ export default async function AdminPage() {
     <div className="space-y-10">
       <div>
         <h1 className="font-serif text-3xl font-medium tracking-[-0.01em] sm:text-4xl">Everything at a glance</h1>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Stat href="#orders" n={waiting.toShip} label="paid tag orders to program and ship" />
           <Stat href="#companies" n={waiting.companies} label="companies waiting to be verified" />
+          <Stat href="#messages" n={waiting.messages} label="new Contact Us messages" />
           <Stat href="#starter-kits" n={waiting.kits} label="new starter kit requests" />
           <Stat href="#orders" n={waiting.quotes} label="tag orders waiting for an invoice" />
         </div>
@@ -219,6 +235,38 @@ export default async function AdminPage() {
             </tr>
           ))}
         </Table>
+      </Section>
+
+      <Section id="messages" title="Contact Us messages" hint="From the Contact Us form on the website. Reply by email, then set the status so you know it's handled.">
+        {messages.length === 0 ? (
+          <Empty>No messages yet.</Empty>
+        ) : (
+          <Table head={["Who", "Their message", "Status"]}>
+            {messages.map((m) => (
+              <tr key={m.id} className="align-top">
+                <td className="p-3">
+                  <div className="font-medium">
+                    {m.firstName} {m.lastName}
+                  </div>
+                  <div className="text-xs text-muted">
+                    <a href={`mailto:${m.email}`} className="underline">
+                      {m.email}
+                    </a>
+                    {m.phone && ` · ${m.phone}`}
+                  </div>
+                  {(m.company || m.product) && (
+                    <div className="text-xs text-muted">{[m.company, m.product].filter(Boolean).join(" · ")}</div>
+                  )}
+                  <div className="text-xs text-muted">{day(m.createdAt)}</div>
+                </td>
+                <td className="p-3 text-xs whitespace-pre-line">{m.message}</td>
+                <td className="p-3">
+                  <StatusForm action={setContactStatus.bind(null, m.id)} value={m.status} options={MESSAGE_STATUS} />
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
       </Section>
 
       <Section id="starter-kits" title="Free starter kit requests" hint="From the Starter Kit form on the website. 10 free tags each.">
