@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: { default: "Client portal", template:
 // Pages render unpadded: this layout provides the container and spacing.
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const [company] = await sql<{ verifiedAt: Date | null }[]>`SELECT verified_at FROM companies WHERE id = ${user.companyId}`;
+  const [company] = await sql<{ verifiedAt: Date | null; testPack: string | null }[]>`SELECT verified_at, test_pack FROM companies WHERE id = ${user.companyId}`;
 
   return (
     <div className="min-h-screen">
@@ -63,7 +63,15 @@ export default async function PortalLayout({ children }: { children: React.React
           </Container>
         </div>
       )}
-      {!company?.verifiedAt && !user.staff && (
+      {company?.testPack && (
+        <div className="border-b border-amber-200 bg-amber-50 text-sm text-amber-950 print:hidden">
+          <Container className="py-3">
+            <strong>Test account.</strong> B&amp;M.ai built these pages from {user.companyName}&apos;s own website to show how it works.
+            You can look around, edit and copy pages, but nothing here can go live.
+          </Container>
+        </div>
+      )}
+      {!company?.verifiedAt && !user.staff && !company?.testPack && (
         <div className="border-b border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 text-sm text-amber-900 print:hidden">
           <Container className="py-3">
             <strong>We&apos;re confirming your brand.</strong> You can build and preview pages now. Publishing unlocks once
