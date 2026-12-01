@@ -250,6 +250,8 @@ CREATE TABLE IF NOT EXISTS handovers (
 CREATE INDEX IF NOT EXISTS handovers_company_idx ON handovers (company_id, created_at DESC);
 -- Companies B&M.ai started for a winery (shown on the admin page until the winery takes over).
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS started_by_bm boolean NOT NULL DEFAULT false;
+-- Contact Us messages get a status on the admin page, like starter kit requests (launch, Dec 2026).
+ALTER TABLE contact_requests ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'new';
 
 -- What shoppers tap on a live page (Jens, Nov 26 2026: show wineries "the analytics for consumers
 -- clicking ... on the winery's website, such as Shop, Gift Sets, Memberships"). One row per tap on a

@@ -24,7 +24,7 @@ export async function sendEmail({ to, subject, text }: { to: string[]; subject: 
   }
 }
 
-/** Who hears about new paid orders: ORDER_ALERT_EMAIL, comma-separated. */
+/** Who hears about new paid orders, Contact Us messages and starter kit requests: ORDER_ALERT_EMAIL, comma-separated. */
 export function staffAlertRecipients(): string[] {
   return (process.env.ORDER_ALERT_EMAIL ?? "")
     .split(",")

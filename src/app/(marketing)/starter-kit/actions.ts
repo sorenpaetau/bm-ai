@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { email, isBot, optionalText, readFields, requiredText, validationFailed, type FormState } from "@/components/marketing/forms";
 import { sql } from "@/lib/db";
+import { sendEmail, staffAlertRecipients } from "@/lib/email";
 import { SITE } from "@/lib/site";
 
 const FIELDS = ["companyName", "contactName", "email", "phone", "shippingAddress", "productDescription"] as const;
@@ -36,5 +37,20 @@ export async function submitStarterKit(_prev: FormState, formData: FormData): Pr
       values,
     };
   }
+  // Tell B&M.ai staff right away (a no-op until RESEND_API_KEY and ORDER_ALERT_EMAIL are set).
+  await sendEmail({
+    to: staffAlertRecipients(),
+    subject: `New starter kit request from ${r.companyName}`,
+    text: [
+      `${r.contactName} <${r.email}>${r.phone ? `, ${r.phone}` : ""}`,
+      `Company: ${r.companyName}`,
+      `Their product: ${r.productDescription}`,
+      "",
+      "Ship to:",
+      r.shippingAddress,
+      "",
+      `All requests: ${SITE.url}/admin#starter-kits`,
+    ].join("\n"),
+  });
   return { status: "success", values: { contactName: r.contactName, email: r.email } };
 }
