@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { email, isBot, optionalText, readFields, requiredText, validationFailed, type FormState } from "@/components/marketing/forms";
 import { sql } from "@/lib/db";
+import { sendEmail, staffAlertRecipients } from "@/lib/email";
 import { SITE } from "@/lib/site";
 
 const FIELDS = ["firstName", "lastName", "email", "phone", "company", "product", "message"] as const;
@@ -37,5 +38,18 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
       values,
     };
   }
+  // Tell B&M.ai staff right away (a no-op until RESEND_API_KEY and ORDER_ALERT_EMAIL are set).
+  await sendEmail({
+    to: staffAlertRecipients(),
+    subject: `New Contact Us message from ${r.firstName} ${r.lastName}`,
+    text: [
+      `${r.firstName} ${r.lastName} <${r.email}>${r.phone ? `, ${r.phone}` : ""}`,
+      [r.company, r.product].filter(Boolean).join(" · "),
+      "",
+      r.message,
+      "",
+      `Reply to them by email. All messages: ${SITE.url}/admin#messages`,
+    ].join("\n"),
+  });
   return { status: "success", values: { firstName: r.firstName } };
 }

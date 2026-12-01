@@ -29,11 +29,18 @@ export async function unverifyCompany(companyId: string) {
 }
 
 const KitStatus = z.enum(["new", "approved", "shipped", "declined"]);
+const MessageStatus = z.enum(["new", "replied", "closed"]);
 const QuoteStatus = z.enum(["sent", "accepted", "invoiced", "paid", "shipped", "cancelled"]);
 
 export async function setStarterKitStatus(requestId: string, form: FormData) {
   await requireBmAdmin();
   await sql`UPDATE starter_kit_requests SET status = ${KitStatus.parse(form.get("status"))} WHERE id = ${id.parse(requestId)}`;
+  revalidatePath("/admin");
+}
+
+export async function setContactStatus(requestId: string, form: FormData) {
+  await requireBmAdmin();
+  await sql`UPDATE contact_requests SET status = ${MessageStatus.parse(form.get("status"))} WHERE id = ${id.parse(requestId)}`;
   revalidatePath("/admin");
 }
 
