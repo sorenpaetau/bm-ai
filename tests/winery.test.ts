@@ -7,7 +7,7 @@ import { brandDomains } from "../src/lib/ai/brief";
 import { checkDraft } from "../src/lib/ai/checks";
 import { sampleWineryAnswer, sampleWineryDraft, sampleWineryInput } from "../src/lib/ai/sample";
 import { buildDraftContent, starterContent, type DraftInput } from "../src/lib/ai/template";
-import { AiWineryDraft, FAMILY_ID, SITE_LINKS_ID, WINERY_BOXES } from "../src/lib/ai/winery";
+import { AiWineryDraft, FAMILY_ID, GALLERY_ID, SITE_LINKS_ID, STORY_ID, VISIT_ID, WINERY_BOXES } from "../src/lib/ai/winery";
 import { cleanCatalog, catalogRequest, SAMPLE_CATALOG } from "../src/lib/ai/wine-catalog";
 import { copyPageForNextProduct } from "../src/app/portal/_lib/copy";
 import { sectionsToShow, tidySection, videoEmbed } from "../src/components/landing/helpers";
@@ -67,9 +67,11 @@ test("alcohol, awards and rating come only from the winery's site; reviews and d
   assert.ok(!rows.some((r) => r.label === "Review" || r.label === "Club discount"));
 });
 
-test("the version 6 page: the bottle with price and sizes, The wine, the winery's other wines and its links", () => {
+const PAGE_ORDER = ["wine", STORY_ID, GALLERY_ID, FAMILY_ID, VISIT_ID, SITE_LINKS_ID];
+
+test("the version 6 page: the bottle with price and sizes, The wine, the winery's story, other wines, visit and links", () => {
   const { content } = sampleWineryDraft();
-  assert.deepEqual(content.sections.map((s) => s.id), ["wine", FAMILY_ID, SITE_LINKS_ID]);
+  assert.deepEqual(content.sections.map((s) => s.id), PAGE_ORDER);
   assert.equal(content.hero.price, "$68");
   assert.deepEqual(content.hero.sizes, ["750 ml", "1.5 L"]);
   assert.match(content.hero.priceNote ?? "", /Price on our website, 750 ml/);
@@ -127,7 +129,13 @@ test("the sample shows the bottle and the winery 'from the winery's website', ma
   const family = content.sections.find((s) => s.id === FAMILY_ID)!;
   assert.equal(family.images?.[0]?.source, "example.com");
   assert.ok(family.type === "products" && !family.sitePhoto, "where-to-look notes are cleared once pictures are in");
-  assert.equal(websitePictureCount(content), 2);
+  // The bottle, three story chapters, five photo-wall pictures and the winery above its wines.
+  assert.equal(websitePictureCount(content), 10);
+  const story = content.sections.find((s) => s.id === STORY_ID)!;
+  assert.ok(story.type === "about" && story.parts.every((p) => p.images[0]?.source === "example.com/our-story" && !p.sitePhoto));
+  const wall = content.sections.find((s) => s.id === GALLERY_ID)!;
+  assert.ok(wall.type === "story" && !wall.sitePhotos);
+  assert.equal(new Set((wall.images ?? []).map((i) => i.url)).size, 5, "no drawing twice on the photo wall");
   assert.match(signoffStatement("Ridgeline Cellars", 2), /the 2 pictures B&M\.ai's AI copied from our own website/);
 });
 
@@ -157,10 +165,11 @@ test("the sample draft matches today's answer shape and has no problems for the 
 test("the sample draft is all 'needs review' and records where each section came from", () => {
   const { content } = sampleWineryDraft();
   const ai = content.sections.filter((s) => s.aiGenerated);
-  assert.deepEqual(ai.map((s) => s.id), ["wine", FAMILY_ID, SITE_LINKS_ID]);
+  assert.deepEqual(ai.map((s) => s.id), PAGE_ORDER);
   assert.ok(ai.every((s) => !s.reviewed));
   assert.ok(content.sections[0].sources.includes("Your page: example.com/wines/cabernet-sauvignon-2023"));
-  assert.equal(publishBlockers(content, true).length, 3, "every AI section must be checked before publishing");
+  assert.ok(content.sections.find((s) => s.id === STORY_ID)!.sources.includes("Your page: example.com/our-story"));
+  assert.equal(publishBlockers(content, true).length, PAGE_ORDER.length, "every AI section must be checked before publishing");
   assert.match(content.disclaimer ?? "", /made-up winery/);
 });
 
@@ -216,7 +225,7 @@ test("copying a page for the next wine keeps the winery's boxes and clears the b
 test("the finished demo page is valid, shows every section and has no AI notes left", () => {
   const content = LandingContent.parse(demoWineryContent());
   const shown = sectionsToShow(content.sections, { now: new Date("2026-11-23T12:00:00Z") }).map((s) => s.id);
-  assert.deepEqual(shown, ["wine", FAMILY_ID, SITE_LINKS_ID]);
+  assert.deepEqual(shown, PAGE_ORDER);
   const wineRows = content.sections.find((s) => s.id === "wine");
   assert.ok(wineRows?.type === "topic" && wineRows.items.some((i) => i.label === "Awards" && i.value.startsWith("Gold")));
   assert.ok(content.sections.every((s) => s.sources.every((x) => !x.startsWith("Please check"))));
@@ -230,7 +239,7 @@ test("the sign-off names the company and covers facts, prices, photos, videos an
   );
 });
 
-test("a fresh AI draft keeps the photos the winery chose, and older website-tab photos move to the winery box", async () => {
+test("a fresh AI draft keeps the photos the winery chose, and older website-tab photos move to the closest box", async () => {
   const { carryOverBrandMedia } = await import("../src/lib/ai/brand-media");
   const current = sampleWineryDraft().content;
   current.hero.imageUrl = "/media/bottle";
@@ -241,7 +250,10 @@ test("a fresh AI draft keeps the photos the winery chose, and older website-tab 
   assert.equal(fresh.hero.imageUrl, "/media/bottle");
   assert.equal(fresh.hero.imageSource, undefined, "the winery's own upload isn't marked as from the website");
   const family = fresh.sections.find((s) => s.id === FAMILY_ID)!;
-  assert.deepEqual((family.images ?? []).map((i) => i.url), ["/demo/ridgeline-estate.svg", "/media/terrace"]);
+  assert.deepEqual((family.images ?? []).map((i) => i.url), ["/demo/ridgeline-estate.svg"]);
+  // The old "Visit" tab's photo goes to the new "Come visit" box.
+  const visit = fresh.sections.find((s) => s.id === VISIT_ID)!;
+  assert.deepEqual((visit.images ?? []).map((i) => i.url), ["/media/terrace"]);
 });
 
 test("About shows only the parts with text, photos or videos; Where to buy shows only shops with a link", () => {

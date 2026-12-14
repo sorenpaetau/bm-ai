@@ -48,7 +48,69 @@
     ],
     "shopUrl": "https://www.wagnerfamilyofwine.com/wine-shop/caymus/",
     "contactUrl": "https://www.wagnerfamilyofwine.com/stay-in-touch/",
-    "optin": { "headline": "Register this bottle", "prompt": "Get Caymus news, new releases and invitations to visit us in Rutherford." }
+    "optin": { "headline": "Register this bottle", "prompt": "Get Caymus news, new releases and invitations to visit us in Rutherford." },
+    "story": {
+      "title": "The Caymus story",
+      "intro": "A family winery in Rutherford, Napa Valley, where Chuck, Charlie and Jenny Wagner spend their days farming grapes and making wine.",
+      "parts": [
+        {
+          "title": "Rutherford, Napa Valley",
+          "body": "Caymus sits on Conn Creek Road in Rutherford, Napa Valley. Its Cabernet Sauvignon is grown on low-fertility soils on both the valley floor and the mountains that surround the valley. Attention to viticulture details, some dry farming, high-density plantings and thinning of the yield bring the grapes to a high level of ripeness.",
+          "pageUrl": "https://www.caymus.com/",
+          "photoUrl": "https://www.caymus.com/wp-content/uploads/2026/09/caymus-visit-1.jpg",
+          "photoAlt": "Caymus Vineyards, Rutherford",
+          "linkLabel": ""
+        },
+        {
+          "title": "Three generations of Wagners",
+          "body": "Lorna and Charlie Wagner Sr. grew up a mile apart in Rutherford and lived and worked side by side for more than 50 years. With their son Chuck, they opened Caymus Vineyards in 1972, starting with 240 cases of Cabernet Sauvignon. Today Charlie and Jenny Wagner carry on the farming and winemaking traditions started by their father and grandparents.",
+          "pageUrl": "https://www.caymus.com/#history",
+          "photoUrl": "https://www.caymus.com/wp-content/uploads/2022/04/3_Caymus_History_Charlie_Wagner_Sr_Lorna_sepia_1500x705.jpg",
+          "photoAlt": "Lorna and Charlie Wagner Sr.",
+          "linkLabel": ""
+        },
+        {
+          "title": "The best barrels",
+          "body": "Caymus is dark, concentrated and fruit-driven at release, with sufficient tannins and structure for long-term bottle aging. In 1975 Chuck and his dad, Charlie Wagner Sr., noticed a few barrels tasted better than the rest. They bottled them under a new label, Special Selection, and each year the best barrels still go into it.",
+          "pageUrl": "https://www.caymus.com/",
+          "photoUrl": "https://www.caymus.com/wp-content/uploads/2026/09/caymus-barrel-room.jpg",
+          "photoAlt": "The Caymus barrel room",
+          "linkLabel": ""
+        },
+        {
+          "title": "A long history",
+          "body": "The family's Napa Valley roots date back to the 1850s. Charles and Mary Glos, grandparents of co-founder Lorna Belle Glos Wagner, emigrated from Germany in the 1880s and homesteaded on Howell Mountain, clearing the land and building a cabin and road. Chuck's great-grandfather Lafayette Stice was an early family member who worked as a winemaker, pictured here around 1900.",
+          "pageUrl": "https://www.caymus.com/#history",
+          "photoUrl": "https://www.caymus.com/wp-content/uploads/2022/04/1_Caymus_History_Lafayette_Stice_sepia_1500x705.jpg",
+          "photoAlt": "Lafayette Stice (second from left) at Brun & Chaix on Howell Mountain, around 1900",
+          "linkLabel": "Our History"
+        }
+      ],
+      "basis": "brand_pages",
+      "pages": [
+        "https://www.caymus.com/",
+        "https://www.wagnerfamilyofwine.com/",
+        "https://www.wagnerfamilyofwine.com/our-family/history/"
+      ]
+    },
+    "photos": [
+      { "pageUrl": "https://www.caymus.com/#history", "photoUrl": "https://www.caymus.com/wp-content/uploads/2022/05/6_Caymus_History_Charlie_Jenny_Wagner_color_1500x705.jpg", "photoAlt": "Charlie and Jenny Wagner" },
+      { "pageUrl": "https://www.caymus.com/", "photoUrl": "https://www.caymus.com/wp-content/uploads/2026/09/2024-09-04-Lake-County-CA-Cab_01.jpg", "photoAlt": "A California vineyard for Caymus California Cabernet Sauvignon" },
+      { "pageUrl": "https://www.caymus.com/#visit", "photoUrl": "https://www.caymus.com/wp-content/uploads/2026/09/caymus-visit-2.jpg", "photoAlt": "Visiting Caymus Vineyards in Rutherford" },
+      { "pageUrl": "https://www.caymus.com/", "photoUrl": "https://www.caymus.com/wp-content/uploads/2022/04/1_Caymus_Gallery_Man_Tasting_1000x1000.jpg", "photoAlt": "A guest tasting on the Caymus patio" },
+      { "pageUrl": "https://www.caymus.com/", "photoUrl": "https://www.caymus.com/wp-content/uploads/2022/04/2_Caymus_Gallery_Couple_Tasting_1000x1000.jpg", "photoAlt": "A couple at the entry to the Caymus tasting room" }
+    ],
+    "visit": {
+      "pageUrl": "https://www.caymus.com/#visit",
+      "address": "8700 Conn Creek Road, Rutherford, CA 94573",
+      "hours": "By-the-glass 9:30 to 4:30, retail shop 9:30 to 5:00, seated tastings by appointment 9:30 to 3:30",
+      "phone": "707.967.3010",
+      "body": "Come visit us in Rutherford, Napa Valley. Our tastings feature a range of five wines produced by Chuck, Charlie and Jenny Wagner; guests must be 21 or over.",
+      "experiences": [
+        { "title": "Seated tasting", "body": "About 1.5 hours, by appointment.", "price": "$50 per person", "url": "https://www.wagnerfamilyofwine.com/come-visit/caymus-vineyards/" },
+        { "title": "By-the-glass", "body": "Taste Caymus wines by the glass, 9:30 to 4:30.", "price": "", "url": "" }
+      ]
+    }
   },
   "wines": [
     {

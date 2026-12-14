@@ -86,6 +86,19 @@ export const MAX_LINKS_PER_BOX = 12;
 /** Section ids of the version 6 boxes. */
 export const FAMILY_ID = "family";
 export const SITE_LINKS_ID = "site-links";
+/**
+ * The winery's story, its photos and visiting it (Dec 2026: Jens wants picture-led pages that tell the
+ * winery's story, not just the wine's). Ids differ from the older "about" and "visit" boxes on purpose.
+ */
+export const STORY_ID = "winery-story";
+export const GALLERY_ID = "photos";
+export const VISIT_ID = "visit-us";
+/**
+ * At most this many story chapters and gallery photos (research, Dec 2026: people stop after 3 to 5
+ * photos in a row, and read about 300 words on a phone page).
+ */
+export const MAX_STORY_PARTS = 4;
+export const MAX_GALLERY_PHOTOS = 5;
 
 export function wineryBox(id: string): WineryBox | undefined {
   return WINERY_BOXES.find((b) => b.id === id);
@@ -162,6 +175,57 @@ export const AiWineryDraft = z.object({
   siteLinks: linkList(
     `One button per useful page of the winery's own site, in its menu order, using its own names: for example Shop, Wine tasting notes (a tasting notes page or PDF for this wine), Come visit, Videos, Gift sets, Wine locator, Gift cards, Wine club, Events, Our story. At most ${MAX_LINKS_PER_BOX}. Leave out home, log-in, cart, search and privacy links`,
   ),
+  story: z
+    .object({
+      title: z.string().describe("The story's heading as the site would say it, e.g. 'The Caymus story' or 'Our story'"),
+      intro: z.string().describe("One short sentence that sums up the winery in its own words, e.g. 'Family-owned in Rutherford since 1972.' Can be empty"),
+      parts: z
+        .array(
+          z.object({
+            title: z.string().describe("2 to 5 words, e.g. 'Three generations', 'The vineyards', 'How we make it', 'Come visit'"),
+            body: z.string().describe("40 to 60 words, close to the winery's own words. Name the real people and the real place"),
+            pageUrl: z.string().describe("The page of the winery's own site this chapter and its picture come from"),
+            photoUrl: photoUrl.describe("The web address of the picture on that page that best shows this chapter (people, vineyard, cellar...). Empty if none. Never a bottle shot, a logo or a picture from another site"),
+            photoAlt: z.string().describe("What the picture shows, in a few words, e.g. 'Chuck Wagner with his parents, 1970'. Empty if no picture"),
+            linkLabel: z.string().describe("Words for a button to that page, as the site names it, e.g. 'Our history'. Can be empty"),
+          }),
+        )
+        .describe(`2 to ${MAX_STORY_PARTS} short chapters of the winery's story, in this order where the site has them: the place and its vineyards (with how it farms, if the site says), the people and family, how this wine is made, the history. Only what the winery's own site says`),
+      basis: WINERY_BASIS,
+      pages,
+    })
+    .optional()
+    .describe("The winery's story, told in short chapters with a picture each, from its own site"),
+  photos: z
+    .array(
+      z.object({
+        pageUrl: z.string().describe("The page of the winery's own site the picture is on"),
+        photoUrl,
+        photoAlt: z.string().describe("What the picture shows, in a few words"),
+      }),
+    )
+    .optional()
+    .describe(`Up to ${MAX_GALLERY_PHOTOS} more photos from the winery's own site that show the place and its people: vineyard, harvest, cellar, tasting room, food, events. Not the pictures already used above, no bottle shots, no logos, never from another site. Empty if none`),
+  visit: z
+    .object({
+      pageUrl: z.string().describe("The winery's own visit or tasting page"),
+      address: z.string().describe("The tasting room's address exactly as the site shows it. Empty if not shown"),
+      hours: z.string().describe("Opening hours exactly as the site shows them, short. Empty if not shown"),
+      phone: z.string().describe("The phone number for visits as the site shows it. Empty if not shown"),
+      body: z.string().describe("One or two sentences on visiting, close to the site's own words"),
+      experiences: z
+        .array(
+          z.object({
+            title: z.string(),
+            body: z.string().describe("One short sentence. Can be empty"),
+            price: z.string().describe("Exactly as the site shows it, e.g. '$50 per person'. Empty if not shown"),
+            url: z.string().describe("Its booking or info page on the winery's own site. Can be empty"),
+          }),
+        )
+        .describe("Up to 4 tastings or tours the site offers. Often empty"),
+    })
+    .optional()
+    .describe("Visiting the winery, from its own visit page. Leave out if the site has no tasting room or visit page"),
   shopUrl: z.string().describe("The address of the winery's own online shop page, if its site has one. Otherwise empty"),
   contactUrl: z.string().describe("The address of the winery's own contact page, if its site has one. Otherwise empty"),
   optin: z.object({
@@ -192,8 +256,9 @@ export const WINERY_WEBSITE_GUIDE = `
 How to read the winery's website (web fetch only opens the winery's own site):
 1. If you were given this wine's own page, fetch it first. Otherwise fetch the home page, note its main menu, and find this wine's page from the wines or shop pages (search for its name or item code).
 2. From the wine's page take the description, price, sizes, bottle picture, and any alcohol content, awards or rating it shows for this vintage.
-3. From the home page and its menu take the family of wines or brands, the useful links (shop, tasting notes, visit, videos, gift sets, wine locator, gift cards...) and one wide picture of the winery. Fetch up to 6 pages in all.
-4. If a page can't be read, carry on with the rest. If the site can't be read at all, write from the description only and leave the links empty.`;
+3. From the home page and its menu take the family of wines or brands, the useful links (shop, tasting notes, visit, videos, gift sets, wine locator, gift cards...) and one wide picture of the winery.
+4. From its story, history or about page and its visit page take the story chapters, their pictures, more photos of the place and its people, and the visit details. Fetch up to 8 pages in all.
+5. If a page can't be read, carry on with the rest. If the site can't be read at all, write from the description only and leave the links empty.`;
 
 export function wineryGuide(): string {
   const wine = WINERY_BOXES[0];
@@ -202,8 +267,11 @@ export function wineryGuide(): string {
 The page, top to bottom:
 1. The top: the bottle's picture (wine.photoUrl), the region line (subtitle), the price and bottle sizes from the wine's page.
 2. "The wine" (wine): ${wine.guide}
-3. A picture of the winery (winery), above its family of wines or brands (family): one button each, linking to its page.
-4. "Jump to" the winery's own pages (siteLinks): one button each.`;
+3. The winery's story (story): 2 to ${MAX_STORY_PARTS} short chapters, each with one picture from the page it comes from. Tell the winery's story, not only the wine's: who makes it, where, how, and coming to visit. Shoppers read on a phone, so keep each chapter to a few sentences.
+4. More photos (photos): up to ${MAX_GALLERY_PHOTOS} pictures of the place and its people from the winery's own site, each different from the ones above.
+5. A picture of the winery (winery), above its family of wines or brands (family): one button each, linking to its page.
+6. Visiting (visit): the address, hours and tastings exactly as its visit page shows them.
+7. "Jump to" the winery's own pages (siteLinks): one button each.`;
 }
 
 // ------------------------------------------------------------------ Building the page
@@ -377,7 +445,123 @@ export function winerySections(input: WineryInput, draft?: AiWineryDraft): Secti
     items: aiLinks.length ? aiLinks : SITE_LINK_STARTERS.map((name) => ({ name, url: "" })),
   };
 
-  return [wine, family, siteLinks];
+  return [wine, ...storySections(input, draft), family, ...visitSections(input, draft), siteLinks];
+}
+
+/** A picture to copy from the winery's own site, or undefined if the page isn't on its site. */
+function sitePicture(input: WineryInput, page: string | undefined, photo: string | undefined, alt: string | undefined) {
+  const link = page && ownSite(page, input) ? webLink(page) : "";
+  if (!link) return undefined;
+  const suggested = photoLink(photo);
+  return { page: link, ...(suggested ? { suggested } : {}), ...(clean(alt) ? { alt: clean(alt) } : {}) };
+}
+
+/**
+ * The winery's story in short chapters, each with a picture from the page it comes from, and a wall of
+ * more photos of the place and its people (Dec 2026). Only with an AI draft that found them on the
+ * winery's own site; a page without them simply doesn't have these sections.
+ */
+function storySections(input: WineryInput, draft?: AiWineryDraft): Section[] {
+  const out: Section[] = [];
+  const story = draft?.story;
+  const parts = (story?.parts ?? [])
+    .map((p) => ({ ...p, title: clean(p.title), body: clean(p.body) }))
+    .filter((p) => p.title && p.body)
+    .slice(0, MAX_STORY_PARTS);
+  if (story && parts.length) {
+    const used = new Set<string>();
+    out.push({
+      visible: true,
+      aiGenerated: true,
+      reviewed: false,
+      sources: sourcesFor(story.basis, story.pages),
+      id: STORY_ID,
+      type: "about",
+      title: clean(story.title) || "Our story",
+      navLabel: "Our story",
+      body: clean(story.intro),
+      images: [],
+      videos: [],
+      parts: parts.map((p) => {
+        let id = partId(p.title);
+        while (used.has(id)) id = `${id}-2`;
+        used.add(id);
+        const page = p.pageUrl && ownSite(p.pageUrl, input) ? webLink(p.pageUrl) : "";
+        const photo = sitePicture(input, p.pageUrl, p.photoUrl, p.photoAlt || p.title);
+        return {
+          id,
+          title: p.title,
+          body: p.body,
+          images: [],
+          videos: [],
+          sources: page ? [shortPage(page)] : [],
+          ...(page && clean(p.linkLabel) ? { link: { label: clean(p.linkLabel), url: page } } : {}),
+          ...(photo ? { sitePhoto: photo } : {}),
+        };
+      }),
+    });
+  }
+
+  const seen = new Set<string>();
+  const gallery = (draft?.photos ?? []).flatMap((p) => {
+    const pic = sitePicture(input, p.pageUrl, p.photoUrl, p.photoAlt);
+    const key = pic?.suggested ?? "";
+    if (!pic?.suggested || seen.has(key)) return [];
+    seen.add(key);
+    return [pic];
+  });
+  if (gallery.length) {
+    out.push({
+      visible: true,
+      aiGenerated: true,
+      reviewed: false,
+      sources: sourcesFor("brand_pages", [...new Set(gallery.map((g) => g.page))]),
+      id: GALLERY_ID,
+      type: "story",
+      display: "gallery",
+      title: `Life at ${input.companyName.trim() || "the winery"}`,
+      navLabel: "Photos",
+      body: "",
+      images: [],
+      sitePhotos: gallery.slice(0, MAX_GALLERY_PHOTOS),
+    });
+  }
+  return out;
+}
+
+/** Visiting the winery: address, hours and tastings exactly as its own visit page shows them. */
+function visitSections(input: WineryInput, draft?: AiWineryDraft): Section[] {
+  const v = draft?.visit;
+  const address = clean(v?.address);
+  if (!v || !address) return [];
+  const page = v.pageUrl && ownSite(v.pageUrl, input) ? webLink(v.pageUrl) : "";
+  const experiences = v.experiences
+    .map((e) => {
+      const url = e.url && ownSite(e.url, input) ? webLink(e.url) : "";
+      return { title: clean(e.title), ...(clean(e.body) ? { body: clean(e.body) } : {}), ...(clean(e.price) ? { price: clean(e.price) } : {}), ...(url ? { url } : {}) };
+    })
+    .filter((e) => e.title)
+    .slice(0, 4);
+  return [
+    {
+      visible: true,
+      aiGenerated: true,
+      reviewed: false,
+      sources: sourcesFor("brand_pages", page ? [page] : []),
+      id: VISIT_ID,
+      type: "visit",
+      title: "Come visit",
+      navLabel: "Visit",
+      address,
+      ...(clean(v.hours) ? { hours: clean(v.hours) } : {}),
+      ...(clean(v.phone) ? { phone: clean(v.phone) } : {}),
+      ...(clean(v.body) ? { body: clean(v.body) } : {}),
+      map: true,
+      experiences,
+      nearby: [],
+      links: page ? [{ label: "Plan your visit", url: page }] : [],
+    },
+  ];
 }
 
 /**

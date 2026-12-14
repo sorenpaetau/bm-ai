@@ -6,6 +6,8 @@ import { Button, inputClass } from "@/components/ui";
 import { otherButtonIndexes, quickLinkUrl, setQuickLink, type TopicExample } from "../../_lib/builder";
 import { publishBlockers, signoffStatement, websitePictureCount } from "../../_lib/publish";
 import { wineryBox } from "@/lib/ai/winery";
+import { pageStyleId } from "@/lib/page-styles";
+import { StylePicker } from "@/components/landing/style-picker";
 import { publish, saveDraft, type Signoff } from "../actions";
 import { ItemList, Panel, TextArea, TextField, Toggle } from "./fields";
 import { PhotoField, PhotoProductContext } from "./photos";
@@ -410,7 +412,8 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
           )}
         </Panel>
 
-        <Panel title="Step 5 · Logo, colours and rules">
+        <Panel title="Step 5 · Style, logo, colours and rules">
+          <StylePicker value={pageStyleId(content.theme)} onChange={(style) => update((d) => void (d.theme.style = style))} />
           <div className="grid gap-3 sm:grid-cols-3">
             <ColorField label="Main colour" value={content.theme.primary} onChange={(v) => update((d) => void (d.theme.primary = v))} />
             <ColorField label="Accent colour" value={content.theme.accent} onChange={(v) => update((d) => void (d.theme.accent = v))} />

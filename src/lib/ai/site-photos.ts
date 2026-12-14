@@ -28,8 +28,11 @@ const PAGE_BYTES = 2 * 1024 * 1024;
 /** Website pictures can be big; they are shrunk to at most 1600px (like brand uploads) before storing. */
 const DOWNLOAD_BYTES = 12 * 1024 * 1024;
 const TIMEOUT_MS = 8000;
-/** The whole job stops after this long; cards without a picture yet stay without one. */
-const BUDGET_MS = 40000;
+/**
+ * The whole job stops after this long; cards without a picture yet stay without one. A wine page with
+ * its story asks for about a dozen pictures (bottle, winery, a picture per chapter, the photo wall).
+ */
+const BUDGET_MS = 55000;
 
 type Options = { companyId: string; userId: string | null; website: string | null | undefined; productId?: string | null };
 
@@ -48,11 +51,23 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
     // Website tabs (Nov 18 pages) and the picture of the winery above its family of wines (version 6).
     if ((s.type === "tab" || s.type === "products") && s.sitePhoto && !(s.images ?? []).length)
       jobs.push({ key: s.id, ...s.sitePhoto, alt: s.sitePhoto.alt || s.title });
+    // The winery's story: one picture per chapter (Dec 2026).
+    if (s.type === "about")
+      for (const part of s.parts)
+        if (part.sitePhoto && !part.images.length) jobs.push({ key: `${s.id}/${part.id}`, ...part.sitePhoto, alt: part.sitePhoto.alt || part.title });
+    // The wall of photos of the place and its people (Dec 2026).
+    if (s.type === "story" && s.sitePhotos && !s.images.length)
+      s.sitePhotos.forEach((photo, n) => jobs.push({ key: `${s.id}#${n}`, ...photo, alt: photo.alt || s.title }));
   }
   const strip = (c: LandingContent): LandingContent => ({
     ...c,
     hero: { ...c.hero, sitePhoto: undefined },
-    sections: c.sections.map((s) => (s.type === "tab" || s.type === "products" ? { ...s, sitePhoto: undefined } : s)),
+    sections: c.sections.map((s): Section => {
+      if (s.type === "tab" || s.type === "products") return { ...s, sitePhoto: undefined };
+      if (s.type === "about") return { ...s, parts: s.parts.map((part) => ({ ...part, sitePhoto: undefined })) };
+      if (s.type === "story") return { ...s, sitePhotos: undefined };
+      return s;
+    }),
   });
   if (!jobs.length || !opts.website) return strip(content);
 
@@ -99,6 +114,17 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
       ...content,
       hero: hero ? { ...content.hero, imageUrl: hero.url, imageSource: hero.source } : content.hero,
       sections: content.sections.map((s): Section => {
+        if (s.type === "about") {
+          const parts = s.parts.map((part) => {
+            const pic = found.get(`${s.id}/${part.id}`);
+            return pic ? { ...part, images: [pic, ...part.images] } : part;
+          });
+          return { ...s, parts };
+        }
+        if (s.type === "story" && s.sitePhotos) {
+          const pics = s.sitePhotos.flatMap((_, n) => found.get(`${s.id}#${n}`) ?? []);
+          return { ...s, images: [...s.images, ...pics] };
+        }
         const pic = s.type === "tab" || s.type === "products" ? found.get(s.id) : undefined;
         return pic ? { ...s, images: [pic, ...(s.images ?? [])] } : s;
       }),

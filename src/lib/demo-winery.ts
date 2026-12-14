@@ -1,5 +1,6 @@
 import type { LandingContent, Section } from "./landing";
 import { sampleWineryDraft } from "./ai/sample";
+import { GALLERY_ID, STORY_ID, VISIT_ID } from "./ai/winery";
 
 // The finished demo of the website-first wine page, version 6 (Jens, Nov 22 2026): the sample AI draft
 // for our made-up Ridgeline Cellars, as if the winery had checked every section and kept the pictures
@@ -21,6 +22,9 @@ export const DEMO_WINERY_TAG = "DEMOWINE";
  * and the earlier full wine page).
  */
 export const OLD_WINERY_IDS = ["awards", "rating", "giftsets", "otherwines", "tastingroom", "about", "nearby", "reviews", "buy", "visit", "our-story"];
+
+/** The winery's story, photo wall and visit (Dec 14 2026): a stored demo with none of them is upgraded by the seed. */
+export const WINERY_STORY_IDS = [STORY_ID, GALLERY_ID, VISIT_ID];
 
 /** What the winery added itself, by row label, where its website didn't show it. */
 const OWNER_FILLED: Record<string, string> = {

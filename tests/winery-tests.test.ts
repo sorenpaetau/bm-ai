@@ -2,8 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clickKind, clickLabel, contentLinks, matchLink } from "../src/lib/clicks";
 import { LandingContent } from "../src/lib/landing";
-import { asShopperSees, TEST_PACKS, testContent, testPictures, testWineName, withTestPictures } from "../src/lib/winery-tests";
-import { ownSite } from "../src/lib/ai/winery";
+import {
+  asShopperSees,
+  knownStoryPictures,
+  needsStory,
+  placeStoryPictures,
+  rebuildWithStory,
+  storyPictureJobs,
+  TEST_PACKS,
+  testContent,
+  testPictures,
+  testWineName,
+  withTestPictures,
+  type StoredPicture,
+} from "../src/lib/winery-tests";
+import { ownSite, shortPage } from "../src/lib/ai/winery";
 
 test("clickKind sorts buttons the way Jens named them: Shop, Gift Sets, Memberships", () => {
   assert.equal(clickKind("Shop Caymus", "https://www.wagnerfamilyofwine.com/wine-shop/caymus/"), "shop");
@@ -106,4 +119,56 @@ test("a tap counts for the button the shopper pressed, even when two buttons sha
   assert.equal(matchLink(links, shopUrl, "Shop →")?.label, "Shop");
   assert.ok(matchLink(links, shopUrl, ""), "falls back to a link with that address");
   assert.equal(matchLink(links, "https://evil.example/", "Shop"), null);
+});
+
+test("story and photo-wall pictures are copied once per winery, only from its own site, and found again later", () => {
+  for (const pack of TEST_PACKS) {
+    const content = testContent(pack, 0);
+    const jobs = storyPictureJobs(pack, content);
+    assert.ok(jobs.length >= 3, `${pack.key}: ${jobs.length} story pictures to copy`);
+    const site = new URL(pack.company.website).hostname.replace(/^www\./, "");
+    for (const job of jobs) assert.ok(new URL(job.page).hostname.replace(/^www\./, "").endsWith(site), `${pack.key}: ${job.page}`);
+    assert.equal(new Set(jobs.map((j) => j.key)).size, jobs.length, "each picture once");
+    // Another page of the same winery needs the same pictures, under the same keys.
+    assert.deepEqual(storyPictureJobs(pack, testContent(pack, 1)).map((j) => j.key), jobs.map((j) => j.key));
+
+    // Every picture but the first was copied: those go in place, the first keeps its "where to look" note.
+    const copied = new Map<string, StoredPicture | null>(
+      jobs.map((j, i) => [j.key, i === 0 ? null : { url: `/media/${i}`, alt: j.alt, source: shortPage(j.page) }]),
+    );
+    const placed = placeStoryPictures(content, copied);
+    assert.deepEqual(storyPictureJobs(pack, placed).map((j) => j.key), [jobs[0].key], "only the missing picture is tried again next time");
+    const known = knownStoryPictures([placed, { not: "a page" }]);
+    assert.equal(known.size, jobs.length - 1, `${pack.key}: copied pictures are found again`);
+
+    // A photo on the wall failed this time: the next deploy copies it and the wall is complete.
+    const wallSection = content.sections.find((s) => s.type === "story")!;
+    const wallPages = new Set(wallSection.type === "story" ? (wallSection.sitePhotos ?? []).map((p) => p.page) : []);
+    const wallJob = jobs.filter((j) => wallPages.has(j.page)).at(-1)!;
+    assert.ok(wallJob, `${pack.key}: the photo wall has pictures to copy`);
+    const halfWall = placeStoryPictures(content, new Map([...copied].map(([k, v]) => [k, k === wallJob.key ? null : v])));
+    const retry = storyPictureJobs(pack, halfWall).map((j) => j.key);
+    assert.ok(retry.includes(wallJob.key), `${pack.key}: the failed wall photo is tried again`);
+    const full = new Map(jobs.map((j, i) => [j.key, { url: `/media/${i}`, alt: j.alt, source: shortPage(j.page) }]));
+    const done = placeStoryPictures(halfWall, full);
+    assert.deepEqual(storyPictureJobs(pack, done), [], `${pack.key}: nothing left to copy`);
+    const wall = done.sections.find((s) => s.type === "story")!;
+    assert.ok(wall.type === "story" && !wall.sitePhotos, `${pack.key}: the wall is complete`);
+    assert.equal(new Set(wall.images.map((i) => i.url)).size, wall.images.length, `${pack.key}: no picture twice`);
+  }
+});
+
+test("a test page made before the story gets it, keeping the bottle and winery pictures it already had", () => {
+  const pack = TEST_PACKS[0];
+  const before = withTestPictures(testContent(pack, 0), {
+    bottle: { url: "/media/b", alt: "Bottle", source: "x.com/wine" },
+    winery: { url: "/media/w", alt: "Winery", source: "x.com" },
+  });
+  const old = { ...before, sections: before.sections.filter((s) => ["wine", "family", "site-links"].includes(s.id)) };
+  assert.equal(needsStory(pack, old), true);
+  const rebuilt = rebuildWithStory(pack, 0, old);
+  assert.equal(needsStory(pack, rebuilt), false);
+  assert.equal(rebuilt.hero.imageUrl, "/media/b");
+  const family = rebuilt.sections.find((s) => s.id === "family");
+  assert.ok(family?.type === "products" && family.images?.[0]?.url === "/media/w");
 });

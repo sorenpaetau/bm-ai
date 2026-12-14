@@ -3,7 +3,18 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { AgeGate } from "@/components/landing/age-gate";
 import { getPublishedProduct, getTagFacts } from "@/components/landing/data";
-import { AGE_COOKIE, ageConfirmed, ageGateFor, cleanTagCode, genuineCheck, paragraphs, safeColor, safeUrl } from "@/components/landing/helpers";
+import {
+  AGE_COOKIE,
+  ageConfirmed,
+  ageGateFor,
+  cleanTagCode,
+  genuineCheck,
+  paragraphs,
+  safeColor,
+  safeUrl,
+  sectionsToShow,
+} from "@/components/landing/helpers";
+import { backdropFor, STORY_ID } from "@/components/landing/page-model";
 import { LandingView, landingThemeStyle } from "@/components/landing/landing-view";
 import { TAP_COOKIE, verifyTap } from "@/lib/tap-proof";
 
@@ -52,12 +63,18 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!gate.enabled) return page;
 
   const confirmed = ageConfirmed(jar.get(AGE_COOKIE)?.value, gate.minimumAge);
+  // A photo of the place and one line of the winery's story at the age check (only what the page shows).
+  const shown = sectionsToShow(product.content.sections);
+  const story = shown.find((s) => s.id === STORY_ID);
+  const line = (story?.type === "about" ? story.body : "") || product.content.hero.subtitle;
   return (
     <AgeGate
       minimumAge={gate.minimumAge}
       brand={product.content.hero.brand}
       initiallyConfirmed={confirmed}
       style={landingThemeStyle(product.content.theme)}
+      photo={backdropFor(product.content, shown)?.src}
+      line={line}
     >
       {page}
     </AgeGate>

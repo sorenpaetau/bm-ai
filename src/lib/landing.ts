@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAGE_STYLE_IDS } from "./page-styles";
 
 // The shape of a product landing page. Stored as JSON in products.content (draft) and
 // products.published_content (live). The AI draft generator writes it, the portal editor edits it,
@@ -75,6 +76,16 @@ export const StorySection = z.object({
   type: z.literal("story"),
   body: z.string(),
   images: z.array(image).default([]),
+  /**
+   * "gallery": a wall of the brand's photos with a line or two of text (Dec 2026, picture-led wine pages:
+   * life at the winery, the vineyard through the year). Default: a story with its photos underneath.
+   */
+  display: z.enum(["gallery"]).optional(),
+  /**
+   * Where the AI looks for a gallery's photos on the brand's own site, one entry per photo (see
+   * TabSection.sitePhoto). Used once when the draft is written; never shown.
+   */
+  sitePhotos: z.array(z.object({ page: z.string(), suggested: z.string().optional(), alt: z.string().optional() })).optional(),
 });
 
 export const ProductsSection = z.object({
@@ -243,6 +254,8 @@ export const AboutSection = z.object({
         photoHint: z.string().optional(),
         /** "Join the wine club" and the like: a link to the brand's own page about this part. */
         link: sectionLink,
+        /** Where the AI looks for this part's picture on the brand's own site (see TabSection.sitePhoto). Never shown. */
+        sitePhoto: z.object({ page: z.string(), suggested: z.string().optional(), alt: z.string().optional() }).optional(),
       }),
     )
     .default([]),
@@ -317,6 +330,11 @@ export const LandingContent = z.object({
       accent: z.string().default("#c9a227"),
       font: z.enum(["serif", "sans"]).default("serif"),
       logoUrl: z.string().optional(),
+      /**
+       * The page's look (src/lib/page-styles.ts): "classic" (the default), or one of the picture-led styles
+       * "estate", "cellar", "journal" and "postcard". Only the look changes; the content stays the same.
+       */
+      style: z.enum(PAGE_STYLE_IDS).optional(),
     })
     .default({ primary: "#5b1a2b", accent: "#c9a227", font: "serif" }),
   hero: z.object({
@@ -332,6 +350,13 @@ export const LandingContent = z.object({
     sizes: z.array(z.string()).optional(),
     /** The page on the brand's own website the main photo was copied from (see image.source). */
     imageSource: z.string().optional(),
+    /**
+     * A wide photo of the place (the vineyard, the estate) that the picture-led styles show behind the top
+     * of the page. Optional: without it they use the first photo of the winery's story or of the winery.
+     */
+    backdropUrl: z.string().optional(),
+    /** The page on the brand's own website the backdrop was copied from (see image.source). */
+    backdropSource: z.string().optional(),
     /** Where the AI looks for the bottle's picture on the winery's own site (see TabSection.sitePhoto). Never shown. */
     sitePhoto: z.object({ page: z.string(), suggested: z.string().optional() }).optional(),
   }),

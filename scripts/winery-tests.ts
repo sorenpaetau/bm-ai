@@ -6,7 +6,13 @@ import { slugify } from "../src/lib/codes";
 import { DEMO_COMPANY } from "../src/lib/demo";
 import { LandingContent } from "../src/lib/landing";
 import {
+  knownStoryPictures,
+  needsStory,
+  placeStoryPictures,
+  rebuildWithStory,
+  storyPictureJobs,
   TEST_PACKS,
+  TEST_STYLES,
   testContent,
   testPictures,
   testSku,
@@ -64,17 +70,44 @@ async function storePack(pack: TestPack) {
     SELECT id, sku, content, updated_at = created_at AS untouched FROM products
     WHERE company_id = ${companyId} AND sku LIKE 'BM-TEST-%'`;
 
-  // The winery's picture is the same on every page: copy it once and reuse it.
-  let winery: StoredPicture | null = findWineryPicture(pack, existing.map((e) => e.content));
-  const wineryPicture = async (): Promise<StoredPicture | null> => {
+  // The winery's picture is the same on every page: copy it once and reuse it (one copy even when
+  // three pages ask at once).
+  const knownWinery = findWineryPicture(pack, existing.map((e) => e.content));
+  let winery: Promise<StoredPicture | null> | null = knownWinery ? Promise.resolve(knownWinery) : null;
+  const wineryPicture = (): Promise<StoredPicture | null> => {
     if (winery) return winery;
     const pic = testPictures(pack, 0).winery;
-    winery = pic ? await copySitePicture(pic.url, { companyId, page: pic.page, alt: pic.alt }) : null;
+    winery = pic ? copySitePicture(pic.url, { companyId, page: pic.page, alt: pic.alt }) : Promise.resolve(null);
     return winery;
   };
 
-  let made = 0;
+  // The story's and the photo wall's pictures (Dec 14 2026) are shared by every page too: each is copied
+  // once, and pictures an earlier deploy copied are found again by page and description.
+  const storyCopies = new Map<string, Promise<StoredPicture | null>>(
+    [...knownStoryPictures(existing.map((e) => e.content))].map(([key, pic]) => [key, Promise.resolve(pic)]),
+  );
   let pictures = 0;
+  const withStoryPictures = async (content: LandingContent): Promise<LandingContent> => {
+    const jobs = storyPictureJobs(pack, content);
+    if (!jobs.length) return content;
+    const copied = new Map<string, StoredPicture | null>();
+    for (const job of jobs) {
+      let copy = storyCopies.get(job.key);
+      if (!copy) {
+        copy = copySitePicture(job.url, { companyId, page: job.page, alt: job.alt }).then((pic) => {
+          if (pic) pictures++;
+          return pic;
+        });
+        storyCopies.set(job.key, copy);
+      }
+      copied.set(job.key, await copy);
+    }
+    return placeStoryPictures(content, copied);
+  };
+
+  let made = 0;
+  let upgraded = 0;
+  let restyledPages = 0;
   await runLimited(
     pack.wines.map((_, i) => async () => {
       const sku = testSku(i);
@@ -83,19 +116,29 @@ async function storePack(pack: TestPack) {
       const pics = testPictures(pack, i);
 
       if (before) {
-        // Retry missing pictures only on pages nobody has edited yet.
+        // Only pages nobody has edited yet: they get the winery's story (pages made before Dec 14 2026)
+        // and another try at any picture that couldn't be copied before.
         const parsed = LandingContent.safeParse(before.content);
         if (!before.untouched || !parsed.success) return;
-        const needsBottle = !parsed.data.hero.imageUrl && pics.bottle;
-        const needsWinery = parsed.data.sections.some((s) => s.type === "products" && s.sitePhoto);
-        if (!needsBottle && !needsWinery) return;
+        let content = parsed.data;
+        const story = needsStory(pack, content);
+        if (story) content = rebuildWithStory(pack, i, content);
+        // The page style we suggest for this winery (TEST_STYLES), when it changes.
+        const style = TEST_STYLES[pack.key];
+        const restyled = Boolean(style) && content.theme.style !== style;
+        if (restyled) content = { ...content, theme: { ...content.theme, style } };
+        const needsBottle = !content.hero.imageUrl && pics.bottle;
+        const needsWinery = content.sections.some((s) => s.type === "products" && s.sitePhoto);
         const bottle = needsBottle && pics.bottle ? await copyBottle(pics.bottle, companyId, before.id) : null;
         const wineryPic = needsWinery ? await wineryPicture() : null;
-        if (!bottle && !wineryPic) return;
-        pictures += Number(Boolean(bottle)) + Number(Boolean(wineryPic));
-        const content = withTestPictures(parsed.data, { bottle, winery: wineryPic });
+        pictures += Number(Boolean(bottle));
+        if (bottle || wineryPic) content = withTestPictures(content, { bottle, winery: wineryPic });
+        const placed = await withStoryPictures(content);
+        if (!story && !restyled && !bottle && !wineryPic && JSON.stringify(placed) === JSON.stringify(content)) return;
+        upgraded += Number(story);
+        restyledPages += Number(restyled);
         // updated_at is left as it was, so the page still counts as untouched by people.
-        await sql`UPDATE products SET content = ${sql.json(content)} WHERE id = ${before.id}`;
+        await sql`UPDATE products SET content = ${sql.json(placed)} WHERE id = ${before.id}`;
         return;
       }
 
@@ -108,17 +151,18 @@ async function storePack(pack: TestPack) {
       made++;
       const bottle = pics.bottle ? await copyBottle(pics.bottle, companyId, row.id) : null;
       const wineryPic = await wineryPicture();
-      pictures += Number(Boolean(bottle)) + Number(Boolean(wineryPic));
-      if (bottle || wineryPic) {
-        const content = withTestPictures(draft, { bottle, winery: wineryPic });
-        await sql`UPDATE products SET content = ${sql.json(content)} WHERE id = ${row.id}`;
-      }
+      pictures += Number(Boolean(bottle));
+      const content = await withStoryPictures(withTestPictures(draft, { bottle, winery: wineryPic }));
+      await sql`UPDATE products SET content = ${sql.json(content)} WHERE id = ${row.id}`;
     }),
     3,
   );
+  if (!knownWinery && (await winery)) pictures++;
 
   await seedSampleNumbers(pack, companyId);
-  console.log(`winery tests: ${c.name}: ${made} new pages, ${pictures} pictures copied`);
+  console.log(
+    `winery tests: ${c.name}: ${made} new pages, ${upgraded} pages given the winery's story, ${restyledPages} pages restyled, ${pictures} pictures copied`,
+  );
 }
 
 function copyBottle(pic: { url: string; page: string; alt: string }, companyId: string, productId: string) {

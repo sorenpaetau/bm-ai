@@ -38,6 +38,12 @@ export default async function WineryTestsPage({ searchParams }: Props) {
             Our AI read each winery’s own website and found {totalFound} wines. It built a version 6 wine page for{" "}
             {totalPages} of them, with the words, prices, links and pictures all taken from that winery’s own site.
           </p>
+          <p className="max-w-2xl text-lg text-muted">
+            Each page now tells the winery’s story with photos from its own site, and can be shown in five page styles.{" "}
+            <Link href={`/winery-tests/styles${q}`} className="font-semibold text-brand">
+              See every style side by side →
+            </Link>
+          </p>
           <p className="max-w-2xl rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             These wineries have not signed up. Their pages are test pages: not live, not public, and not approved by the
             wineries. Please don’t share this link outside B&amp;M.
@@ -90,7 +96,15 @@ export default async function WineryTestsPage({ searchParams }: Props) {
               </ul>
               <div className="flex flex-wrap gap-2 border-t border-line p-4 sm:p-5">
                 <PortalButton k={key} company={company.id} to="pages" label="Open their portal" variant="primary" />
-                {first && <PortalButton k={key} company={company.id} to="copy" from={first.id} label="Copy a page for another bottle" />}
+                {first && access.staff && (
+                  <PortalButton k={key} company={company.id} to="copy" from={first.id} label="Copy a page for another bottle" />
+                )}
+                <Link
+                  href={`/winery-tests/styles${q ? `${q}&` : "?"}w=${encodeURIComponent(company.testPack)}`}
+                  className={buttonClass("ghost", "md")}
+                >
+                  See it in every page style
+                </Link>
                 <PortalButton k={key} company={company.id} to="analytics" label="See analytics" />
               </div>
             </section>
@@ -109,8 +123,8 @@ export default async function WineryTestsPage({ searchParams }: Props) {
               pages in one go, using only their own website.
             </li>
             <li>
-              <span className="font-medium">The next bottle.</span> Tap “Copy a page for another bottle”, type the new wine’s
-              name and save. The winery’s links, pictures and look carry over; only the wine changes.
+              <span className="font-medium">The next bottle.</span> B&amp;M copies a page for the next wine in a minute. The
+              winery’s links, pictures and look carry over; only the wine changes.
             </li>
             <li>
               <span className="font-medium">What they learn.</span> Tap “See analytics”. It shows taps, where people were, sign-ups,

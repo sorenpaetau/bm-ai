@@ -2,7 +2,7 @@ import { sql } from "../src/lib/db";
 import { randomCode } from "../src/lib/codes";
 import { DEMO_COMPANY, DEMO_CONTENT, DEMO_PRODUCT } from "../src/lib/demo";
 import { DEMO_MARKETS } from "../src/lib/demo-markets";
-import { DEMO_WINERY_PRODUCT, DEMO_WINERY_TAG, OLD_WINERY_IDS, demoWineryContent } from "../src/lib/demo-winery";
+import { DEMO_WINERY_PRODUCT, DEMO_WINERY_TAG, OLD_WINERY_IDS, WINERY_STORY_IDS, demoWineryContent } from "../src/lib/demo-winery";
 import bcrypt from "bcryptjs";
 
 // Seeds a demo manufacturer, a published demo product with 10 tags and some sample taps,
@@ -181,12 +181,15 @@ async function seedMarketDemos() {
  * The website-first wine page (Jens, Nov 16) as a finished, published demo for Ridgeline Cellars, with
  * its own tag (/t/DEMOWINE). It belongs to the demo login, so it's only added once: edits made in the
  * portal are kept. A demo still in an older wine layout (the twelve "enter if applicable" boxes of Nov 16
- * morning) is upgraded to the current one once.
+ * morning), or without the winery's story (Dec 14), is upgraded to the current one once.
  */
 async function seedWineryDemo(companyId: string) {
   let [product] = await sql<{ id: string; content: { sections?: Array<{ id: string }> } | null }[]>`
     SELECT id, content FROM products WHERE slug = ${DEMO_WINERY_PRODUCT.slug}`;
-  if (product && (product.content?.sections ?? []).some((s) => OLD_WINERY_IDS.includes(s.id))) {
+  const ids = (product?.content?.sections ?? []).map((s) => s.id);
+  // Older layouts, or a demo from before the winery's story, photo wall and visit (Dec 14 2026).
+  const outdated = ids.some((id) => OLD_WINERY_IDS.includes(id)) || !WINERY_STORY_IDS.some((id) => ids.includes(id));
+  if (product && outdated) {
     const json = sql.json(demoWineryContent());
     await sql`
       UPDATE products SET content = ${json}, published_content = ${json}, vertical = 'wine_spirits', updated_at = now()

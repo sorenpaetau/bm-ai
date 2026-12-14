@@ -121,6 +121,88 @@
       "url": "https://example.com/our-story"
     }
   ],
+  "story": {
+    "title": "The Ridgeline story",
+    "intro": "Family wines from the ridge above St. Helena.",
+    "parts": [
+      {
+        "title": "Too steep to farm",
+        "body": "Daniel and Rosa Hale planted their first vines on a steep, rocky ridge above St. Helena in 1998, when everyone told them it was too steep to farm. Twenty-five years later their daughter Maya makes the wines, and the whole family still picks at harvest.",
+        "pageUrl": "https://example.com/our-story",
+        "photoUrl": "https://example.com/images/story-ridge-estate.jpg",
+        "photoAlt": "The Hale family's vineyard on the ridge",
+        "linkLabel": "Our story"
+      },
+      {
+        "title": "Farmed by hand",
+        "body": "We farm 40 acres organically and dry farm every block: no irrigation, so the roots go deep. Every cluster is picked by hand in the cool early morning.",
+        "pageUrl": "https://example.com/our-story",
+        "photoUrl": "https://example.com/images/story-terrace.jpg",
+        "photoAlt": "Morning on the terrace above the vines",
+        "linkLabel": ""
+      },
+      {
+        "title": "Made in the hillside",
+        "body": "We make about 3,000 cases a year in our stone winery, built into the hillside in 2004, with a barrel cave that stays cool all year.",
+        "pageUrl": "https://example.com/our-story",
+        "photoUrl": "https://example.com/images/story-cellar.jpg",
+        "photoAlt": "The barrel cave under the hill",
+        "linkLabel": ""
+      }
+    ],
+    "basis": "brand_pages",
+    "pages": [
+      "https://example.com/our-story"
+    ]
+  },
+  "photos": [
+    {
+      "pageUrl": "https://example.com/events",
+      "photoUrl": "https://example.com/images/events-harvest-dinner.jpg",
+      "photoAlt": "Harvest dinner among the vines"
+    },
+    {
+      "pageUrl": "https://example.com/recipes",
+      "photoUrl": "https://example.com/images/recipe-short-ribs.jpg",
+      "photoAlt": "Braised short ribs with our Cabernet"
+    },
+    {
+      "pageUrl": "https://example.com/weddings",
+      "photoUrl": "https://example.com/images/wedding-ridge.jpg",
+      "photoAlt": "A wedding on the ridge"
+    },
+    {
+      "pageUrl": "https://example.com/club",
+      "photoUrl": "https://example.com/images/club-pickup.jpg",
+      "photoAlt": "Ridge Club pick-up party"
+    },
+    {
+      "pageUrl": "https://example.com/gifts",
+      "photoUrl": "https://example.com/images/gifts-wrapped.jpg",
+      "photoAlt": "Gift boxes wrapped by hand for the holidays"
+    }
+  ],
+  "visit": {
+    "pageUrl": "https://example.com/visit",
+    "address": "1200 Ridgeline Road, St. Helena, CA",
+    "hours": "Thursday to Monday, 10 am to 4 pm",
+    "phone": "",
+    "body": "Our tasting room sits on the terrace above the vines, with views across the valley to the Mayacamas. Tastings are by reservation; book online or call.",
+    "experiences": [
+      {
+        "title": "Estate tasting",
+        "body": "Five wines on the terrace.",
+        "price": "",
+        "url": "https://example.com/visit"
+      },
+      {
+        "title": "Vineyard and cellar walk",
+        "body": "90 minutes, ending with a barrel tasting.",
+        "price": "",
+        "url": "https://example.com/visit"
+      }
+    ]
+  },
   "shopUrl": "https://example.com/shop",
   "contactUrl": "https://example.com/contact",
   "optin": {

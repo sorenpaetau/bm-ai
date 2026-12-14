@@ -13,6 +13,8 @@ export function AgeGate({
   brand,
   initiallyConfirmed,
   style,
+  photo,
+  line,
   children,
 }: {
   minimumAge: number;
@@ -20,6 +22,12 @@ export function AgeGate({
   initiallyConfirmed: boolean;
   /** The brand theme variables from landingThemeStyle(). */
   style: CSSProperties;
+  /**
+   * A photo of the place behind the question, and one line of the winery's story under its name. A
+   * little story at the age check made shoppers rate both the wine and the winery higher (UK study, 2024).
+   */
+  photo?: string | null;
+  line?: string | null;
   children: React.ReactNode;
 }) {
   const [answer, setAnswer] = useState<"yes" | "no" | null>(initiallyConfirmed ? "yes" : null);
@@ -51,9 +59,18 @@ export function AgeGate({
           aria-modal="true"
           aria-labelledby="age-gate-title"
           style={style}
-          className="fixed inset-0 z-50 isolate flex items-center justify-center overflow-hidden bg-[image:var(--lp-hero)] px-6 text-center text-[var(--lp-on-primary)]"
+          className={`fixed inset-0 z-50 isolate flex items-center justify-center overflow-hidden px-6 text-center ${
+            photo ? "bg-[#14100e] text-white [--lp-on-primary:#ffffff] [--lp-primary:#1c1917]" : "bg-[image:var(--lp-hero)] text-[var(--lp-on-primary)]"
+          }`}
         >
-          <svg aria-hidden="true" viewBox="0 0 400 200" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 -z-10 h-1/3 w-full">
+          {photo && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element -- the brand's own photo, copied into our storage */}
+              <img src={photo} alt="" fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-70" />
+              <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0.35),rgb(0_0_0/0.55)_45%,rgb(0_0_0/0.8))]" />
+            </>
+          )}
+          <svg aria-hidden="true" viewBox="0 0 400 200" preserveAspectRatio="none" className={`absolute inset-x-0 bottom-0 -z-10 h-1/3 w-full ${photo ? "hidden" : ""}`}>
             <path d="M0 110 C70 60 140 100 210 80 S330 40 400 70 V200 H0Z" fill="#000" opacity="0.12" />
             <path d="M0 150 C80 120 160 150 240 130 S350 110 400 125 V200 H0Z" fill="#000" opacity="0.16" />
             <path d="M0 110 C70 60 140 100 210 80 S330 40 400 70" fill="none" stroke="var(--lp-accent)" strokeOpacity="0.4" strokeWidth="0.8" />
@@ -66,6 +83,9 @@ export function AgeGate({
               {brand.trim().charAt(0)}
             </span>
             <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.32em] text-[var(--lp-accent)]">{brand}</p>
+            {line?.trim() && (
+              <p className="mx-auto mt-3 max-w-xs font-[family-name:var(--font-fraunces)] text-[17px] leading-snug italic opacity-90">{line.trim()}</p>
+            )}
             {answer === "no" ? (
               <>
                 <h1 id="age-gate-title" className="mt-4 font-[family-name:var(--lp-heading-font)] text-4xl leading-tight">

@@ -54,7 +54,71 @@
     ],
     "shopUrl": "https://robertmondaviwinery.com/collections/our-wines",
     "contactUrl": "https://robertmondaviwinery.com/pages/contact-us",
-    "optin": { "headline": "Register this bottle", "prompt": "Get news, new releases and invitations from Robert Mondavi Winery in Oakville." }
+    "optin": { "headline": "Register this bottle", "prompt": "Get news, new releases and invitations from Robert Mondavi Winery in Oakville." },
+    "story": {
+      "title": "Our story",
+      "intro": "Since 1966, Robert Mondavi Winery has made world-class wines in Napa Valley, with To Kalon Vineyard in Oakville at its heart.",
+      "parts": [
+        {
+          "title": "Estates and vineyards",
+          "body": "Originally planted in 1868, To Kalon Vineyard in Oakville sits on an alluvial fan at the base of the Mayacamas mountains, where vines root deeply; we farm 450 acres of this iconic site. Our Stags' Leap estate has 300 acres of vines below the palisades. We farm organically, without synthetics, to let the land breathe.",
+          "pageUrl": "https://robertmondaviwinery.com/pages/our-team",
+          "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/ecom-edit-image-C788n9NOWrRectangle_6.png?height=418&v=1754486289",
+          "photoAlt": "Vineyard rows with mountains behind",
+          "linkLabel": ""
+        },
+        {
+          "title": "Robert Mondavi's vision",
+          "body": "In 1966, Robert Mondavi opened the first major winery in Napa since Prohibition. His ambition was to make world-class wines in Napa Valley that could rival the best European wines, when many doubted it could be done. He saw promise in To Kalon Vineyard in Oakville and made it the heart of his winery.",
+          "pageUrl": "https://robertmondaviwinery.com/pages/our-story",
+          "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/02robert-mondavi-five-for-501_2_2x_892f7fae-fe51-451e-8b14-6991c5897b96.png?height=1338&v=1751530215",
+          "photoAlt": "Robert Mondavi with a glass of red wine, in black and white",
+          "linkLabel": "Our Story"
+        },
+        {
+          "title": "Let the vine speak",
+          "body": "Director of Winemaking Kurtis Ogasawara joined the team in 2015, working with Winemaker Lauren Oliver, who joined in 2018, and Director of Vineyard Operations Blake Wood. Every vine has its own character, so fermentation temperatures, vessels, skin contact and barrels are tailored to each vineyard block, to highlight its personality, structure and fruit intensity.",
+          "pageUrl": "https://robertmondaviwinery.com/pages/our-team",
+          "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/RMW_OurTeam_Banner1.png?v=1786575104&width=3840",
+          "photoAlt": "Rows of wooden barrels in the cellar",
+          "linkLabel": "Our Team"
+        },
+        {
+          "title": "Revitalizing our winery",
+          "body": "Our renovated estate blends contemporary design with reused materials and keeps the original Arch and Tower; the tower now houses our wine archive library. A new cellar with fermentation vessels of various sizes lets small vineyard lots ferment separately, and light-filled hospitality spaces open onto the vineyard, with art, gardens and landscaping.",
+          "pageUrl": "https://robertmondaviwinery.com/pages/renovation",
+          "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/RMW_Renovation_Top_Website_Image_1440x810_2e4e5e7b-b485-4f10-8f3e-93bb35c71cac.webp?v=1790357697&width=3840",
+          "photoAlt": "The renovated winery building and its tower",
+          "linkLabel": "Renovation"
+        }
+      ],
+      "basis": "brand_pages",
+      "pages": [
+        "https://robertmondaviwinery.com/pages/our-story",
+        "https://robertmondaviwinery.com/pages/our-team",
+        "https://robertmondaviwinery.com/pages/renovation"
+      ]
+    },
+    "photos": [
+      { "pageUrl": "https://robertmondaviwinery.com/", "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/Mr_Mondavi_Toasting_the_vineyard_hiRes.png?v=1751517288&width=3840", "photoAlt": "Robert Mondavi raising a glass of white wine to the vineyard" },
+      { "pageUrl": "https://robertmondaviwinery.com/pages/our-story", "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/image_1.png?v=1751533728&width=3840", "photoAlt": "The Arch and Tower seen from the vines in the sun" },
+      { "pageUrl": "https://robertmondaviwinery.com/", "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/ecom-edit-image-d21U5YTn7VRectangle_8.png?v=1754486326&width=3840", "photoAlt": "Rows of vines under a cloudy blue sky, with mountains behind" },
+      { "pageUrl": "https://robertmondaviwinery.com/pages/our-team", "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/StagsLeap.jpg?height=600&v=1754431386", "photoAlt": "Stags' Leap vines with sun through the clouds over the mountains" },
+      { "pageUrl": "https://robertmondaviwinery.com/pages/our-story", "photoUrl": "https://robertmondaviwinery.com/cdn/shop/files/ecom-edit-image-uyketJsopNRectangle_2_6356f9e2-8547-4876-8425-6817ca8aeaf8.png?height=382&v=1754479734", "photoAlt": "Men at work in a room full of wine barrels, in an old black and white photo" }
+    ],
+    "visit": {
+      "pageUrl": "https://robertmondaviwinery.com/pages/visit-us",
+      "address": "7801 St Helena Hwy, Napa, CA 94558",
+      "hours": "Daily, 10:00 a.m. to 4:00 p.m. PT",
+      "phone": "(888) 766-6328 ext. 2",
+      "body": "Our Oakville estate has reopened after a major renovation, with guided tours, educational tastings and food pairings. Tastings are for guests 21 and over.",
+      "experiences": [
+        { "title": "The Mondavi Table: A Wine and Food Experience", "body": "A 90-minute, three-course, family-style pairing of seasonal dishes with our wines.", "price": "$95", "url": "https://robertmondaviwinery.com/pages/our-estate" },
+        { "title": "Pioneer Tasting", "body": "A 60-minute seated tasting of Napa Valley and Estates wines, with the history of the estate.", "price": "$60", "url": "https://robertmondaviwinery.com/pages/our-estate" },
+        { "title": "Legend Tasting and Tour", "body": "A 90-minute tasting of Reserve wines from To Kalon Vineyard, then a private tour of the renovated spaces.", "price": "$150", "url": "https://robertmondaviwinery.com/pages/our-estate" },
+        { "title": "To Kalon Collective Experience", "body": "A 120-minute private guided tasting and tour of four To Kalon expressions.", "price": "$180", "url": "https://robertmondaviwinery.com/pages/our-estate" }
+      ]
+    }
   },
   "wines": [
     {
