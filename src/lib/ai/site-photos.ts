@@ -7,6 +7,8 @@ import type { LookupFunction } from "node:net";
 import { sql } from "../db";
 import { MAX_PHOTO_BYTES, MAX_PHOTOS_PER_COMPANY, mediaUrl, sniffPhotoType, type PhotoType } from "../image-type";
 import type { LandingContent, Section } from "../landing";
+import { cutOutHeroPhoto } from "./hero-cutout";
+import { photoHash, preparePhoto, samePhoto } from "./picture-checks";
 import { isPrivateAddress, isPublicHostname, picturesToTry } from "./site-pictures";
 import { onSite, shortPage } from "./winery";
 
@@ -49,7 +51,7 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
   if (!content.hero.imageUrl && content.hero.sitePhoto) jobs.push({ key: "(hero)", ...content.hero.sitePhoto, alt: content.hero.title });
   for (const s of content.sections) {
     // Website tabs (Nov 18 pages) and the picture of the winery above its family of wines (version 6).
-    if ((s.type === "tab" || s.type === "products") && s.sitePhoto && !(s.images ?? []).length)
+    if ((s.type === "tab" || s.type === "products" || s.type === "visit") && s.sitePhoto && !(s.images ?? []).length)
       jobs.push({ key: s.id, ...s.sitePhoto, alt: s.sitePhoto.alt || s.title });
     // The winery's story: one picture per chapter (Dec 2026).
     if (s.type === "about")
@@ -63,7 +65,7 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
     ...c,
     hero: { ...c.hero, sitePhoto: undefined },
     sections: c.sections.map((s): Section => {
-      if (s.type === "tab" || s.type === "products") return { ...s, sitePhoto: undefined };
+      if (s.type === "tab" || s.type === "products" || s.type === "visit") return { ...s, sitePhoto: undefined };
       if (s.type === "about") return { ...s, parts: s.parts.map((part) => ({ ...part, sitePhoto: undefined })) };
       if (s.type === "story") return { ...s, sitePhotos: undefined };
       return s;
@@ -86,6 +88,7 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
     );
 
     const used = new Set<string>();
+    const looks: string[] = [];
     const found = new Map<string, { url: string; alt: string; source: string }>();
     for (const [i, job] of jobs.entries()) {
       if (room <= 0 || Date.now() - started > BUDGET_MS) break;
@@ -95,7 +98,18 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
         // The same picture can sit at two addresses (with and without www, or resized by the site).
         const fingerprint = createHash("sha256").update(image.bytes).digest("hex");
         if (used.has(fingerprint)) continue;
-        const photo = await shrink(image.bytes);
+        // Every picture but the bottle is looked at first (picture-checks.ts): a real photo, big enough,
+        // not a bottle shot, faded edges cut off, and not the same photo as one already on the page.
+        let bytes = image.bytes;
+        if (job.key !== "(hero)") {
+          const ready = await preparePhoto(image.bytes, { bottleCheck: Date.now() - started < BUDGET_MS - 10_000 });
+          if (!ready.ok) continue;
+          const look = await photoHash(ready.bytes);
+          if (look && looks.some((l) => samePhoto(l, look))) continue;
+          if (look) looks.push(look);
+          bytes = ready.bytes;
+        }
+        const photo = await shrink(bytes);
         if (!photo) continue;
         const [row] = await sql<{ id: string }[]>`
           INSERT INTO uploads (company_id, product_id, uploaded_by, content_type, bytes, size_bytes, width, height)
@@ -110,7 +124,7 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
     }
 
     const hero = found.get("(hero)");
-    return strip({
+    const done = strip({
       ...content,
       hero: hero ? { ...content.hero, imageUrl: hero.url, imageSource: hero.source } : content.hero,
       sections: content.sections.map((s): Section => {
@@ -125,10 +139,15 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
           const pics = s.sitePhotos.flatMap((_, n) => found.get(`${s.id}#${n}`) ?? []);
           return { ...s, images: [...s.images, ...pics] };
         }
-        const pic = s.type === "tab" || s.type === "products" ? found.get(s.id) : undefined;
+        const pic = s.type === "tab" || s.type === "products" || s.type === "visit" ? found.get(s.id) : undefined;
         return pic ? { ...s, images: [pic, ...(s.images ?? [])] } : s;
       }),
     });
+    // The bottle stands on its own, cut out of its photo's background (soren, Dec 14).
+    if (!hero) return done;
+    // A new bottle photo: any earlier cut-out belonged to the old one.
+    const plain = { ...done.hero, imageCutout: undefined, imageOriginalUrl: undefined, imageCutoutUrl: undefined };
+    return (await cutOutHeroPhoto({ ...done, hero: plain }, opts)).content;
   } catch (err) {
     console.warn("Couldn't copy pictures from the winery's website", err);
     return strip(content);
@@ -143,13 +162,23 @@ export async function attachSitePhotos(content: LandingContent, opts: Options): 
  */
 export async function copySitePicture(
   url: string,
-  opts: { companyId: string; productId?: string | null; userId?: string | null; page: string; alt: string },
+  opts: { companyId: string; productId?: string | null; userId?: string | null; page: string; alt: string; check?: boolean },
 ): Promise<{ url: string; alt: string; source: string } | null> {
   try {
     // Ask for the formats we can store, so image services don't answer with AVIF.
     const image = await safeFetch(url, { maxBytes: DOWNLOAD_BYTES, accept: "image/webp,image/jpeg,image/png;q=0.9,*/*;q=0.1" });
     if (!image || image.bytes.length < 4000) return null;
-    const photo = await shrink(image.bytes);
+    // A photo of the place or its people (not the bottle) is looked at first, like attachSitePhotos does.
+    let bytes = image.bytes;
+    if (opts.check) {
+      const ready = await preparePhoto(image.bytes);
+      if (!ready.ok) {
+        console.warn(`Skipped the picture ${url}: ${ready.reason}`);
+        return null;
+      }
+      bytes = ready.bytes;
+    }
+    const photo = await shrink(bytes);
     if (!photo) return null;
     const [row] = await sql<{ id: string }[]>`
       INSERT INTO uploads (company_id, product_id, uploaded_by, content_type, bytes, size_bytes, width, height)

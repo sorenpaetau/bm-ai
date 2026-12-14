@@ -1,13 +1,18 @@
 import { sql } from "../src/lib/db";
+import { cutOutHeroPhoto } from "../src/lib/ai/hero-cutout";
 import { copySitePicture } from "../src/lib/ai/site-photos";
-import { shortPage } from "../src/lib/ai/winery";
+import { FAMILY_ID, shortPage } from "../src/lib/ai/winery";
 import { clickKind, clickLabel, contentLinks, type PageLink } from "../src/lib/clicks";
 import { slugify } from "../src/lib/codes";
 import { DEMO_COMPANY } from "../src/lib/demo";
-import { LandingContent } from "../src/lib/landing";
+import { preparePhoto } from "../src/lib/ai/picture-checks";
+import { mediaUrl, uploadIdFromUrl } from "../src/lib/image-type";
+import { LandingContent, type Section } from "../src/lib/landing";
 import {
   knownStoryPictures,
+  needsRebuild,
   needsStory,
+  pictureKey,
   placeStoryPictures,
   rebuildWithStory,
   storyPictureJobs,
@@ -77,7 +82,7 @@ async function storePack(pack: TestPack) {
   const wineryPicture = (): Promise<StoredPicture | null> => {
     if (winery) return winery;
     const pic = testPictures(pack, 0).winery;
-    winery = pic ? copySitePicture(pic.url, { companyId, page: pic.page, alt: pic.alt }) : Promise.resolve(null);
+    winery = pic ? copySitePicture(pic.url, { companyId, page: pic.page, alt: pic.alt, check: true }) : Promise.resolve(null);
     return winery;
   };
 
@@ -94,7 +99,7 @@ async function storePack(pack: TestPack) {
     for (const job of jobs) {
       let copy = storyCopies.get(job.key);
       if (!copy) {
-        copy = copySitePicture(job.url, { companyId, page: job.page, alt: job.alt }).then((pic) => {
+        copy = copySitePicture(job.url, { companyId, page: job.page, alt: job.alt, check: true }).then((pic) => {
           if (pic) pictures++;
           return pic;
         });
@@ -105,9 +110,48 @@ async function storePack(pack: TestPack) {
     return placeStoryPictures(content, copied);
   };
 
+  // Story pictures copied before Dec 14 2026 with see-through or faded edges (some sites layer their
+  // photos): put on white with the faded edges cut off, once per picture (picture-checks.ts).
+  const cleaned = new Map<string, Promise<string | null>>();
+  const cleanOne = (url: string): Promise<string | null> => {
+    const id = uploadIdFromUrl(url);
+    if (!id) return Promise.resolve(null);
+    let job = cleaned.get(id);
+    if (!job) {
+      job = (async () => {
+        const [row] = await sql<{ bytes: Buffer; contentType: string }[]>`
+          SELECT bytes, content_type FROM uploads WHERE id = ${id} AND company_id = ${companyId}`;
+        if (!row || row.contentType === "image/jpeg") return null;
+        const ready = await preparePhoto(row.bytes, { bottleCheck: false });
+        if (!ready.ok) return null;
+        const [stored] = await sql<{ id: string }[]>`
+          INSERT INTO uploads (company_id, content_type, bytes, size_bytes, width, height)
+          VALUES (${companyId}, 'image/jpeg', ${ready.bytes}, ${ready.bytes.length}, ${ready.width}, ${ready.height})
+          RETURNING id`;
+        pictures++;
+        return mediaUrl(stored.id);
+      })().catch(() => null);
+      cleaned.set(id, job);
+    }
+    return job;
+  };
+  const cleanSeeThrough = async (content: LandingContent): Promise<LandingContent> => {
+    const fix = async <T extends { url: string }>(imgs: T[]): Promise<T[]> =>
+      Promise.all(imgs.map(async (img) => ((await cleanOne(img.url)) ? { ...img, url: (await cleanOne(img.url))! } : img)));
+    const sections = await Promise.all(
+      content.sections.map(async (s): Promise<Section> => {
+        if (s.type === "about") return { ...s, parts: await Promise.all(s.parts.map(async (part) => ({ ...part, images: await fix(part.images) }))) };
+        if (s.type === "story" || s.type === "visit" || s.id === FAMILY_ID) return { ...s, images: await fix(s.images ?? []) } as Section;
+        return s;
+      }),
+    );
+    return { ...content, sections };
+  };
+
   let made = 0;
   let upgraded = 0;
   let restyledPages = 0;
+  let cutouts = 0;
   await runLimited(
     pack.wines.map((_, i) => async () => {
       const sku = testSku(i);
@@ -121,8 +165,10 @@ async function storePack(pack: TestPack) {
         const parsed = LandingContent.safeParse(before.content);
         if (!before.untouched || !parsed.success) return;
         let content = parsed.data;
+        // Rebuilt from the pack when it has no story yet, or the pack now plans other pictures for it.
         const story = needsStory(pack, content);
-        if (story) content = rebuildWithStory(pack, i, content);
+        const rebuilt = story || needsRebuild(pack, i, content);
+        if (rebuilt) content = rebuildWithStory(pack, i, content);
         // The page style we suggest for this winery (TEST_STYLES), when it changes.
         const style = TEST_STYLES[pack.key];
         const restyled = Boolean(style) && content.theme.style !== style;
@@ -133,10 +179,15 @@ async function storePack(pack: TestPack) {
         const wineryPic = needsWinery ? await wineryPicture() : null;
         pictures += Number(Boolean(bottle));
         if (bottle || wineryPic) content = withTestPictures(content, { bottle, winery: wineryPic });
-        const placed = await withStoryPictures(content);
-        if (!story && !restyled && !bottle && !wineryPic && JSON.stringify(placed) === JSON.stringify(content)) return;
-        upgraded += Number(story);
+        // Pictures copied before the picture checks with see-through or faded edges are cleaned once.
+        const withStory = await cleanSeeThrough(await withStoryPictures(content));
+        // The bottle cut out of its photo's background, once (Dec 14 2026).
+        const cut = await cutOutHeroPhoto(withStory, { companyId, productId: before.id });
+        const placed = cut.content;
+        if (!rebuilt && !restyled && !bottle && !wineryPic && JSON.stringify(placed) === JSON.stringify(parsed.data)) return;
+        upgraded += Number(rebuilt);
         restyledPages += Number(restyled);
+        cutouts += Number(placed.hero.imageCutout === true && withStory.hero.imageCutout === undefined);
         // updated_at is left as it was, so the page still counts as untouched by people.
         await sql`UPDATE products SET content = ${sql.json(placed)} WHERE id = ${before.id}`;
         return;
@@ -152,7 +203,9 @@ async function storePack(pack: TestPack) {
       const bottle = pics.bottle ? await copyBottle(pics.bottle, companyId, row.id) : null;
       const wineryPic = await wineryPicture();
       pictures += Number(Boolean(bottle));
-      const content = await withStoryPictures(withTestPictures(draft, { bottle, winery: wineryPic }));
+      const withStory = await cleanSeeThrough(await withStoryPictures(withTestPictures(draft, { bottle, winery: wineryPic })));
+      const { content } = await cutOutHeroPhoto(withStory, { companyId, productId: row.id });
+      cutouts += Number(content.hero.imageCutout === true);
       await sql`UPDATE products SET content = ${sql.json(content)} WHERE id = ${row.id}`;
     }),
     3,
@@ -161,7 +214,7 @@ async function storePack(pack: TestPack) {
 
   await seedSampleNumbers(pack, companyId);
   console.log(
-    `winery tests: ${c.name}: ${made} new pages, ${upgraded} pages given the winery's story, ${restyledPages} pages restyled, ${pictures} pictures copied`,
+    `winery tests: ${c.name}: ${made} new pages, ${upgraded} pages given the winery's story, ${restyledPages} pages restyled, ${pictures} pictures copied, ${cutouts} bottles cut out`,
   );
 }
 
@@ -171,12 +224,12 @@ function copyBottle(pic: { url: string; page: string; alt: string }, companyId: 
 
 /** The winery picture an earlier run already copied, from any of the winery's test pages. */
 function findWineryPicture(pack: TestPack, contents: unknown[]): StoredPicture | null {
-  const source = shortPage(pack.shared.winery.pageUrl);
+  const wanted = pictureKey(shortPage(pack.shared.winery.pageUrl), pack.shared.winery.photoAlt);
   for (const raw of contents) {
     const parsed = LandingContent.safeParse(raw);
     if (!parsed.success) continue;
     for (const s of parsed.data.sections) {
-      const img = s.type === "products" ? (s.images ?? []).find((i) => i.source === source) : undefined;
+      const img = s.type === "products" ? (s.images ?? []).find((i) => pictureKey(i.source ?? "", i.alt) === wanted) : undefined;
       if (img?.source) return { url: img.url, alt: img.alt, source: img.source };
     }
   }

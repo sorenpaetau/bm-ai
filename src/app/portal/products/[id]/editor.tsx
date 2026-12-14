@@ -215,10 +215,24 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
               update((d) => {
                 d.hero.imageUrl = url;
                 d.hero.imageSource = undefined;
+                d.hero.imageCutout = undefined;
+                d.hero.imageOriginalUrl = undefined;
+                d.hero.imageCutoutUrl = undefined;
               })
             }
             hint="A clear photo of the product itself. A plain or see-through background looks best. Only use photos your company owns."
           />
+          {content.hero.imageCutoutUrl && content.hero.imageOriginalUrl && (
+            <CutoutChoice
+              cutout={content.hero.imageUrl === content.hero.imageCutoutUrl}
+              onChange={(useCutout) =>
+                update((d) => {
+                  d.hero.imageUrl = useCutout ? d.hero.imageCutoutUrl : d.hero.imageOriginalUrl;
+                  d.hero.imageCutout = useCutout;
+                })
+              }
+            />
+          )}
           {content.hero.imageUrl && content.hero.imageSource && (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-950 ring-1 ring-amber-200 ring-inset">
               <span className="font-semibold">From your website:</span> our AI copied this photo from your own site ({content.hero.imageSource}). Keep it or
@@ -458,6 +472,30 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
       <Preview productId={productId} version={previewVersion} />
     </div>
     </PhotoProductContext.Provider>
+  );
+}
+
+/**
+ * The bottle photo with its background taken out automatically, or the photo as it was: the winery (or
+ * B&M staff) picks. Only shown when we made a cut-out of the bottle (src/lib/ai/hero-cutout.ts).
+ */
+function CutoutChoice({ cutout, onChange }: { cutout: boolean; onChange: (useCutout: boolean) => void }) {
+  const option = (on: boolean, label: string, use: boolean) => (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={() => onChange(use)}
+      className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${on ? "bg-ink text-white ring-ink" : "bg-white text-ink ring-line hover:bg-stone-50"}`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-lg bg-stone-50 px-3 py-2 text-xs text-ink ring-1 ring-line ring-inset">
+      <span className="mr-1">We took the background out of the bottle photo so the bottle stands on its own. Check its edges.</span>
+      {option(cutout, "Bottle on its own", true)}
+      {option(!cutout, "Original photo", false)}
+    </div>
   );
 }
 

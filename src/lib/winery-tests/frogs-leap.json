@@ -13,7 +13,7 @@
     { "name": "2022 Merlot Half Bottle (375ml)", "pageUrl": "https://www.frogsleap.com/product/2022-merlot-375" }
   ],
   "shared": {
-    "winery": { "pageUrl": "https://www.frogsleap.com/", "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2023/11/PhotoEmmaKMorris-1705-cropped-scaled.jpg", "photoAlt": "Frog's Leap Winery in Rutherford" },
+    "winery": { "pageUrl": "https://www.frogsleap.com/the-wines-of-frogs-leap/", "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2023/09/John-and-Rory-Looking-scaled.jpg", "photoAlt": "John and Rory Williams in the vineyard" },
     "family": {
       "title": "The wines of Frog's Leap",
       "links": [
@@ -48,7 +48,7 @@
           "body": "Rooted in our Rutherford home in the heart of the Napa Valley, Frog's Leap farms 180 acres of vineyards in this tiny (10 square mile) appellation and beyond, from gravelly benchland to swathes of clay, silt and deep river soil. Our wines are organically farmed in non-irrigated soils, a commitment to dry farming that stretches back over 35 years.",
           "pageUrl": "https://www.frogsleap.com/vineyard/",
           "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2024/09/DJI_0257-1-1-scaled.jpg",
-          "photoAlt": "Frog's Leap vineyards in Rutherford from the air",
+          "photoAlt": "Frog's Leap vineyards and the red barn in Rutherford",
           "linkLabel": "Our Vineyards"
         },
         {
@@ -86,34 +86,14 @@
       ]
     },
     "photos": [
-      {
-        "pageUrl": "https://www.frogsleap.com/",
-        "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2023/07/PhotoEmmaKMorris-09077-scaled.jpg",
-        "photoAlt": "Frog's Leap vineyard, responsibly farmed"
-      },
-      {
-        "pageUrl": "https://www.frogsleap.com/we-grow-it/",
-        "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2024/09/PhotoEmmaKMorris-09119.jpg",
-        "photoAlt": "Organically farmed vines at Frog's Leap"
-      },
-      {
-        "pageUrl": "https://www.frogsleap.com/visit-us/",
-        "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2026/11/Vineyard-House-T-tT.jpg",
-        "photoAlt": "The Vineyard House at Frog's Leap"
-      },
-      {
-        "pageUrl": "https://www.frogsleap.com/visit-us/",
-        "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2023/09/PhotoEmmaKMorris-09179-scaled.jpg",
-        "photoAlt": "A tour of the Rutherford vineyards"
-      },
-      {
-        "pageUrl": "https://www.frogsleap.com/the-wines-of-frogs-leap/",
-        "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2023/09/John-and-Rory-Looking-scaled.jpg",
-        "photoAlt": "John and Rory Williams"
-      }
+      { "pageUrl": "https://www.frogsleap.com/", "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2023/07/PhotoEmmaKMorris-09077-scaled.jpg", "photoAlt": "Frog's Leap vineyard, responsibly farmed" },
+      { "pageUrl": "https://www.frogsleap.com/we-grow-it/", "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2024/09/PhotoEmmaKMorris-09119.jpg", "photoAlt": "Checking the soil in an organically farmed vineyard" },
+      { "pageUrl": "https://www.frogsleap.com/visit-us/", "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2026/11/Vineyard-House-T-tT.jpg", "photoAlt": "A tasting at the Vineyard House" }
     ],
     "visit": {
       "pageUrl": "https://www.frogsleap.com/visit-us/",
+      "photoUrl": "https://www.frogsleap.com/wp-content/uploads/2023/09/PhotoEmmaKMorris-09179-scaled.jpg",
+      "photoAlt": "A table set for a tasting at Frog's Leap",
       "address": "8815 Conn Creek Rd. Rutherford, CA 94573-0189",
       "hours": "Thursday to Tuesday, 10:00 AM to 4:00 PM; closed Wednesday",
       "phone": "707.963.4704",

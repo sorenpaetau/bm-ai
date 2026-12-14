@@ -486,9 +486,11 @@ function Visit({ section, preview }: { section: Of<"visit">; preview: boolean })
     .filter((g) => g.items.length > 0);
   const hasCard = Boolean(section.address || section.hours || phoneHref || section.body?.trim());
   const one = section.experiences.length === 1;
+  // The visit opens with its picture (the tasting room or guests), the heading laid over it.
+  const [cover, ...more] = pics(section.images);
   return (
     <Frame section={section} preview={preview}>
-      <Heading section={section} preview={preview} />
+      {cover ? <CoverHeading section={section} cover={cover} preview={preview} /> : <Heading section={section} preview={preview} />}
       {hasCard && (
         <div className="mt-4 rounded-[28px] bg-[var(--pc-p-tint)] p-2">
           {section.address && section.map && (
@@ -622,7 +624,7 @@ function Visit({ section, preview }: { section: Of<"visit">; preview: boolean })
           })}
         </div>
       )}
-      <PhotoRow images={pics(section.images)} preview={preview} className="mt-5" />
+      <PhotoRow images={more} preview={preview} className="mt-5" />
       <VideoList videos={section.videos ?? []} className="mt-5" />
     </Frame>
   );

@@ -221,8 +221,45 @@ export function storyPictureJobs(pack: TestPack, content: LandingContent): Pictu
     if (s.type === "about") for (const part of s.parts) if (!part.images.length) add(part.sitePhoto, part.title);
     // The photo wall: every picture not on it yet, so one that failed last time is tried again.
     if (s.type === "story") for (const photo of missingWallPhotos(s)) add(photo, s.title);
+    // The picture of the tasting room at the top of "Come visit".
+    if (s.type === "visit" && !(s.images ?? []).length) add(s.sitePhoto, s.title);
   }
   return jobs;
+}
+
+/**
+ * Every picture a page has or is still waiting for (story chapters, photo wall, "Come visit"), by key.
+ * When a winery's pack changes its pictures (Dec 14 2026: captions fixed and bottle shots taken off
+ * after looking at every photo), untouched test pages whose pictures differ are rebuilt.
+ */
+export function picturePlan(content: LandingContent): string[] {
+  const keys = new Set<string>();
+  const planned = (photo: { page: string; alt?: string } | undefined, fallbackAlt: string) => {
+    if (photo) keys.add(pictureKey(shortPage(photo.page), photo.alt || fallbackAlt));
+  };
+  const have = (img: { alt: string; source?: string }) => {
+    if (img.source) keys.add(pictureKey(img.source, img.alt));
+  };
+  for (const s of content.sections) {
+    if (s.type === "about")
+      for (const part of s.parts) {
+        part.images.forEach(have);
+        if (!part.images.length) planned(part.sitePhoto, part.title);
+      }
+    if (s.type === "story") {
+      s.images.forEach(have);
+      for (const photo of s.sitePhotos ?? []) planned(photo, s.title);
+    }
+    if (s.type === "visit") {
+      (s.images ?? []).forEach(have);
+      if (!(s.images ?? []).length) planned(s.sitePhoto, s.title);
+    }
+    if (s.id === FAMILY_ID && s.type === "products") {
+      (s.images ?? []).forEach(have);
+      if (!(s.images ?? []).length && s.sitePhoto) keys.add(pictureKey(shortPage(s.sitePhoto.page), s.sitePhoto.alt || s.title));
+    }
+  }
+  return [...keys].sort();
 }
 
 type WallPhoto = NonNullable<Extract<Section, { type: "story" }>["sitePhotos"]>[number];
@@ -251,6 +288,10 @@ export function placeStoryPictures(content: LandingContent, copied: Map<string, 
         });
         return { ...s, parts };
       }
+      if (s.type === "visit" && s.sitePhoto && !(s.images ?? []).length) {
+        const pic = find(s.sitePhoto, s.title);
+        return pic ? { ...s, images: [pic], sitePhoto: undefined } : s;
+      }
       if (s.type === "story" && s.sitePhotos?.length) {
         // Pictures copied this time join the ones already on the wall; the "where to look" notes stay
         // until every picture is in, so a deploy after a failed copy tries again.
@@ -275,7 +316,7 @@ export function knownStoryPictures(contents: unknown[]): Map<string, StoredPictu
     if (!parsed.success) continue;
     for (const s of parsed.data.sections) {
       if (s.type === "about") s.parts.forEach((part) => part.images.forEach(keep));
-      if (s.type === "story") s.images.forEach(keep);
+      if (s.type === "story" || s.type === "visit") (s.images ?? []).forEach(keep);
     }
   }
   return known;
@@ -287,16 +328,29 @@ export function needsStory(pack: TestPack, content: LandingContent): boolean {
 }
 
 /**
+ * True when an untouched test page should be rebuilt from its winery's pack: it has no story yet, or
+ * the pack now plans other pictures for it than the page has (see picturePlan).
+ */
+export function needsRebuild(pack: TestPack, index: number, content: LandingContent): boolean {
+  if (needsStory(pack, content)) return true;
+  return picturePlan(testContent(pack, index)).join("\n") !== picturePlan(content).join("\n");
+}
+
+/**
  * A test page nobody has edited, rebuilt with the winery's story, photo wall and visit, in its page
  * style. The bottle's and the winery's pictures it already had are kept, so they aren't copied again.
  */
 export function rebuildWithStory(pack: TestPack, index: number, old: LandingContent): LandingContent {
   const fresh = testContent(pack, index);
   const oldFamily = old.sections.find((s) => s.id === FAMILY_ID);
-  const wineryPics = oldFamily?.images ?? [];
+  // The winery's picture is kept only while the pack still names the same one.
+  const wanted = pictureKey(shortPage(pack.shared.winery.pageUrl), pack.shared.winery.photoAlt);
+  const wineryPics = (oldFamily?.images ?? []).filter((i) => pictureKey(i.source ?? "", i.alt) === wanted);
+  // The bottle, and its cut-out (hero-cutout.ts), stay as they were.
+  const { imageUrl, imageSource, imageCutout, imageOriginalUrl, imageCutoutUrl } = old.hero;
   return {
     ...fresh,
-    hero: old.hero.imageUrl ? { ...fresh.hero, imageUrl: old.hero.imageUrl, imageSource: old.hero.imageSource, sitePhoto: undefined } : fresh.hero,
+    hero: imageUrl ? { ...fresh.hero, imageUrl, imageSource, imageCutout, imageOriginalUrl, imageCutoutUrl, sitePhoto: undefined } : fresh.hero,
     sections: fresh.sections.map((s): Section =>
       s.id === FAMILY_ID && s.type === "products" && wineryPics.length ? { ...s, images: wineryPics, sitePhoto: undefined } : s,
     ),

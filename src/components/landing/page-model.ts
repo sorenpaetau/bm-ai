@@ -48,8 +48,11 @@ export type PageModel = {
   logo: string | null;
   /** The main product picture (the bottle). */
   productImage: Photo | null;
-  /** True when the product picture is one of our own drawings (SVG), which floats rather than sits in a frame. */
-  productIsDrawing: boolean;
+  /**
+   * True when the product picture stands on the page by itself rather than sitting in a frame: one of our
+   * own drawings (SVG), or a bottle with a see-through background (hero.imageCutout).
+   */
+  productStandsFree: boolean;
   /** The wide photo of the place for behind the top of the page, if the page has one. */
   backdrop: Photo | null;
   /** The sections to show, in order (hidden and unreviewed ones already removed). */
@@ -108,7 +111,7 @@ export function pageModel(props: LandingProps): PageModel {
     brand: hero.brand,
     logo: safeUrl(theme.logoUrl),
     productImage: productSrc ? { src: productSrc, alt: hero.title, source: hero.imageSource } : null,
-    productIsDrawing: productSrc ? isDrawing(productSrc) : false,
+    productStandsFree: productSrc ? isDrawing(productSrc) || hero.imageCutout === true : false,
     backdrop,
     sections,
     // "Contact us" is a small link under the big buttons (Jens, Nov 16), not a third big button.

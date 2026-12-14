@@ -183,6 +183,8 @@ export const MakerSection = z.object({
 export const VisitSection = z.object({
   ...base,
   type: z.literal("visit"),
+  /** Where the AI looks for a picture of the tasting room on the brand's own visit page (see TabSection.sitePhoto). Never shown. */
+  sitePhoto: z.object({ page: z.string(), suggested: z.string().optional(), alt: z.string().optional() }).optional(),
   address: z.string(),
   hours: z.string().optional(),
   phone: z.string().optional(),
@@ -350,6 +352,16 @@ export const LandingContent = z.object({
     sizes: z.array(z.string()).optional(),
     /** The page on the brand's own website the main photo was copied from (see image.source). */
     imageSource: z.string().optional(),
+    /**
+     * True when the main photo has a see-through background (the bottle cut out of its photo, or already
+     * so on the brand's website): the page then stands the bottle on its own. False when a cut-out was
+     * tried and the photo was kept as it is (src/lib/ai/bottle-cutout.ts).
+     */
+    imageCutout: z.boolean().optional(),
+    /** The main photo as it was copied, before its background was taken out, to switch back to it. */
+    imageOriginalUrl: z.string().optional(),
+    /** The cut-out version of the main photo (see imageCutout), to switch to it again. */
+    imageCutoutUrl: z.string().optional(),
     /**
      * A wide photo of the place (the vineyard, the estate) that the picture-led styles show behind the top
      * of the page. Optional: without it they use the first photo of the winery's story or of the winery.

@@ -5,7 +5,9 @@ import { LandingContent } from "../src/lib/landing";
 import {
   asShopperSees,
   knownStoryPictures,
+  needsRebuild,
   needsStory,
+  picturePlan,
   placeStoryPictures,
   rebuildWithStory,
   storyPictureJobs,
@@ -160,9 +162,10 @@ test("story and photo-wall pictures are copied once per winery, only from its ow
 
 test("a test page made before the story gets it, keeping the bottle and winery pictures it already had", () => {
   const pack = TEST_PACKS[0];
+  const w = pack.shared.winery;
   const before = withTestPictures(testContent(pack, 0), {
     bottle: { url: "/media/b", alt: "Bottle", source: "x.com/wine" },
-    winery: { url: "/media/w", alt: "Winery", source: "x.com" },
+    winery: { url: "/media/w", alt: w.photoAlt, source: shortPage(w.pageUrl) },
   });
   const old = { ...before, sections: before.sections.filter((s) => ["wine", "family", "site-links"].includes(s.id)) };
   assert.equal(needsStory(pack, old), true);
@@ -171,4 +174,39 @@ test("a test page made before the story gets it, keeping the bottle and winery p
   assert.equal(rebuilt.hero.imageUrl, "/media/b");
   const family = rebuilt.sections.find((s) => s.id === "family");
   assert.ok(family?.type === "products" && family.images?.[0]?.url === "/media/w");
+});
+
+test("a rebuilt test page drops a winery picture the pack no longer names, so the new one is copied", () => {
+  const pack = TEST_PACKS[0];
+  const before = withTestPictures(testContent(pack, 0), { winery: { url: "/media/old", alt: "An old pick", source: "x.com" } });
+  const rebuilt = rebuildWithStory(pack, 0, before);
+  const family = rebuilt.sections.find((s) => s.id === "family");
+  assert.ok(family?.type === "products" && !family.images?.some((i) => i.url === "/media/old"));
+  assert.ok(family?.type === "products" && family.sitePhoto?.suggested === pack.shared.winery.photoUrl);
+});
+
+test("a test page whose picture plan changed is rebuilt; one that matches is left alone", () => {
+  const pack = TEST_PACKS[0];
+  const page = testContent(pack, 0);
+  assert.equal(needsRebuild(pack, 0, page), false);
+  const story = page.sections.find((s) => s.type === "about");
+  assert.ok(story?.type === "about");
+  const changed = {
+    ...page,
+    sections: page.sections.map((s) =>
+      s === story ? { ...story, parts: story.parts.map((p, i) => (i === 0 ? { ...p, images: [{ url: "/media/x", alt: "A different picture", source: "x.com" }], sitePhoto: undefined } : p)) } : s,
+    ),
+  };
+  assert.notDeepEqual(picturePlan(changed), picturePlan(page));
+  assert.equal(needsRebuild(pack, 0, changed), true);
+});
+
+test("every pack's visit picture, when it has one, is on the winery's own site", () => {
+  for (const pack of TEST_PACKS) {
+    const page = testContent(pack, 0);
+    const visit = page.sections.find((s) => s.type === "visit");
+    if (!pack.shared.visit?.photoUrl) continue;
+    assert.ok(visit?.type === "visit" && visit.sitePhoto?.suggested === pack.shared.visit.photoUrl, pack.key);
+    assert.ok(storyPictureJobs(pack, page).some((j) => j.url === pack.shared.visit?.photoUrl), pack.key);
+  }
 });

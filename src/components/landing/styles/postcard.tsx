@@ -171,7 +171,7 @@ function Hero({ m }: { m: PageModel }) {
                 alt={bottle.alt}
                 fetchPriority="high"
                 className={
-                  m.productIsDrawing
+                  m.productStandsFree
                     ? "relative h-full w-auto max-w-full object-contain drop-shadow-[0_18px_22px_rgb(0_0_0/0.4)]"
                     : "relative h-full w-auto max-w-full rounded-[20px] object-contain shadow-[0_18px_36px_-12px_rgb(0_0_0/0.55)]"
                 }

@@ -197,7 +197,7 @@ function Hero({ m }: { m: PageModel }) {
             aria-hidden="true"
             className="absolute -bottom-1.5 left-1/2 h-3.5 w-[78%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(0_0_0/0.85),transparent)]"
           />
-          {m.productIsDrawing ? (
+          {m.productStandsFree ? (
             <img
               src={product.src}
               alt={product.alt}
