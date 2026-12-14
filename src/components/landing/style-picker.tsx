@@ -1,17 +1,26 @@
 "use client";
 
-import { PAGE_STYLES, type PageStyleId } from "@/lib/page-styles";
+import { KIT_STYLES, PAGE_STYLES, type PageStyleId } from "@/lib/page-styles";
 
 /**
  * Pick a page style (src/lib/page-styles.ts): one card per style with its colours, name and what it
- * suits. Used in the page editor; only the look changes, so switching is always safe.
+ * suits. Used in the page editor; only the look changes, so switching is always safe. "Their own look" is
+ * only offered when the page has the winery's look read from its website (hasKit).
  */
-export function StylePicker({ value, onChange }: { value: PageStyleId; onChange: (style: PageStyleId) => void }) {
+export function StylePicker({
+  value,
+  onChange,
+  hasKit = false,
+}: {
+  value: PageStyleId;
+  onChange: (style: PageStyleId) => void;
+  hasKit?: boolean;
+}) {
   return (
     <fieldset>
       <legend className="text-xs font-medium text-muted">Page style</legend>
       <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {PAGE_STYLES.map((s) => {
+        {PAGE_STYLES.filter((s) => hasKit || !KIT_STYLES.includes(s.id)).map((s) => {
           const on = s.id === value;
           return (
             <label

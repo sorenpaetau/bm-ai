@@ -2,9 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { Button, inputClass } from "@/components/ui";
-import { PAGE_STYLES, type PageStyleId } from "@/lib/page-styles";
+import { KIT_STYLES, PAGE_STYLES, type PageStyleId } from "@/lib/page-styles";
 import { openCompanyPage } from "../../actions";
+import type { ReadBrand } from "@/lib/ai/brand-reader";
 import { findCompanyWines, type FoundWines } from "../actions";
+import { LookCard } from "./look-card";
 
 type Wine = NonNullable<FoundWines["wines"]>[number];
 type Status = { state: "waiting" | "writing" | "done" | "failed"; id?: string; drafted?: string; error?: string };
@@ -24,20 +26,38 @@ const DRAFTED: Record<string, string> = {
  * "Build all their wines" (Jens, Dec 13 2026: B&M builds every page). Finds every wine on the winery's
  * own website, then writes a draft page for each ticked wine, a few at a time, showing progress.
  */
-export function WineBuilder({ companyId, website: initialWebsite, aiOn }: { companyId: string; website: string | null; aiOn: boolean }) {
+export function WineBuilder({
+  companyId,
+  website: initialWebsite,
+  aiOn,
+  look: initialLook,
+}: {
+  companyId: string;
+  website: string | null;
+  aiOn: boolean;
+  /** Their own look, if already read from their website (src/lib/ai/brand-reader.ts). */
+  look: ReadBrand | null;
+}) {
   const [website, setWebsite] = useState(initialWebsite ?? "");
   const [found, setFound] = useState<FoundWines | null>(null);
   const [finding, startFind] = useTransition();
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [running, setRunning] = useState(false);
-  const [style, setStyle] = useState<PageStyleId>("classic");
+  const [look, setLook] = useState<ReadBrand | null>(initialLook);
+  const [lookError, setLookError] = useState<string | null>(null);
+  // soren (Dec 14 2026): build in the winery's own style, "so it's still their style, not ours".
+  const [style, setStyle] = useState<PageStyleId>(initialLook ? "house" : "classic");
   const wines = found?.wines ?? [];
 
   function find(sample: boolean) {
     startFind(async () => {
       const result = await findCompanyWines(companyId, website, sample);
       setFound(result);
+      if (result.look) {
+        setLook(result.look);
+        if (!look) setStyle("house");
+      }
       setStatus({});
       setPicked(new Set((result.wines ?? []).filter((w) => !w.builtId).map((w) => w.pageUrl)));
     });
@@ -160,10 +180,22 @@ export function WineBuilder({ companyId, website: initialWebsite, aiOn }: { comp
               );
             })}
           </ul>
+          {look && !found?.sample && (
+            <LookCard
+              companyId={companyId}
+              website={found?.website ?? website}
+              look={look}
+              onLook={(next, error) => {
+                if (next) setLook(next);
+                setLookError(error ?? null);
+              }}
+            />
+          )}
+          {lookError && <p className="text-sm text-red-700">{lookError}</p>}
           <label className="block max-w-md space-y-1">
             <span className="text-xs font-medium text-muted">Page style for these pages (can be changed per page in the editor)</span>
             <select value={style} onChange={(e) => setStyle(e.target.value as PageStyleId)} disabled={running} className={inputClass}>
-              {PAGE_STYLES.map((s) => (
+              {PAGE_STYLES.filter((s) => (look && !found?.sample) || !KIT_STYLES.includes(s.id)).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}: {s.bestFor}
                 </option>

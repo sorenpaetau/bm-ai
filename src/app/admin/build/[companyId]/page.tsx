@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import type { ReadBrand } from "@/lib/ai/brand-reader";
 import { aiConfigured } from "@/lib/ai/draft";
+import { BrandKit } from "@/lib/brand-kit";
 import { sql } from "@/lib/db";
 import { workOnCompany } from "../../actions";
 import { HandoverForm } from "../../build-forms";
@@ -25,6 +27,7 @@ type Company = {
   openRequests: number;
   handoverTo: string | null;
   contactEmail: string | null;
+  brandKit: { kit?: unknown; found?: ReadBrand["found"] } | null;
 };
 
 /**
@@ -35,7 +38,7 @@ export default async function BuildPage({ params }: { params: Promise<{ companyI
   const { companyId } = await params;
   if (!z.uuid().safeParse(companyId).success) notFound();
   const [c] = await sql<Company[]>`
-    SELECT c.id, c.name, c.website, c.started_by_bm, c.test_pack, c.verified_at,
+    SELECT c.id, c.name, c.website, c.started_by_bm, c.test_pack, c.verified_at, c.brand_kit,
            (SELECT count(*)::int FROM products p WHERE p.company_id = c.id AND p.status <> 'archived') AS pages,
            (SELECT count(*)::int FROM products p WHERE p.company_id = c.id AND p.status = 'published') AS live,
            (SELECT count(*)::int FROM change_requests r WHERE r.company_id = c.id AND r.status <> 'done') AS open_requests,
@@ -44,6 +47,8 @@ export default async function BuildPage({ params }: { params: Promise<{ companyI
            (SELECT u.email FROM users u WHERE u.company_id = c.id ORDER BY u.created_at LIMIT 1) AS contact_email
     FROM companies c WHERE c.id = ${companyId}`;
   if (!c) notFound();
+  const kit = BrandKit.safeParse(c.brandKit?.kit);
+  const look: ReadBrand | null = kit.success && c.brandKit?.found ? { kit: kit.data, found: c.brandKit.found } : null;
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
@@ -75,7 +80,7 @@ export default async function BuildPage({ params }: { params: Promise<{ companyI
       </ol>
 
       <section className="rounded-2xl border border-line bg-surface p-5">
-        <WineBuilder companyId={c.id} website={c.website} aiOn={aiConfigured()} />
+        <WineBuilder companyId={c.id} website={c.website} aiOn={aiConfigured()} look={look} />
       </section>
 
       <section className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-line bg-surface p-5">

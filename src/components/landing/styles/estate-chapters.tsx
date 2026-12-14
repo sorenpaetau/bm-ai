@@ -165,7 +165,7 @@ function TopicChapter({ section, preview }: Props & { section: Extract<Section, 
             {section.chips.map((c, i) => (
               <li
                 key={i}
-                className="flex items-center gap-2 rounded-full bg-[var(--es-paper)] px-3.5 py-1.5 text-[14px] text-[var(--es-ink)] ring-1 ring-[var(--es-line)] ring-inset"
+                className="flex items-center gap-2 bg-[var(--es-paper)] px-3.5 py-1.5 text-[14px] text-[var(--es-ink)] ring-1 ring-[var(--es-line)] ring-inset"
               >
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--lp-accent)]" />
                 {c}
@@ -219,7 +219,7 @@ function StoryChapter({ section, preview }: Props & { section: Extract<Section, 
  */
 function StoryPart({ part, index, preview }: { part: Extract<Section, { type: "about" }>["parts"][number]; index: number; preview: boolean }) {
   const [first, ...more] = toPhotos(part.images);
-  const frame = ["aspect-[4/3]", "ml-6 aspect-[5/4] rounded-l-[1.4rem]", "mr-6 aspect-[5/4] rounded-r-[1.4rem]"][index % 3];
+  const frame = ["aspect-[4/3]", "ml-6 aspect-[5/4]", "mr-6 aspect-[5/4]"][index % 3];
   return (
     <div className="reveal">
       {first && <EsPhoto photo={first} preview={preview} className={frame} />}

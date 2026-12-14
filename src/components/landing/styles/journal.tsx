@@ -1,13 +1,15 @@
 /* eslint-disable @next/next/no-img-element -- brand images live on arbitrary hosts; plain <img> keeps pages light. */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ArrowRightIcon, LogoMark, MailIcon, PhoneIcon } from "@/components/icons";
 import { NfcSticker } from "@/components/tap-art";
+import { BRAND_CSS, brandPalette, brandTypeVars, contrast, isDarkKit, kitFonts, type BrandKit } from "@/lib/brand-kit";
 import { SITE } from "@/lib/site";
 import { ClickTracker } from "../click-tracker";
 import { safeUrl } from "../helpers";
 import { OptinForm } from "../optin-form";
 import type { JumpLink, PageModel, Photo } from "../page-model";
-import { buttonIcons, externalProps } from "../parts";
+import { externalProps } from "../parts";
+import { brandFontClasses } from "./brand-fonts";
 import { JournalChapter } from "./journal-chapters";
 import { CAPTION, Certificate, DISPLAY, journalPalette, KICKER, LABEL, SERIF, TITLE, WebsiteLabel } from "./journal-kit";
 
@@ -18,6 +20,10 @@ import { CAPTION, Certificate, DISPLAY, journalPalette, KICKER, LABEL, SERIF, TI
 // Research (docs/page-design.md): most shoppers never scroll past the first screen, so the cover still
 // carries the wine: the bottle, its name, a spec box with grape, region, vintage, pairing, taste and price.
 // The winery's story follows as numbered chapters with captioned photos and a pull quote.
+//
+// "Their own look" (style "house") is this page in the winery's own look (m.brandKit, src/lib/brand-kit.ts):
+// its colours, its kind of type, its heading and button style and its logo, so the page reads like part of
+// its own website. The layout and the order (wine first, then the story) stay the Journal's.
 
 export function JournalPage({ m }: { m: PageModel }) {
   const { content, preview, slug, tagCode } = m;
@@ -39,19 +45,22 @@ export function JournalPage({ m }: { m: PageModel }) {
     partPhotos: section.type === "about" ? section.parts.map((p) => fresh(p.images)) : [],
   }));
   const specLabels = m.keyFacts.map((f) => f.label);
+  const kit = m.brandKit;
+  const look: CSSProperties = kit
+    ? ({ ...m.themeStyle, ...brandPalette(kit), ...brandTypeVars(kit) } as CSSProperties)
+    : { ...m.themeStyle, ...journalPalette(content.theme) };
+  const kitClass = kit ? `jr-brand ${isDarkKit(kit) ? "jr-dark" : ""} ${brandFontClasses(kitFonts(kit))}` : "";
 
   return (
-    <div
-      style={{ ...m.themeStyle, ...journalPalette(content.theme) }}
-      className="min-h-dvh bg-[var(--jr-paper)] text-[var(--jr-ink)] sm:bg-[var(--jr-desk)] sm:py-10"
-    >
+    <div style={look} className={`${kitClass} min-h-dvh bg-[var(--jr-paper)] text-[var(--jr-ink)] sm:bg-[var(--jr-desk)] sm:py-10`}>
+      {kit && <style>{BRAND_CSS}</style>}
       {!preview && slug && <ClickTracker slug={slug} tagCode={tagCode} />}
       {preview && (
         <div className="sticky top-0 z-40 bg-amber-300 px-4 py-1.5 text-center font-sans text-xs font-semibold text-amber-950">
           Preview: this is how consumers will see the page
         </div>
       )}
-      <main className="mx-auto max-w-xl overflow-hidden bg-[var(--jr-paper)] pb-12 sm:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_30px_70px_-30px_rgb(0_0_0/0.4)]">
+      <main className="mx-auto max-w-xl overflow-hidden bg-[var(--jr-paper)] pb-12 sm:ring-1 sm:ring-[color:var(--jr-rule)]">
         <Cover m={m} />
         <SpecBox m={m} />
         <QuickButtons m={m} />
@@ -95,7 +104,11 @@ export function JournalPage({ m }: { m: PageModel }) {
 
         <footer className="mx-5 mt-10 text-center sm:mx-8">
           <div aria-hidden="true" className="h-[4px] border-y border-[color:var(--jr-ink)]" />
-          <p className={`${DISPLAY} mt-5 text-[1.35rem] text-[var(--jr-ink)]`}>{m.brand}</p>
+          {kit && m.logo ? (
+            <BrandLogo m={m} kit={kit} className="mt-5 h-9" />
+          ) : (
+            <p className={`${DISPLAY} mt-5 text-[1.35rem] text-[var(--jr-ink)]`}>{m.brand}</p>
+          )}
           {content.disclaimer && <p className={`${CAPTION} mx-auto mt-2 max-w-sm text-[13px]`}>{content.disclaimer}</p>}
           <a
             href={SITE.url}
@@ -130,7 +143,7 @@ function nameplateSize(name: string): string {
  * The cover line's size: large for a short name, smaller for a long one, and never so large that its
  * longest word overflows the column (next to the bottle, or across the page without one).
  */
-function coverLineSize(title: string, beside: boolean): string {
+function coverLineSize(title: string, beside: boolean, capitals = false): string {
   const n = title.trim().length;
   const longest = Math.max(1, ...title.split(/\s+/).map((w) => w.length));
   const byLength = beside
@@ -138,7 +151,10 @@ function coverLineSize(title: string, beside: boolean): string {
     : n <= 14 ? 4 : n <= 26 ? 3.4 : n <= 40 ? 2.9 : n <= 60 ? 2.45 : 2.1;
   // The column: the page (at most 36rem) less its margins, and less the bottle's column beside it.
   const column = beside ? "(min(100vw, 36rem) - 10.75rem)" : "(min(100vw, 36rem) - 2.5rem)";
-  return `min(${byLength}rem, calc(${column} / ${(longest * 0.6).toFixed(2)}))`;
+  // Capitals are wider than lower case: about 0.72em a letter against 0.6em.
+  const perLetter = capitals ? 0.74 : 0.6;
+  const scale = capitals ? 0.86 : 1;
+  return `min(${(byLength * scale).toFixed(2)}rem, calc(${column} / ${(longest * perLetter).toFixed(2)}))`;
 }
 
 function Cover({ m }: { m: PageModel }) {
@@ -161,8 +177,9 @@ function Cover({ m }: { m: PageModel }) {
       )}
 
       {/* The nameplate: the brand, set like a magazine's title, a double rule and the dateline. */}
+      {m.brandKit && m.logo && <LogoBand m={m} kit={m.brandKit} />}
       <div className="px-5 pt-5 text-center sm:px-8">
-        {m.logo ? (
+        {m.brandKit && m.logo ? null : m.logo ? (
           <img src={m.logo} alt={m.brand} decoding="async" className="mx-auto h-12 w-auto max-w-[75%] object-contain" />
         ) : (
           <p
@@ -172,7 +189,7 @@ function Cover({ m }: { m: PageModel }) {
             {m.brand}
           </p>
         )}
-        <div aria-hidden="true" className="mt-3 h-[5px] border-y border-[color:var(--jr-ink)]" />
+        <div aria-hidden="true" className={`${m.brandKit && m.logo ? "" : "mt-3"} h-[5px] border-y border-[color:var(--jr-ink)]`} />
         {dateline.length > 0 && (
           <p
             className={`flex flex-wrap gap-x-4 gap-y-0.5 py-2 font-sans text-[10.5px] font-semibold tracking-[0.2em] text-[var(--jr-soft)] uppercase ${
@@ -210,7 +227,7 @@ function Cover({ m }: { m: PageModel }) {
           )}
           <h1
             className={`${DISPLAY} ${backdrop ? "mt-5" : "mt-8"} leading-[0.98] font-normal tracking-[-0.018em] break-words text-[var(--jr-ink)]`}
-            style={{ fontSize: coverLineSize(hero.title, Boolean(bottle)) }}
+            style={{ fontSize: coverLineSize(hero.title, Boolean(bottle), m.brandKit?.headings.case === "upper") }}
           >
             {hero.title}
           </h1>
@@ -236,6 +253,42 @@ function Cover({ m }: { m: PageModel }) {
       </div>
     </header>
   );
+}
+
+/* ------------------------------------------------- the winery's own logo */
+
+/**
+ * Whether the winery's logo needs a band of colour behind it: a white or cream logo on a light page, or a
+ * dark logo on a dark page, the way its own website shows it on a photo or a coloured header.
+ */
+function logoNeedsBand(kit: BrandKit): boolean {
+  const tone = kit.logo?.tone;
+  const dark = isDarkKit(kit);
+  return (tone === "light" && !dark) || (tone === "dark" && dark);
+}
+
+function bandColour(kit: BrandKit): string {
+  if (kit.colors.band) return kit.colors.band;
+  const tone = kit.logo?.tone;
+  // A light logo goes on the winery's own dark colour (its button or ink), a dark logo on cream.
+  if (tone === "light") return contrast(kit.colors.button, "#ffffff") >= 3 ? kit.colors.button : kit.colors.ink;
+  return "#f4efe6";
+}
+
+/** The masthead in "Their own look": the winery's logo, large, on the page or on a band of its colour. */
+function LogoBand({ m, kit }: { m: PageModel; kit: BrandKit }) {
+  const band = logoNeedsBand(kit);
+  return (
+    <div className={band ? "px-5 py-6 sm:px-8" : "px-5 pt-7 pb-4 sm:px-8"} style={band ? { background: bandColour(kit) } : undefined}>
+      <img src={m.logo!} alt={m.brand} decoding="async" className="mx-auto block h-16 w-auto max-w-[78%] object-contain" />
+    </div>
+  );
+}
+
+/** The winery's logo where it shows on the page colour, else its name in the winery's heading type. */
+function BrandLogo({ m, kit, className = "" }: { m: PageModel; kit: BrandKit; className?: string }) {
+  if (logoNeedsBand(kit)) return <p className={`${DISPLAY} mt-5 text-[1.35rem] text-[var(--jr-ink)]`}>{m.brand}</p>;
+  return <img src={m.logo!} alt={m.brand} decoding="async" className={`mx-auto block w-auto max-w-[60%] object-contain ${className}`} />;
 }
 
 /* -------------------------------------------------------------- spec box */
@@ -291,27 +344,33 @@ function SpecBox({ m }: { m: PageModel }) {
 function QuickButtons({ m }: { m: PageModel }) {
   const { buttons, contact } = m;
   if (buttons.length === 0 && !contact) return null;
-  const twoUp = buttons.length === 2 && buttons.every((b) => b.label.trim().length <= 16);
+  // Two buttons side by side when both labels fit on one line (spaced-out capitals take more room).
+  const fits = m.brandKit?.buttons.case === "upper" ? 11 : 16;
+  const twoUp = buttons.length === 2 && buttons.every((b) => b.label.trim().length <= fits);
   return (
     <div className="mx-5 mt-6 sm:mx-8">
       {buttons.length > 0 && (
         <div className={`grid gap-2.5 ${twoUp ? "grid-cols-2" : ""}`}>
           {buttons.map((b, i) => {
-            const Icon = buttonIcons[b.kind] ?? ArrowRightIcon;
+            const outline = b.style !== "primary" || m.brandKit?.buttons.style === "outline";
             return (
               <a
                 key={i}
                 href={b.href}
                 data-kind={b.kind}
                 {...externalProps(b.href)}
-                className={`flex min-h-[3.25rem] items-center justify-center gap-2 rounded-[3px] px-3 text-center font-sans text-[15px] leading-tight font-semibold transition active:scale-[0.985] motion-reduce:transition-none ${
-                  b.style === "primary"
-                    ? "bg-[var(--jr-mark)] text-[var(--jr-on-mark)] hover:brightness-110"
-                    : "text-[var(--jr-ink)] ring-1 ring-[color:var(--jr-ink)] ring-inset hover:bg-[var(--jr-deep)]"
+                className={`jr-btn flex min-h-[3.25rem] items-center justify-center gap-2 rounded-[3px] px-3 text-center font-sans text-[15px] leading-tight font-semibold transition active:scale-[0.985] motion-reduce:transition-none ${
+                  outline
+                    ? `ring-1 ring-inset hover:bg-[var(--jr-deep)] ${
+                        b.style === "primary"
+                          ? "text-[var(--jr-btn,var(--jr-ink))] ring-[color:var(--jr-btn,var(--jr-ink))] ring-[1.5px]"
+                          : "text-[var(--jr-ink)] ring-[color:var(--jr-ink)]"
+                      }`
+                    : "bg-[var(--jr-btn,var(--jr-mark))] text-[var(--jr-on-btn,var(--jr-on-mark))] hover:brightness-110"
                 }`}
               >
-                <Icon className="h-[18px] w-[18px] shrink-0" />
                 {b.label}
+                <ArrowRightIcon className="h-4 w-4 shrink-0" />
               </a>
             );
           })}

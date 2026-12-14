@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { MailIcon } from "@/components/icons";
+import type { BrandKit } from "@/lib/brand-kit";
 import type { ActionButton, LandingContent, Section } from "@/lib/landing";
 import { STORY_ID, WINERY_BOXES } from "@/lib/ai/winery";
 import { pageStyleId, type PageStyleId } from "@/lib/page-styles";
@@ -44,8 +45,10 @@ export type PageModel = {
   /** "bottle", "product"... for small wording. */
   noun: string;
   brand: string;
-  /** The brand's logo, if it uploaded one. */
+  /** The brand's logo, if it uploaded one (in "Their own look", the logo copied from its website). */
   logo: string | null;
+  /** The winery's own look (theme.brand), when the page is in "Their own look"; null otherwise. */
+  brandKit: BrandKit | null;
   /** The main product picture (the bottle). */
   productImage: Photo | null;
   /**
@@ -88,6 +91,7 @@ export function pageModel(props: LandingProps): PageModel {
   const check: GenuineCheck =
     genuine ?? (preview ? { status: "verified", tagCode: "", scans: 1, firstScanAt: null, sample: true } : { status: "none" });
   const style = pageStyleId(theme);
+  const brandKit = style === "house" ? (theme.brand ?? null) : null;
   const visible = sectionsToShow(content.sections, { preview, now });
   const backdrop = style === "classic" ? null : backdropFor(content, visible);
   // The picture-led styles show the place photo big at the top, so it isn't repeated further down.
@@ -109,7 +113,8 @@ export function pageModel(props: LandingProps): PageModel {
     check,
     noun: tapNoun(vertical),
     brand: hero.brand,
-    logo: safeUrl(theme.logoUrl),
+    logo: brandKit ? (safeUrl(brandKit.logo?.url) ?? safeUrl(theme.logoUrl)) : safeUrl(theme.logoUrl),
+    brandKit,
     productImage: productSrc ? { src: productSrc, alt: hero.title, source: hero.imageSource } : null,
     productStandsFree: productSrc ? isDrawing(productSrc) || hero.imageCutout === true : false,
     backdrop,

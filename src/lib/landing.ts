@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BrandKit } from "./brand-kit";
 import { PAGE_STYLE_IDS } from "./page-styles";
 
 // The shape of a product landing page. Stored as JSON in products.content (draft) and
@@ -333,10 +334,16 @@ export const LandingContent = z.object({
       font: z.enum(["serif", "sans"]).default("serif"),
       logoUrl: z.string().optional(),
       /**
-       * The page's look (src/lib/page-styles.ts): "classic" (the default), or one of the picture-led styles
-       * "estate", "cellar", "journal" and "postcard". Only the look changes; the content stays the same.
+       * The page's look (src/lib/page-styles.ts): "classic" (the default), one of the picture-led styles
+       * "estate", "cellar", "journal" and "postcard", or "house" (the winery's own look, from `brand`).
+       * Only the look changes; the content stays the same.
        */
       style: z.enum(PAGE_STYLE_IDS).optional(),
+      /**
+       * The winery's own look, read from its own website: colours, fonts, heading and button style, logo
+       * (src/lib/brand-kit.ts). The "house" style draws the page in it; other styles ignore it.
+       */
+      brand: BrandKit.optional(),
     })
     .default({ primary: "#5b1a2b", accent: "#c9a227", font: "serif" }),
   hero: z.object({

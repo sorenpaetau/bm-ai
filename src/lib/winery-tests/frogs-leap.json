@@ -120,6 +120,42 @@
       ]
     }
   },
+  "look": {
+    "kit": {
+      "source": "https://www.frogsleap.com/",
+      "readOn": "2026-12-14",
+      "colors": {
+        "page": "#fcfaf3",
+        "ink": "#282828",
+        "heading": "#282828",
+        "mark": "#656a4c",
+        "button": "#656a4c",
+        "buttonText": "#ffffff",
+        "band": "#656a4c"
+      },
+      "fonts": {
+        "heading": "palatino",
+        "body": "palatino",
+        "accent": "palatino",
+        "siteHeading": "Palatino Linotype",
+        "siteBody": "Palatino Linotype"
+      },
+      "headings": {
+        "case": "normal",
+        "italic": true,
+        "weight": 400
+      },
+      "buttons": {
+        "shape": "soft",
+        "style": "outline",
+        "case": "upper"
+      }
+    },
+    "logo": {
+      "page": "https://www.frogsleap.com/",
+      "url": "https://www.frogsleap.com/wp-content/uploads/2023/06/Header-Logo.svg"
+    }
+  },
   "wines": [
     {
       "subtitle": "Rutherford, Napa Valley",

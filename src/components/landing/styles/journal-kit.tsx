@@ -13,19 +13,26 @@ import { externalProps } from "../parts";
 
 /* ------------------------------------------------------------------ type */
 
-export const SERIF = "font-[family-name:var(--font-fraunces)]";
+// Each role reads a variable first, so "Their own look" (src/lib/brand-kit.ts) can set the winery's own
+// fonts; without one, everything is Fraunces as before. `jr-h` marks headings for the winery's heading
+// style (capitals, italic, weight) and `jr-btn` its buttons.
+const HEAD_FONT = "font-[family-name:var(--jr-head-font,var(--font-fraunces))]";
+const SERIF_FONT = "font-[family-name:var(--jr-serif-font,var(--font-fraunces))]";
+const TEXT_FONT = "font-[family-name:var(--jr-text-font,var(--font-fraunces))]";
+
+export const SERIF = SERIF_FONT;
 /** Fraunces at its largest optical size: the sharp, high-contrast cut magazines use for cover lines. */
-export const DISPLAY = "font-[family-name:var(--font-fraunces)] [font-variation-settings:'opsz'_144]";
+export const DISPLAY = `jr-h ${HEAD_FONT} [font-variation-settings:'opsz'_144]`;
 /** Headings a size down: a little sturdier than the cover cut. */
-export const TITLE = "font-[family-name:var(--font-fraunces)] [font-variation-settings:'opsz'_72]";
+export const TITLE = `jr-h ${HEAD_FONT} [font-variation-settings:'opsz'_72]`;
 /** Small caps kickers in the brand colour. */
 export const KICKER = "font-sans text-[11px] font-semibold uppercase leading-snug tracking-[0.2em] text-[var(--jr-mark)]";
 /** Small caps labels in soft ink. */
 export const LABEL = "font-sans text-[10.5px] font-semibold uppercase leading-snug tracking-[0.16em] text-[var(--jr-soft)]";
-export const BODY = "font-[family-name:var(--font-fraunces)] text-[17px] leading-[1.65] text-[var(--jr-body)]";
-export const CAPTION = "font-[family-name:var(--font-fraunces)] text-[13.5px] italic leading-snug text-[var(--jr-soft)]";
+export const BODY = `${TEXT_FONT} text-[17px] leading-[1.65] text-[var(--jr-body)]`;
+export const CAPTION = `${SERIF_FONT} text-[13.5px] italic leading-snug text-[var(--jr-soft)]`;
 const DROP_CAP =
-  "first-letter:float-left first-letter:mt-[0.34rem] first-letter:mr-2.5 first-letter:font-[family-name:var(--font-fraunces)] first-letter:text-[4.5rem] first-letter:leading-[0.72] first-letter:font-normal first-letter:text-[var(--jr-mark)] first-letter:[font-variation-settings:'opsz'_144]";
+  "first-letter:float-left first-letter:mt-[0.34rem] first-letter:mr-2.5 first-letter:font-[family-name:var(--jr-head-font,var(--font-fraunces))] first-letter:text-[4.5rem] first-letter:leading-[0.72] first-letter:font-normal first-letter:text-[var(--jr-mark)] first-letter:[font-variation-settings:'opsz'_144]";
 
 /* ---------------------------------------------------------------- colour */
 
@@ -90,7 +97,7 @@ export function journalPalette(theme: LandingContent["theme"]): CSSProperties {
     "--lp-tint": hex(mix(paper, ink, 0.05)),
     "--lp-page": hex(paper),
     "--lp-hero": `linear-gradient(160deg, ${hex(mark)}, ${hex(mix(mark, BLACK, 0.35))})`,
-    "--lp-heading-font": "var(--font-fraunces)",
+    "--lp-heading-font": "var(--jr-head-font, var(--font-fraunces))",
   } as CSSProperties;
 }
 

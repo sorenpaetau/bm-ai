@@ -427,7 +427,11 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
         </Panel>
 
         <Panel title="Step 5 · Style, logo, colours and rules">
-          <StylePicker value={pageStyleId(content.theme)} onChange={(style) => update((d) => void (d.theme.style = style))} />
+          <StylePicker
+            value={pageStyleId(content.theme)}
+            hasKit={Boolean(content.theme.brand)}
+            onChange={(style) => update((d) => void (d.theme.style = style))}
+          />
           <div className="grid gap-3 sm:grid-cols-3">
             <ColorField label="Main colour" value={content.theme.primary} onChange={(v) => update((d) => void (d.theme.primary = v))} />
             <ColorField label="Accent colour" value={content.theme.accent} onChange={(v) => update((d) => void (d.theme.accent = v))} />

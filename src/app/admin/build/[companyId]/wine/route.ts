@@ -5,6 +5,7 @@ import { onSite } from "@/lib/ai/winery";
 import { getCurrentUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { draftWinePage, saveWinePage, websiteFrom } from "@/app/portal/_lib/drafting";
+import { BrandKit } from "@/lib/brand-kit";
 import { PAGE_STYLE_IDS } from "@/lib/page-styles";
 
 // Step two of "Build all their wines": writes ONE wine's page and saves it as a draft for the winery.
@@ -37,7 +38,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ company
   const { companyId } = await params;
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!z.uuid().safeParse(companyId).success || !body.success) return Response.json({ error: "Bad request." }, { status: 400 });
-  const [company] = await sql<{ id: string; name: string }[]>`SELECT id, name FROM companies WHERE id = ${companyId}`;
+  const [company] = await sql<{ id: string; name: string; brandKit: { kit?: unknown } | null }[]>`
+    SELECT id, name, brand_kit FROM companies WHERE id = ${companyId}`;
   if (!company) return Response.json({ error: "That winery wasn't found." }, { status: 404 });
 
   const { name, pageUrl, sample } = body.data;
@@ -53,9 +55,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ company
   if (existing) return Response.json({ id: existing.id, drafted: "existing" });
 
   try {
-    const page = await draftWinePage(company, user.id, website, { name, pageUrl }, sample);
-    if (body.data.style) page.content.theme = { ...page.content.theme, style: body.data.style };
-    const id = await saveWinePage(company, website, page);
+    const page = await draftWinePage({ id: company.id, name: company.name }, user.id, website, { name, pageUrl }, sample);
+    if (body.data.style) {
+      // "Their own look" needs the winery's look, read when its wines were found; without it, the Journal.
+      const kit = body.data.style === "house" ? BrandKit.safeParse(company.brandKit?.kit) : null;
+      page.content.theme =
+        body.data.style !== "house"
+          ? { ...page.content.theme, style: body.data.style }
+          : kit?.success
+            ? { ...page.content.theme, style: "house", brand: kit.data }
+            : { ...page.content.theme, style: "journal" };
+    }
+    const id = await saveWinePage({ id: company.id, name: company.name }, website, page);
     return Response.json({ id, drafted: page.drafted });
   } catch (err) {
     console.error(`Building the page for ${name} failed`, err);

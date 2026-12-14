@@ -7,7 +7,7 @@
 // Pure (no React, no database): the editor's picker, the private portfolio page and the landing page
 // all read this list.
 
-export const PAGE_STYLE_IDS = ["classic", "estate", "cellar", "journal", "postcard"] as const;
+export const PAGE_STYLE_IDS = ["classic", "estate", "cellar", "journal", "postcard", "house"] as const;
 export type PageStyleId = (typeof PAGE_STYLE_IDS)[number];
 
 export type PageStyle = {
@@ -65,7 +65,18 @@ export const PAGE_STYLES: PageStyle[] = [
     notice: ["Full-screen photo cards", "Swipe rows of pictures", "Bold, friendly type"],
     swatch: ["#ffffff", "#141414", "#ff6b4a"],
   },
+  {
+    id: "house",
+    name: "Their own look",
+    tagline: "The Journal layout in the winery's own colours, fonts, logo and button style, read from its website.",
+    bestFor: "Every winery with a website it is proud of: the page feels like part of its own site, not ours.",
+    notice: ["The winery's logo and colours", "Its own kind of type (free matches of its fonts)", "Its button and heading style"],
+    swatch: ["#f7f5f0", "#2b2620", "#7a6a3a"],
+  },
 ];
+
+/** Styles that need a brand kit (theme.brand) to draw: "Their own look". Pickers only offer them with one. */
+export const KIT_STYLES: readonly PageStyleId[] = ["house"];
 
 export function isPageStyle(value: unknown): value is PageStyleId {
   return typeof value === "string" && (PAGE_STYLE_IDS as readonly string[]).includes(value);

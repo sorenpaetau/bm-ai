@@ -110,6 +110,40 @@
       ]
     }
   },
+  "look": {
+    "kit": {
+      "source": "https://www.caymus.com/",
+      "readOn": "2026-12-14",
+      "colors": {
+        "page": "#ffffff",
+        "ink": "#3c3430",
+        "heading": "#3c3430",
+        "mark": "#7a7a48",
+        "button": "#000000",
+        "buttonText": "#ffffff"
+      },
+      "fonts": {
+        "heading": "eb-garamond",
+        "body": "source-sans",
+        "accent": "eb-garamond",
+        "siteHeading": "Garamond Premier Pro",
+        "siteBody": "Source Sans Pro"
+      },
+      "headings": {
+        "case": "normal",
+        "italic": false,
+        "weight": 400
+      },
+      "buttons": {
+        "shape": "square",
+        "style": "solid",
+        "case": "upper"
+      }
+    },
+    "logo": {
+      "page": "https://www.caymus.com/"
+    }
+  },
   "wines": [
     {
       "subtitle": "Napa Valley",

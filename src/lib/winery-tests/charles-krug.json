@@ -117,6 +117,40 @@
       ]
     }
   },
+  "look": {
+    "kit": {
+      "source": "https://charleskrug.com/",
+      "readOn": "2026-12-14",
+      "colors": {
+        "page": "#161616",
+        "ink": "#ebe4d8",
+        "heading": "#ebe4d8",
+        "mark": "#d4b68e",
+        "button": "#d4b68e",
+        "buttonText": "#161616"
+      },
+      "fonts": {
+        "heading": "radley",
+        "body": "montserrat",
+        "accent": "radley",
+        "siteHeading": "Radley",
+        "siteBody": "Montserrat"
+      },
+      "headings": {
+        "case": "upper",
+        "italic": false,
+        "weight": 400
+      },
+      "buttons": {
+        "shape": "square",
+        "style": "outline",
+        "case": "upper"
+      }
+    },
+    "logo": {
+      "page": "https://charleskrug.com/"
+    }
+  },
   "wines": [
     {
       "subtitle": "Napa Valley",

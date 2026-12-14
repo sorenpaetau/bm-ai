@@ -32,7 +32,11 @@ The evidence is summarised in the project's research notes (December 2026). What
 7. **A little story at the age check.** The age check shows a photo of the place and one line of the winery's
    story; that made shoppers rate both the wine and the winery higher in a 2024 study.
 8. **Fast on a phone over cellular.** One large photo at the top (loaded first), everything else loads as you
-   scroll. No video autoplay, no animation libraries, no web fonts beyond the two we have.
+   scroll. No video autoplay, no animation libraries, no web fonts beyond the two we have (plus, in "Their own
+   look", the one or two free fonts matching the winery's own, loaded only on its pages).
+9. **Look like wine, not like an app.** Acclaimed winery sites, labels and wine magazines share a look (section 7):
+   square corners, flat colour, typography doing the work, no soft shadows or pill shapes. Soft rounded cards and
+   glows read as a generic app, which soren (Dec 14 2026) called "AI-y".
 
 ## 2. Content standards for a wine page
 
@@ -88,6 +92,7 @@ page can switch style at any time without losing anything. The list, with names 
 | **Cellar** | Dark and dramatic but quiet; the bottle lit in a pool of light, gold hairlines, cinematic photos | Red wines and premium bottles (about $40 and up); not whites or rosé |
 | **Journal** | A wine magazine: nameplate, huge cover line, numbered chapters, drop caps, captions, a pull quote | Wineries with a long history or a strong founder or family story |
 | **Postcard** | Bright and swipeable: a tall photo card, chunky fact tiles, rows of photo cards to swipe | Everyday, fun and younger-audience wines: rosé, sparkling, cans |
+| **Their own look** | The Journal layout in the winery's own colours, fonts, heading and button style, and logo (section 6) | Every winery whose website has a look it is proud of; only offered once its look has been read |
 
 ### Estate
 - Hero: the place photo fills about half of the first screen and fades into a warm ivory page; brand name or
@@ -136,16 +141,16 @@ page can switch style at any time without losing anything. The list, with names 
   "If you go" box. Sign-up: a double-ruled "subscription card".
 
 ### Postcard
-- Hero: a tall card with 28px corners; the place photo fills the top with the bottle standing in it; it fades
-  into a solid block of the brand colour holding the name, region, the price as a pill and size pills. Without
+- Hero: a tall square-cornered card; the place photo fills the top with the bottle standing in it; it fades
+  into a solid block of the brand colour holding the name, region, the price as a tag and size tags. Without
   a photo, the brand colour with a soft postmark pattern.
 - Type: Inter at heavy weights with tight tracking; one touch of soft italic serif on "Tastes like".
 - Colour: white page; the brand colour and accent as solid blocks and soft tints, with text colours worked out
   from how light each brand colour is.
-- First screen: the one-line summary, a 2x2 grid of fact tiles, "Tastes like" chips, two big pill buttons.
+- First screen: the one-line summary, a 2x2 grid of fact tiles, "Tastes like" chips, two big buttons.
 - Jump links: a sticky, sideways-scrolling row of icon chips.
 - Story: a row of tall photo cards (the next one peeking in), each marked "1 / 3"; the heading has a "Swipe"
-  hint. Photos: a row of square photos. Our wines: a row of tinted tiles with arrows. Links: pill buttons.
+  hint. Photos: a row of square photos. Our wines: a row of tinted tiles with arrows. Links: square buttons.
   Visit: a tinted card with the map, and tastings as small cards to swipe.
 
 ### Classic
@@ -154,7 +159,9 @@ The original page (since October 2026): the bottle on a gradient of the brand's 
 
 ## 4. Picking a style
 
-- Default for a new winery: **Estate**.
+- When B&M has read the winery's look from its website (the staff builder does it while finding the wines):
+  **Their own look**, so the page feels like part of the winery's own site (soren, Dec 14 2026).
+- Otherwise, default for a new winery: **Estate**.
 - Red wine at about $40 or more, or a reserve bottling: **Cellar**.
 - A famous history or founder (a winery founded in the 1800s, a family in its third generation): **Journal**.
 - Rosé, sparkling, cans, or a playful brand: **Postcard**.
@@ -177,6 +184,8 @@ can be changed on any page in the editor (Step 5, "Page style").
 | The AI writer's story chapters, photo wall and visit (with their pictures from the winery's own site) | `src/lib/ai/winery.ts`, `src/lib/ai/site-photos.ts` |
 | Picture checks, and the bottle cut-out (`hero.imageCutout`, `imageOriginalUrl`, `imageCutoutUrl`) | `src/lib/ai/picture-checks.ts`, `src/lib/ai/bottle-cutout.ts`, `src/lib/ai/hero-cutout.ts` |
 | The five test wineries' stories, and their page styles | `src/lib/winery-tests/*.json`, `TEST_STYLES` in `src/lib/winery-tests/index.ts` |
+| Their own look: the kit (`theme.brand`), colour and type rules | `src/lib/brand-kit.ts`, `src/components/landing/styles/brand-fonts.ts`, `journal.tsx` |
+| Reading a winery's look from its website, and copying its logo | `src/lib/ai/site-style.ts`, `src/lib/ai/brand-reader.ts`, `src/lib/ai/site-logo.ts`, `src/lib/ai/brand-logo.ts` |
 
 The place photo at the top of the picture-led styles is `hero.backdropUrl` if set, otherwise the picture of the
 winery above its family of wines, otherwise the first story photo. It isn't repeated further down the page.
@@ -195,3 +204,63 @@ winery above its family of wines, otherwise the first story photo. It isn't repe
    `&primary=…&accent=…` for other colours) and on a test winery page.
 5. Server component only, CSS and inline SVG only, the first photo loaded first and the rest lazily, text
    contrast AA, touch targets at least 44px.
+
+## 6. Their own look
+
+soren (Dec 14 2026): build each winery's page "in their style, so it's still their style, not ours". The page
+should feel like one more page of the winery's own website, so the winery shows it to shoppers with pride and B&M
+stays in the background (the "Powered by B&M" footer and the tap mark stay).
+
+**What we take from the winery's site** (home page and the stylesheets it links, read by
+`src/lib/ai/site-style.ts`; staff see the result on the builder page before building):
+- Colours: the page background, the text colour, heading colour, one accent (their link or button colour), and
+  their main button. Every colour is checked for contrast and moved only as far as needed to read.
+- Type: the fonts their headings and text use. We never copy font files: most winery fonts are licensed for their
+  own site only. We use the same font when it is free on Google Fonts (Radley, Montserrat, Assistant,
+  Merriweather...), else the closest free match (Garamond Premier Pro → EB Garamond, Ivy Mode → Playfair Display,
+  Neuzeit Grotesk → Albert Sans). Staff see "their font → our match". A winery that sends a web licence for its
+  real font could have it added.
+- Headings: capitals or not, italic or not, light or bold.
+- Buttons: square, slightly rounded, fully round or Rombauer's "leaf"; filled or outlined; capitals or not.
+- Logo: from their own home page header (an SVG drawn as a picture of the same drawing, or their logo file),
+  stored with us, never changed. A white logo on a light page sits on a band of their own dark colour.
+
+**What stays ours**: the layout (the Journal's, because it is the strongest story layout and the wine still comes
+first), the order of the page, the wine facts box, the tap mark and age check, the sign-up form's rules.
+
+**How it is stored**: `companies.brand_kit` keeps what was read (with which parts were found or guessed);
+every page built in this style gets its own copy in `theme.brand`, so reading the site again never changes a page
+that is already built. The five test wineries' looks were read by hand and are in their packs (`look`).
+
+**What to check by eye**: a site built on a page builder or with most styles in scripts can give a poor read
+(the builder page lists what was guessed). Fix it by reading again, or pick one of our styles instead.
+
+## 7. Lessons from acclaimed wine design
+
+What award-winning winery sites (Imperiale Bolgheri and Moncalisse, Awwwards 2026; Post Familiar, Awwwards site
+of the day; BRAND Napa Valley, WebAwards 2025 best beverage site; Ashes & Diamonds; Ridge; Scribe), wine
+magazines (Noble Rot, Kinfolk, Decanter's redesign) and research on prestige wine labels have in common:
+
+- **Square corners and flat colour.** No soft shadows, glows, blur or gradients on buttons and cards. Lines
+  (hairline rules, double rules, ruled boxes) do the separating, not shadows.
+- **Two colours and paper.** A paper or white page, one ink, one accent. Gold or a deep wine colour for the
+  accent on prestige wines (a study of Bordeaux grand cru labels: 96% centred, 73% gold, 68% capital serif type).
+- **Typography does the work.** Inscription-style capitals for names, a big serif or heavy display face for
+  headings, small spaced capitals for labels, an italic serif for decks and captions. Few sizes, used firmly.
+- **Spec lists like a tech sheet.** "Varieties / Vineyard / Ageing / Alcohol" as a ruled two-column list, the
+  way winemakers' own tech sheets set it.
+- **Text links and outlined buttons.** Underlined capital text links, rectangular outlined buttons with an arrow.
+  Never pill-shaped buttons in a row.
+- **Real photos, big, uncropped by shapes.** Full-width photos or photos in a plain white border (Kinfolk),
+  captions in italic serif. No rounded photo corners or blob masks.
+- **Seals and roundels**, used once (Scribe): a round mark is fine as an emblem, not as every button.
+- **Quiet over clever.** Noble Rot: "If it looks like it's been done by an agency, that's a big no-no." Scribe:
+  flashy design "can obfuscate the quality". The look should feel made by the winery, not by a template.
+
+**Avoid the AI look** (check before any new style or change ships):
+- [ ] No corners rounder than 4px on cards, photos, buttons or form fields (round dots and icon circles are fine).
+- [ ] No soft drop shadows, glows or blur behind cards, buttons or menus (a bottle's own shadow is fine).
+- [ ] No pill-shaped buttons, chips or tags unless the winery's own site uses them ("Their own look").
+- [ ] No gradient buttons; gradients only to fade a photo into the page.
+- [ ] Separation by rules and space, not boxes inside boxes.
+- [ ] Type: at most three sizes on a screen, one serif voice, small capitals for labels.

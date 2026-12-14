@@ -59,7 +59,7 @@ export function Rule({ side }: { side: "left" | "right" }) {
 /** "Picture from your website": the brand sees where a copied picture came from. Preview only. */
 export function SourceTag({ className = "top-3 left-3" }: { className?: string }) {
   return (
-    <span className={`absolute z-20 rounded-full bg-amber-300 px-2.5 py-1 text-[11px] leading-tight font-semibold text-amber-950 shadow-sm ${className}`}>
+    <span className={`absolute z-20 bg-amber-300 px-2.5 py-1 text-[11px] leading-tight font-semibold text-amber-950 ${className}`}>
       Picture from your website · only you see this
     </span>
   );
@@ -240,7 +240,7 @@ function Frame({ section, preview, children }: { section: Section; preview: bool
     >
       {needsReview && (
         <p className="mb-5 text-center">
-          <span className="inline-block rounded-full bg-amber-300 px-2.5 py-0.5 text-xs font-semibold text-amber-950">AI draft: needs review</span>
+          <span className="inline-block bg-amber-300 px-2.5 py-0.5 text-xs font-semibold text-amber-950">AI draft: needs review</span>
         </p>
       )}
       {children}
@@ -383,7 +383,7 @@ function AboutSectionView({ section, m }: { section: Extract<Section, { type: "a
               {first && <Cinematic photo={first} preview={preview} aspect="aspect-[1/1]" />}
               {hint && (
                 // A light backing, so the suggestion box (light and partly see-through) reads as on a light page.
-                <div className="mx-6 mb-6 rounded-2xl bg-amber-50">
+                <div className="mx-6 mb-6 bg-amber-50">
                   <PhotoSuggestion hint={hint} />
                 </div>
               )}

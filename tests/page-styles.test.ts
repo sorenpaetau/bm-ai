@@ -19,6 +19,9 @@ import { asShopperSees, TEST_PACKS, TEST_STYLES, testContent } from "../src/lib/
 // runtime (tsconfig "jsx": "preserve"), so React must be global.
 const require = createRequire(import.meta.url);
 require.cache[require.resolve("server-only")] = { exports: {} } as NodeJS.Module;
+// next/font/google is filled in by Next's compiler; here every font loader gives empty class names.
+const font = () => ({ className: "", variable: "", style: { fontFamily: "serif" } });
+require.cache[require.resolve("next/font/google")] = { exports: new Proxy({}, { get: () => font }) } as NodeJS.Module;
 (globalThis as { React?: typeof React }).React = React;
 
 async function render(content: LandingContent, opts: { preview?: boolean; vertical?: string } = {}) {

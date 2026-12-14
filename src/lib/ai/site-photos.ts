@@ -224,7 +224,7 @@ async function shrink(bytes: Buffer): Promise<{ bytes: Buffer; type: PhotoType; 
  * a public host name that doesn't resolve to a private network, and (for pages) still on the winery's
  * own site. Stops reading past `maxBytes`. Null on any problem.
  */
-async function safeFetch(
+export async function safeFetch(
   raw: string,
   opts: { maxBytes: number; accept: string; sameSiteAs?: string | null },
 ): Promise<{ url: string; bytes: Buffer } | null> {

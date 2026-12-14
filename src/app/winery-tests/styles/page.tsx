@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PAGE_STYLES } from "@/lib/page-styles";
+import { BRAND_FONTS, type BrandKit } from "@/lib/brand-kit";
+import { KIT_STYLES, PAGE_STYLES } from "@/lib/page-styles";
 import { TEST_PACKS, TEST_STYLES } from "@/lib/winery-tests";
 import { canSeeTests, keyMatches, listTestCompanies, listTestPages } from "@/lib/winery-tests/access";
 
@@ -37,6 +38,12 @@ export default async function StylePortfolio({ searchParams }: Props) {
   const company = companies.find((c) => c.testPack === current.key);
   const page = company ? pages.find((p) => p.companyId === company.id && p.sku === "BM-TEST-1") : undefined;
   const real = current.key !== "ridgeline";
+  // "Their own look" needs the winery's look read from its website (the test packs have one); it comes first.
+  const look = TEST_PACKS.find((p) => p.key === current.key)?.look;
+  const styles = [
+    ...PAGE_STYLES.filter((s) => KIT_STYLES.includes(s.id) && real && look),
+    ...PAGE_STYLES.filter((s) => !KIT_STYLES.includes(s.id)),
+  ];
   const pageUrl = (style: string, frame = false) =>
     real && page
       ? withKey(`/winery-tests/${page.id}`, { style, ...(frame ? { frame: "1" } : {}) })
@@ -47,7 +54,9 @@ export default async function StylePortfolio({ searchParams }: Props) {
       <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
         <header className="max-w-3xl space-y-3">
           <p className="text-sm font-semibold tracking-wide text-brand uppercase">Private · page styles</p>
-          <h1 className="text-3xl font-semibold text-ink sm:text-4xl">One wine page, five looks</h1>
+          <h1 className="text-3xl font-semibold text-ink sm:text-4xl">
+            {real && look ? "One wine page, in their own look and five of ours" : "One wine page, five looks"}
+          </h1>
           <p className="text-lg text-muted">
             Every style shows the same words, pictures and links from the winery&apos;s own website. Only the look changes, so a winery can
             pick the one that feels like them, and switch at any time. Scroll inside each phone, or open the full page.
@@ -78,8 +87,8 @@ export default async function StylePortfolio({ searchParams }: Props) {
         {real && !page ? (
           <p className="rounded-2xl bg-surface p-6 text-muted ring-1 ring-line">This winery&apos;s test pages are still being built. Check back in a few minutes.</p>
         ) : (
-          <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {PAGE_STYLES.map((s) => (
+          <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {styles.map((s) => (
               <li key={s.id} className="flex flex-col">
                 <div
                   className="mx-auto overflow-hidden rounded-[2rem] bg-[#111] p-2 shadow-[var(--shadow-lift)]"
@@ -112,6 +121,7 @@ export default async function StylePortfolio({ searchParams }: Props) {
                       <li key={n}>{n}</li>
                     ))}
                   </ul>
+                  {KIT_STYLES.includes(s.id) && look && <KitCard kit={look.kit} site={current.name} />}
                 </div>
                 <a href={pageUrl(s.id)} target="_blank" rel="noreferrer" className="mt-3 text-sm font-semibold text-brand">
                   Open the full page →
@@ -124,6 +134,11 @@ export default async function StylePortfolio({ searchParams }: Props) {
         <section className="max-w-3xl space-y-3 rounded-2xl bg-surface p-6 ring-1 ring-line">
           <h2 className="text-xl font-semibold text-ink">Which style for which winery</h2>
           <ul className="list-disc space-y-1.5 pl-5 text-ink">
+            <li>
+              <span className="font-medium">Their own look</span> first, for any winery whose website already has a look it is proud of:
+              the page reads like part of the winery&apos;s own site. We read the colours, fonts and logo from its home page; the winery
+              approves them with the page.
+            </li>
             <li>
               <span className="font-medium">Estate</span> for most wineries: light, with lots of photos. It suits any wine.
             </li>
@@ -154,6 +169,45 @@ export default async function StylePortfolio({ searchParams }: Props) {
           </p>
         </section>
       </div>
+    </div>
+  );
+}
+
+/** What we read from the winery's home page for "Their own look": colours, fonts, headings, buttons. */
+function KitCard({ kit, site }: { kit: Omit<BrandKit, "logo">; site: string }) {
+  const colours: Array<[string, string]> = [
+    ["Page", kit.colors.page],
+    ["Text", kit.colors.ink],
+    ["Accent", kit.colors.mark],
+    ["Buttons", kit.colors.button],
+  ];
+  const font = (id: keyof typeof BRAND_FONTS, theirs?: string) =>
+    theirs && theirs.toLowerCase() !== BRAND_FONTS[id].name.toLowerCase() ? `${theirs} → ${BRAND_FONTS[id].name} (free match)` : BRAND_FONTS[id].name;
+  return (
+    <div className="mt-2 space-y-2 border-t border-line pt-3 text-xs text-muted">
+      <p className="font-semibold text-ink">Read from {site}&apos;s home page{kit.readOn ? ` on ${kit.readOn}` : ""}</p>
+      <ul className="flex flex-wrap gap-x-3 gap-y-1.5">
+        {colours.map(([label, hex]) => (
+          <li key={label} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="h-4 w-4 ring-1 ring-black/15" style={{ background: hex }} />
+            {label}
+          </li>
+        ))}
+      </ul>
+      <p>
+        <span className="text-ink">Headings:</span> {font(kit.fonts.heading, kit.fonts.siteHeading)}
+        {kit.headings.case === "upper" ? ", in capitals" : ""}
+        {kit.headings.italic ? ", in italic" : ""}
+      </p>
+      <p>
+        <span className="text-ink">Text:</span> {font(kit.fonts.body, kit.fonts.siteBody)}
+      </p>
+      <p>
+        <span className="text-ink">Buttons:</span>{" "}
+        {{ square: "square corners", soft: "slightly rounded", pill: "fully rounded", leaf: "rounded on the left only, like theirs" }[kit.buttons.shape]}
+        {kit.buttons.style === "outline" ? ", outlined" : ", filled"}
+        {kit.buttons.case === "upper" ? ", in spaced capitals" : ""}
+      </p>
     </div>
   );
 }

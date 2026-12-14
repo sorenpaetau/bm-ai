@@ -55,7 +55,7 @@ function rowsOf<T>(list: T[], size = 5): T[][] {
 /** In the editor's preview only: marks a picture the AI copied from the brand's own website. */
 export function FromWebsite({ className = "", many = false }: { className?: string; many?: boolean }) {
   return (
-    <span className={`max-w-[calc(100%-1.5rem)] rounded-full bg-white/95 px-2.5 py-1 text-[11px] leading-tight font-semibold text-ink shadow-sm ${className}`}>
+    <span className={`max-w-[calc(100%-1.5rem)] bg-white/95 px-2.5 py-1 text-[11px] leading-tight font-semibold text-ink ${className}`}>
       {many ? "Pictures" : "Picture"} from your website · only you see this
     </span>
   );
@@ -65,7 +65,7 @@ function Count({ n, total, className = "" }: { n: number; total: number; classNa
   return (
     <span
       aria-hidden="true"
-      className={`rounded-full bg-white/90 px-2.5 py-1 text-[12px] font-bold tabular-nums text-ink shadow-sm backdrop-blur-sm ${className}`}
+      className={`bg-white/90 px-2.5 py-1 text-[12px] font-bold tabular-nums text-ink ${className}`}
     >
       {n} / {total}
     </span>
@@ -77,7 +77,7 @@ function SwipeHint() {
   return (
     <p
       aria-hidden="true"
-      className="mb-1 flex shrink-0 items-center gap-1 rounded-full bg-[var(--pc-p-tint)] py-1.5 pr-2.5 pl-3 text-[12px] font-bold text-ink/80"
+      className="mb-1 flex shrink-0 items-center gap-1 bg-[var(--pc-p-tint)] py-1.5 pr-2.5 pl-3 text-[12px] font-bold text-ink/80"
     >
       Swipe
       <ArrowRightIcon className="h-3.5 w-3.5 motion-safe:animate-[pc-nudge_1.3s_ease-in-out_4]" />
@@ -91,10 +91,10 @@ function Frame({ section, preview, children }: { section: Section; preview: bool
   return (
     <section
       aria-labelledby={`s-${section.id}`}
-      className={`reveal ${needsReview ? "mx-2 overflow-hidden rounded-[30px] px-3 py-5 ring-2 ring-amber-400" : "px-5"}`}
+      className={`reveal ${needsReview ? "mx-2 overflow-hidden px-3 py-5 ring-2 ring-amber-400" : "px-5"}`}
     >
       {needsReview && (
-        <p className="mb-3 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">AI draft: needs review</p>
+        <p className="mb-3 inline-block bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">AI draft: needs review</p>
       )}
       {children}
     </section>
@@ -123,7 +123,7 @@ function Heading({ section, preview, hint }: { section: Section; preview: boolea
 function CoverHeading({ section, cover, preview }: { section: Section; cover: Pic; preview: boolean }) {
   const Icon = iconFor(section);
   return (
-    <div className="relative overflow-hidden rounded-[28px] bg-[var(--pc-p-deep)]">
+    <div className="relative overflow-hidden bg-[var(--pc-p-deep)]">
       <img src={cover.src} alt={cover.alt} loading="lazy" decoding="async" className="aspect-[16/11] w-full object-cover" />
       {/* The heading covers the whole photo, so a jump to it shows the photo from the top. */}
       <h2
@@ -132,7 +132,7 @@ function CoverHeading({ section, cover, preview }: { section: Section; cover: Pi
       >
         <span
           aria-hidden="true"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/20 ring-1 ring-white/35 backdrop-blur-md ring-inset"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/20 ring-1 ring-white/35 ring-inset"
         >
           <Icon className="h-5 w-5" />
         </span>
@@ -150,7 +150,7 @@ function PhotoRow({ images, preview, className = "" }: { images: Pic[]; preview:
     const [img] = images;
     return (
       <div className={`relative ${className}`}>
-        <img src={img.src} alt={img.alt} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-[24px] bg-[var(--pc-p-tint)] object-cover" />
+        <img src={img.src} alt={img.alt} loading="lazy" decoding="async" className="aspect-[4/3] w-full bg-[var(--pc-p-tint)] object-cover" />
         {preview && img.source && <FromWebsite className="absolute top-3 left-3" />}
       </div>
     );
@@ -161,7 +161,7 @@ function PhotoRow({ images, preview, className = "" }: { images: Pic[]; preview:
         <ul key={r} className={`${ROW} flex gap-3`}>
           {row.map((img, i) => (
             <li key={i} className="relative w-[80%] shrink-0 snap-start">
-              <img src={img.src} alt={img.alt} loading="lazy" decoding="async" className="aspect-[5/4] w-full rounded-[24px] bg-[var(--pc-p-tint)] object-cover" />
+              <img src={img.src} alt={img.alt} loading="lazy" decoding="async" className="aspect-[5/4] w-full bg-[var(--pc-p-tint)] object-cover" />
               <Count n={r * 5 + i + 1} total={images.length} className="absolute top-3 right-3" />
               {preview && img.source && <FromWebsite className="absolute bottom-3 left-3" />}
             </li>
@@ -180,7 +180,7 @@ function BigLink({ link }: { link?: { label: string; url: string } }) {
     <a
       href={href}
       {...externalProps(href)}
-      className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--lp-primary)] px-6 py-3.5 text-center text-[16px] font-bold tracking-[-0.01em] text-[var(--lp-on-primary)] transition active:scale-[0.985]"
+      className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 bg-[var(--lp-primary)] px-6 py-3.5 text-center text-[16px] font-bold tracking-[-0.01em] text-[var(--lp-on-primary)] transition active:scale-[0.985]"
     >
       {link.label}
       <ArrowRightIcon className="h-5 w-5 shrink-0" />
@@ -196,7 +196,7 @@ function PillLink({ link }: { link?: { label: string; url: string } }) {
     <a
       href={href}
       {...externalProps(href)}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-[var(--pc-ink)] shadow-[0_1px_2px_rgb(0_0_0/0.06)] ring-1 ring-black/[0.08] transition ring-inset active:scale-[0.97]"
+      className="inline-flex min-h-11 items-center gap-2 bg-white px-4 text-[14px] font-bold text-[var(--pc-ink)] ring-1 ring-black/[0.08] transition ring-inset active:scale-[0.97]"
     >
       {link.label}
       <ArrowRightIcon className="h-4 w-4 shrink-0" />
@@ -263,14 +263,14 @@ function Topic({ section, preview, hideAnswer }: { section: Of<"topic">; preview
       {section.chips.length > 0 && (
         <ul className="mt-5 flex flex-wrap gap-2">
           {section.chips.map((chip, i) => (
-            <li key={i} className={`rounded-full px-4 py-2 text-[15px] font-bold tracking-[-0.01em] ${CHIPS[i % CHIPS.length]}`}>
+            <li key={i} className={`px-4 py-2 text-[15px] font-bold tracking-[-0.01em] ${CHIPS[i % CHIPS.length]}`}>
               {chip}
             </li>
           ))}
         </ul>
       )}
       {section.items.length > 0 && (
-        <dl className="mt-6 rounded-[24px] bg-[var(--pc-p-tint)] px-5 py-1.5">
+        <dl className="mt-6 bg-[var(--pc-p-tint)] px-5 py-1.5">
           {section.items.map((row, i) => (
             <div key={i} className="grid grid-cols-[6.75rem_1fr] gap-3 border-t border-black/[0.07] py-3.5 first:border-t-0">
               <dt className="text-[13px] font-semibold leading-snug text-muted">{row.label}</dt>
@@ -301,7 +301,7 @@ function StoryChapters({ section, preview }: { section: Of<"about">; preview: bo
             const hint = preview && !cover && part.photoHint?.trim() ? part.photoHint : "";
             return (
               <li key={part.id} className={`${parts.length === 1 ? "w-full" : "w-[89%]"} shrink-0 snap-start`}>
-                <article className={`flex h-full flex-col overflow-hidden rounded-[28px] ${TINTS[(n - 1) % 2]}`}>
+                <article className={`flex h-full flex-col overflow-hidden ${TINTS[(n - 1) % 2]}`}>
                   {cover && (
                     <div className="relative">
                       <img
@@ -330,7 +330,7 @@ function StoryChapters({ section, preview }: { section: Of<"about">; preview: bo
                       <ul className="mt-4 grid grid-cols-3 gap-2">
                         {more.map((img, j) => (
                           <li key={j} className="relative min-w-0 flex-1">
-                            <img src={img.src} alt={img.alt} loading="lazy" decoding="async" className="aspect-square w-full rounded-[16px] object-cover" />
+                            <img src={img.src} alt={img.alt} loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
                           </li>
                         ))}
                       </ul>
@@ -372,7 +372,7 @@ function Gallery({ section, preview }: { section: Of<"story">; preview: boolean 
                     alt={img.alt}
                     loading="lazy"
                     decoding="async"
-                    className="aspect-square w-full rounded-[28px] bg-[var(--pc-p-tint)] object-cover"
+                    className="aspect-square w-full bg-[var(--pc-p-tint)] object-cover"
                   />
                   {photos.length > 1 && <Count n={r * 5 + i + 1} total={photos.length} className="absolute top-3 left-3" />}
                   {preview && img.source && <FromWebsite className="absolute bottom-3 left-3" />}
@@ -428,7 +428,7 @@ function FamilyTiles({ section, preview }: { section: Of<"products">; preview: b
             <a
               href={item.href}
               {...externalProps(item.href)}
-              className={`flex h-full flex-col justify-between gap-5 rounded-[24px] p-4 transition active:scale-[0.97] ${twoRows ? "min-h-[7rem]" : "min-h-[9.5rem]"} ${TINTS[(i + 1) % 2]}`}
+              className={`flex h-full flex-col justify-between gap-5 p-4 transition active:scale-[0.97] ${twoRows ? "min-h-[7rem]" : "min-h-[9.5rem]"} ${TINTS[(i + 1) % 2]}`}
             >
               <span className="text-[17px] leading-[1.15] font-extrabold tracking-[-0.025em] text-ink">{item.label}</span>
               <span className="grid h-10 w-10 place-items-center self-end rounded-full bg-[var(--lp-primary)] text-[var(--lp-on-primary)]">
@@ -457,7 +457,7 @@ function LinkPills({ section, preview }: { section: Of<"products">; preview: boo
             <a
               href={item.href}
               {...externalProps(item.href)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--pc-p-tint)] py-2.5 pr-3.5 pl-4 text-[15px] leading-tight font-bold tracking-[-0.01em] text-ink ring-1 ring-[var(--lp-primary)]/10 transition ring-inset active:scale-[0.97]"
+              className="inline-flex min-h-11 items-center gap-1.5 bg-[var(--pc-p-tint)] py-2.5 pr-3.5 pl-4 text-[15px] leading-tight font-bold tracking-[-0.01em] text-ink ring-1 ring-[var(--lp-primary)]/10 transition ring-inset active:scale-[0.97]"
             >
               {item.label}
               <ArrowRightIcon className="h-4 w-4 shrink-0 text-[var(--pc-ink)]" />
@@ -492,7 +492,7 @@ function Visit({ section, preview }: { section: Of<"visit">; preview: boolean })
     <Frame section={section} preview={preview}>
       {cover ? <CoverHeading section={section} cover={cover} preview={preview} /> : <Heading section={section} preview={preview} />}
       {hasCard && (
-        <div className="mt-4 rounded-[28px] bg-[var(--pc-p-tint)] p-2">
+        <div className="mt-4 bg-[var(--pc-p-tint)] p-2">
           {section.address && section.map && (
             <MapCard address={section.address} embedUrl={mapEmbedUrl(section.address)} directionsUrl={mapsUrl(section.address)} />
           )}
@@ -502,7 +502,7 @@ function Visit({ section, preview }: { section: Of<"visit">; preview: boolean })
                 href={mapsUrl(section.address)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-[20px] bg-white p-3 pr-4 shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition active:scale-[0.985]"
+                className="flex items-center gap-3 bg-white p-3 pr-4 transition active:scale-[0.985]"
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--lp-primary)] text-[var(--lp-on-primary)]">
                   <PinIcon className="h-5 w-5" />
@@ -544,11 +544,11 @@ function Visit({ section, preview }: { section: Of<"visit">; preview: boolean })
               const href = safeUrl(exp.url);
               return (
                 <li key={i} className={`${one ? "w-full" : "w-[72%]"} shrink-0 snap-start`}>
-                  <div className={`flex h-full flex-col rounded-[24px] p-4 ${TINTS[(i + 1) % 2]}`}>
+                  <div className={`flex h-full flex-col p-4 ${TINTS[(i + 1) % 2]}`}>
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-[17px] leading-snug font-extrabold tracking-[-0.02em]">{exp.title}</p>
                       {exp.price && (
-                        <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[13px] font-bold text-[var(--pc-ink)]">{exp.price}</span>
+                        <span className="shrink-0 bg-white px-2.5 py-1 text-[13px] font-bold text-[var(--pc-ink)]">{exp.price}</span>
                       )}
                     </div>
                     {exp.body && <p className="mt-1.5 text-[14.5px] leading-snug text-ink/75">{exp.body}</p>}
@@ -557,7 +557,7 @@ function Visit({ section, preview }: { section: Of<"visit">; preview: boolean })
                         <a
                           href={href}
                           {...externalProps(href)}
-                          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--lp-primary)] px-4 text-[14px] font-bold text-[var(--lp-on-primary)] transition active:scale-[0.97]"
+                          className="inline-flex min-h-11 items-center gap-1.5 bg-[var(--lp-primary)] px-4 text-[14px] font-bold text-[var(--lp-on-primary)] transition active:scale-[0.97]"
                         >
                           Book now <ArrowRightIcon className="h-4 w-4" />
                         </a>
@@ -615,7 +615,7 @@ function Visit({ section, preview }: { section: Of<"visit">; preview: boolean })
                     key={i}
                     href={href}
                     {...externalProps(href)}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--lp-primary)] px-4.5 text-[15px] font-bold text-[var(--lp-on-primary)] transition active:scale-[0.97]"
+                    className="inline-flex min-h-11 items-center gap-1.5 bg-[var(--lp-primary)] px-4.5 text-[15px] font-bold text-[var(--lp-on-primary)] transition active:scale-[0.97]"
                   >
                     {l.label} <ArrowRightIcon className="h-4 w-4" />
                   </a>,
