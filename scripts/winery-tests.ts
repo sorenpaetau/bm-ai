@@ -12,6 +12,7 @@ import {
   rebuildWithStory,
   storyPictureJobs,
   TEST_PACKS,
+  TEST_STYLES,
   testContent,
   testPictures,
   testSku,
@@ -106,6 +107,7 @@ async function storePack(pack: TestPack) {
 
   let made = 0;
   let upgraded = 0;
+  let restyledPages = 0;
   await runLimited(
     pack.wines.map((_, i) => async () => {
       const sku = testSku(i);
@@ -121,6 +123,10 @@ async function storePack(pack: TestPack) {
         let content = parsed.data;
         const story = needsStory(pack, content);
         if (story) content = rebuildWithStory(pack, i, content);
+        // The page style we suggest for this winery (TEST_STYLES), when it changes.
+        const style = TEST_STYLES[pack.key];
+        const restyled = Boolean(style) && content.theme.style !== style;
+        if (restyled) content = { ...content, theme: { ...content.theme, style } };
         const needsBottle = !content.hero.imageUrl && pics.bottle;
         const needsWinery = content.sections.some((s) => s.type === "products" && s.sitePhoto);
         const bottle = needsBottle && pics.bottle ? await copyBottle(pics.bottle, companyId, before.id) : null;
@@ -128,8 +134,9 @@ async function storePack(pack: TestPack) {
         pictures += Number(Boolean(bottle));
         if (bottle || wineryPic) content = withTestPictures(content, { bottle, winery: wineryPic });
         const placed = await withStoryPictures(content);
-        if (!story && !bottle && !wineryPic && JSON.stringify(placed) === JSON.stringify(content)) return;
+        if (!story && !restyled && !bottle && !wineryPic && JSON.stringify(placed) === JSON.stringify(content)) return;
         upgraded += Number(story);
+        restyledPages += Number(restyled);
         // updated_at is left as it was, so the page still counts as untouched by people.
         await sql`UPDATE products SET content = ${sql.json(placed)} WHERE id = ${before.id}`;
         return;
@@ -153,7 +160,9 @@ async function storePack(pack: TestPack) {
   if (!knownWinery && (await winery)) pictures++;
 
   await seedSampleNumbers(pack, companyId);
-  console.log(`winery tests: ${c.name}: ${made} new pages, ${upgraded} pages given the winery's story, ${pictures} pictures copied`);
+  console.log(
+    `winery tests: ${c.name}: ${made} new pages, ${upgraded} pages given the winery's story, ${restyledPages} pages restyled, ${pictures} pictures copied`,
+  );
 }
 
 function copyBottle(pic: { url: string; page: string; alt: string }, companyId: string, productId: string) {

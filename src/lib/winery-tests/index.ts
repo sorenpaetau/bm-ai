@@ -119,15 +119,16 @@ export function testContent(pack: TestPack, index: number): LandingContent {
 }
 
 /**
- * The page style each test winery's pages start in (Dec 2026 style portfolio), picked to suit the winery:
- * Caymus's dark, premium Cabernet in Cellar, Napa's first winery in the magazine-like Journal, and so on.
- * The private style portfolio shows every winery in every style.
+ * The page style each test winery's pages start in (Dec 2026 style portfolio). soren liked Journal and
+ * Estate best (Dec 14), so: Napa's first winery and Robert Mondavi's founder story in the magazine-like
+ * Journal, Rombauer and Frog's Leap in Estate, and Caymus's dark, premium Cabernet in Cellar. The private
+ * style portfolio shows every winery in every style. Untouched test pages follow a change here on deploy.
  */
 export const TEST_STYLES: Record<string, PageStyleId> = {
   caymus: "cellar",
-  rombauer: "postcard",
+  rombauer: "estate",
   "charles-krug": "journal",
-  mondavi: "estate",
+  mondavi: "journal",
   "frogs-leap": "estate",
 };
 
