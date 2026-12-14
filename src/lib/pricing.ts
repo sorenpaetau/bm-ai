@@ -22,6 +22,13 @@ export function pageFeeForYear(year: number): number {
   return PAGE_FEE_CENTS[year - 1] ?? PAGE_FEE_AFTER_CENTS;
 }
 
+/** Every year up to `year` that has a fee, e.g. [1, 2, 3] for a page in its fifth year. */
+export function billableYears(year: number): number[] {
+  const years: number[] = [];
+  for (let y = 1; y <= year; y++) if (pageFeeForYear(y) > 0) years.push(y);
+  return years;
+}
+
 /** The first year a page costs nothing, e.g. 4. */
 export const FIRST_FREE_PAGE_YEAR = PAGE_FEE_CENTS.length + 1;
 

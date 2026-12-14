@@ -3,13 +3,13 @@ import type Stripe from "stripe";
 import { pageFeeLabel } from "./checkout";
 import { sql } from "./db";
 import { sendEmail, staffAlertRecipients } from "./email";
-import { formatCents, pageFeeForYear, pageYear } from "./pricing";
+import { billableYears, formatCents, pageFeeForYear, pageYear } from "./pricing";
 import { SITE } from "./site";
 
 // Landing page fees (Jens and soren, Dec 7-10 2026): each live page costs a fee for each year it is live,
 // staged down to free (src/lib/pricing.ts). The free kit's page is free in its first year.
 //
-// There is no scheduler: `syncPageFees` adds the fee for each live page's current year whenever someone
+// There is no scheduler: `syncPageFees` adds each live page's fees up to its current year whenever someone
 // opens the Billing page or the admin page, or publishes a page. It is safe to run any number of times.
 
 export type FeeStatus = "due" | "invoiced" | "paid" | "waived";
@@ -31,7 +31,10 @@ export type PageFee = {
   stripePaymentIntentId: string | null;
 };
 
-/** Adds this year's fee for every live page (of one company, or all) that doesn't have it yet. */
+/**
+ * Adds every fee a live page (of one company, or all) has run up so far and doesn't have yet: its current
+ * year and any earlier year nobody synced in time, so a year is never skipped because no one opened a page.
+ */
 export async function syncPageFees(companyId?: string): Promise<void> {
   const pages = await sql<{ id: string; companyId: string; liveSince: Date }[]>`
     SELECT p.id, p.company_id, p.live_since
@@ -41,21 +44,20 @@ export async function syncPageFees(companyId?: string): Promise<void> {
     ORDER BY p.live_since, p.id`;
   const now = new Date();
   for (const page of pages) {
-    const year = pageYear(page.liveSince, now);
-    const amount = pageFeeForYear(year);
-    if (amount === 0) continue;
-    if (year === 1) {
-      // The company's first page to go live is its free kit page, unless it already has one (unique index).
-      const [free] = await sql`
-        INSERT INTO page_fees (product_id, company_id, year, amount_cents, free_kit, status)
-        VALUES (${page.id}, ${page.companyId}, 1, 0, true, 'waived')
-        ON CONFLICT DO NOTHING RETURNING id`;
-      if (free) continue;
+    for (const year of billableYears(pageYear(page.liveSince, now))) {
+      if (year === 1) {
+        // The company's first page to go live is its free kit page, unless it already has one (unique index).
+        const [free] = await sql`
+          INSERT INTO page_fees (product_id, company_id, year, amount_cents, free_kit, status)
+          VALUES (${page.id}, ${page.companyId}, 1, 0, true, 'waived')
+          ON CONFLICT DO NOTHING RETURNING id`;
+        if (free) continue;
+      }
+      await sql`
+        INSERT INTO page_fees (product_id, company_id, year, amount_cents)
+        VALUES (${page.id}, ${page.companyId}, ${year}, ${pageFeeForYear(year)})
+        ON CONFLICT DO NOTHING`;
     }
-    await sql`
-      INSERT INTO page_fees (product_id, company_id, year, amount_cents)
-      VALUES (${page.id}, ${page.companyId}, ${year}, ${amount})
-      ON CONFLICT DO NOTHING`;
   }
 }
 
@@ -79,7 +81,8 @@ export async function recordPageFeePayment(session: Stripe.Checkout.Session): Pr
   const paid = await sql<{ id: string; amountCents: number; year: number; productName: string }[]>`
     UPDATE page_fees f SET status = 'paid', paid_at = now(), stripe_payment_intent_id = ${paymentIntent}
     FROM products p
-    WHERE p.id = f.product_id AND f.stripe_session_id = ${session.id} AND f.company_id = ${companyId} AND f.status IN ('due', 'invoiced')
+    WHERE p.id = f.product_id AND f.company_id = ${companyId} AND f.status IN ('due', 'invoiced')
+      AND (f.stripe_session_id = ${session.id} OR f.id IN (SELECT fee_id FROM page_fee_checkouts WHERE stripe_session_id = ${session.id}))
     RETURNING f.id, f.amount_cents, f.year, p.name AS product_name`;
   if (!paid.length) return false;
   const total = paid.reduce((n, f) => n + f.amountCents, 0);
