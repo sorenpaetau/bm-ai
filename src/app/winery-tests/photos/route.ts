@@ -11,6 +11,7 @@ import { canSeeTests, listTestPages } from "@/lib/winery-tests/access";
 //   /winery-tests/photos?k=<key>&bottles=1           the bottle photo of every test page
 //   &winery=<pack>  only that winery's pages      &size=<px>  longest side (default 480, at most 1200)
 //   &content=1      also the page's content (to look at a page with its real pictures on a test machine)
+//   &once=1         each picture's data only the first time it appears (pages share their story pictures)
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,8 @@ export async function GET(req: Request) {
     : null;
 
   const sharp = (await import("sharp")).default;
+  const once = url.searchParams.get("once") === "1";
+  const sent = new Set<string>();
   const result = [];
   for (const page of pages) {
     if (companyIds && !companyIds.has(page.companyId)) continue;
@@ -54,6 +57,11 @@ export async function GET(req: Request) {
     const found = picturesIn(page.content).filter((f) => !bottles || f.where === "hero.imageUrl");
     const pictures = [];
     for (const f of found) {
+      if (once && sent.has(f.uploadId)) {
+        pictures.push({ ...f, sentAbove: true });
+        continue;
+      }
+      sent.add(f.uploadId);
       const [row] = await sql<{ bytes: Buffer; contentType: string; width: number | null; height: number | null }[]>`
         SELECT bytes, content_type, width, height FROM uploads WHERE id = ${f.uploadId} AND company_id = ${page.companyId}`;
       if (!row) {
