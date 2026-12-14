@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Button, inputClass } from "@/components/ui";
 import { defaultWineStyle, KIT_STYLES, PAGE_STYLES, strongLook, type PageStyleId } from "@/lib/page-styles";
 import { openCompanyPage } from "../../actions";
@@ -50,6 +50,8 @@ export function WineBuilder({
   // could read a strong one from their website; otherwise the Journal. Once staff pick a style, it stays.
   const [style, setStyle] = useState<PageStyleId>(defaultWineStyle(initialLook?.found));
   const [stylePicked, setStylePicked] = useState(false);
+  // Read by the finishing "find" and "read their look again", which may have started before staff picked.
+  const stylePickedRef = useRef(false);
   const wines = found?.wines ?? [];
 
   function find(sample: boolean) {
@@ -57,7 +59,7 @@ export function WineBuilder({
       const result = await findCompanyWines(companyId, website, sample);
       setFound(result);
       if (result.look) setLook(result.look);
-      if (!stylePicked) setStyle(result.sample ? "journal" : defaultWineStyle((result.look ?? look)?.found));
+      if (!stylePickedRef.current) setStyle(result.sample ? "journal" : defaultWineStyle((result.look ?? look)?.found));
       setStatus({});
       setPicked(new Set((result.wines ?? []).filter((w) => !w.builtId).map((w) => w.pageUrl)));
     });
@@ -188,7 +190,7 @@ export function WineBuilder({
               onLook={(next, error) => {
                 if (next) {
                   setLook(next);
-                  if (!stylePicked) setStyle(defaultWineStyle(next.found));
+                  if (!stylePickedRef.current) setStyle(defaultWineStyle(next.found));
                 }
                 setLookError(error ?? null);
               }}
@@ -200,8 +202,9 @@ export function WineBuilder({
             <select
               value={style}
               onChange={(e) => {
-                setStyle(e.target.value as PageStyleId);
+                stylePickedRef.current = true;
                 setStylePicked(true);
+                setStyle(e.target.value as PageStyleId);
               }}
               disabled={running}
               className={inputClass}
