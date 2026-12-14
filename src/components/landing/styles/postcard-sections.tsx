@@ -327,8 +327,8 @@ function StoryChapters({ section, preview }: { section: Of<"about">; preview: bo
                       <Paragraphs text={part.body} className="text-[15.5px] leading-relaxed text-ink/80" />
                     </div>
                     {more.length > 0 && (
-                      <ul className="mt-4 flex gap-2">
-                        {more.slice(0, 3).map((img, j) => (
+                      <ul className="mt-4 grid grid-cols-3 gap-2">
+                        {more.map((img, j) => (
                           <li key={j} className="relative min-w-0 flex-1">
                             <img src={img.src} alt={img.alt} loading="lazy" decoding="async" className="aspect-square w-full rounded-[16px] object-cover" />
                           </li>
