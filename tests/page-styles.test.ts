@@ -183,3 +183,18 @@ test("each test winery's pages carry its story, photo wall and visit, in the sty
     for (const part of story.parts) assert.ok(html.includes(part.title), `${pack.key}: chapter ${part.title}`);
   }
 });
+
+test("every style shows every photo a story chapter has, however many the winery uploaded", async () => {
+  const content = LandingContent.parse(demoWineryContent());
+  const extra = Array.from({ length: 6 }, (_, i) => ({ url: `/media/chapter-photo-${i}`, alt: `Chapter photo ${i}` }));
+  const many: LandingContent = {
+    ...content,
+    sections: content.sections.map((s): Section =>
+      s.id === STORY_ID && s.type === "about" ? { ...s, parts: s.parts.map((p, i) => (i === 1 ? { ...p, images: [...p.images, ...extra] } : p)) } : s,
+    ),
+  };
+  for (const style of PAGE_STYLE_IDS) {
+    const html = await render(inStyle(many, style));
+    for (const img of extra) assert.ok(html.includes(img.url), `${style}: ${img.url}`);
+  }
+});
