@@ -64,6 +64,10 @@ export function sectionText(s: Section): string {
     case "products":
       s.items.forEach((i) => add(i.name, i.description, i.price));
       break;
+    case "visit":
+      add(s.address, s.hours, s.phone, s.body);
+      s.experiences.forEach((e) => add(e.title, e.body, e.price));
+      break;
     case "buy":
       add(s.body);
       s.items.filter((i) => i.url.trim()).forEach((i) => add(i.name, i.note));

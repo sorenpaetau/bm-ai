@@ -59,6 +59,20 @@ export function withSampleSitePictures(content: LandingContent): LandingContent 
       ...(hero && !content.hero.imageUrl ? { imageUrl: SAMPLE_WINERY.photo, imageSource: shortPage(hero.page) } : {}),
     },
     sections: content.sections.map((s) => {
+      if (s.type === "about") {
+        return {
+          ...s,
+          parts: s.parts.map((part) =>
+            part.sitePhoto && !part.images.length
+              ? { ...part, sitePhoto: undefined, images: [{ url: sampleDrawing(part.sitePhoto.suggested), alt: part.sitePhoto.alt || part.title, source: shortPage(part.sitePhoto.page) }] }
+              : { ...part, sitePhoto: undefined },
+          ),
+        };
+      }
+      if (s.type === "story" && s.sitePhotos) {
+        const images = (s.sitePhotos ?? []).map((p) => ({ url: sampleDrawing(p.suggested), alt: p.alt || s.title, source: shortPage(p.page) }));
+        return { ...s, sitePhotos: undefined, images: s.images.length ? s.images : images };
+      }
       if (s.type !== "products" && s.type !== "tab") return s;
       const page = s.sitePhoto?.page;
       const images =
@@ -66,6 +80,24 @@ export function withSampleSitePictures(content: LandingContent): LandingContent 
       return { ...s, images, sitePhoto: undefined };
     }),
   };
+}
+
+/**
+ * Our drawing (public/demo) standing in for a picture on the made-up website, picked by the words in its
+ * address, e.g. ".../story-cellar.jpg" -> the barrel cave drawing.
+ */
+const SAMPLE_DRAWINGS: Array<[RegExp, string]> = [
+  [/cellar|barrel|cave/i, "/demo/ridgeline-cellar.svg"],
+  [/terrace|tasting-room|shop/i, "/demo/ridgeline-terrace.svg"],
+  [/event|dinner|harvest/i, "/demo/ridgeline-events.svg"],
+  [/wedding/i, "/demo/ridgeline-wedding.svg"],
+  [/club/i, "/demo/ridgeline-club.svg"],
+  [/gift/i, "/demo/ridgeline-gifts.svg"],
+  [/recipe|food/i, "/demo/ridgeline-recipe.svg"],
+];
+
+export function sampleDrawing(url: string | undefined): string {
+  return SAMPLE_DRAWINGS.find(([re]) => re.test(url ?? ""))?.[1] ?? SAMPLE_WINERY_PICTURE;
 }
 
 export const SAMPLE_DISCLAIMER = "Sample page for a made-up winery. Please enjoy responsibly.";

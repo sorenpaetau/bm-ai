@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { LandingView } from "@/components/landing/landing-view";
 import { LandingContent } from "@/lib/landing";
+import { isPageStyle } from "@/lib/page-styles";
 import { asShopperSees, siteName, testPack } from "@/lib/winery-tests";
 import { canSeeTests, getTestPage, keyQuery } from "@/lib/winery-tests/access";
 
@@ -13,16 +14,27 @@ import { canSeeTests, getTestPage, keyQuery } from "@/lib/winery-tests/access";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Test page", robots: { index: false, follow: false } };
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ k?: string | string[] }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  /** style: show the page in another page style (the style portfolio). frame: inside the portfolio's phone frames, without the banner. */
+  searchParams: Promise<{ k?: string | string[]; style?: string | string[]; frame?: string }>;
+};
 
 export default async function WineryTestPage({ params, searchParams }: Props) {
-  const [{ id }, { k }] = await Promise.all([params, searchParams]);
+  const [{ id }, { k, style, frame }] = await Promise.all([params, searchParams]);
   if (!(await canSeeTests(k)).ok || !z.uuid().safeParse(id).success) notFound();
   const page = await getTestPage(id);
   const parsed = page && LandingContent.safeParse(page.content);
   if (!page || !parsed?.success) notFound();
   const pack = testPack(page.testPack);
   const site = pack ? siteName(pack, pack.company.website) : "their website";
+
+  const pick = Array.isArray(style) ? style[0] : style;
+  const content = asShopperSees(parsed.data);
+  if (isPageStyle(pick)) content.theme = { ...content.theme, style: pick };
+  const view = <LandingView content={content} vertical="wine_spirits" />;
+  // Inside the portfolio's phone frames the portfolio page itself carries the "test page" notice.
+  if (frame === "1") return view;
 
   return (
     <>
@@ -33,7 +45,7 @@ export default async function WineryTestPage({ params, searchParams }: Props) {
           All test pages
         </Link>
       </div>
-      <LandingView content={asShopperSees(parsed.data)} vertical="wine_spirits" />
+      {view}
     </>
   );
 }

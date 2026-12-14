@@ -5,7 +5,8 @@ import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 // Fraunces is variable: "opsz" lets large headlines use its tighter display cut, "SOFT" rounds it slightly.
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz", "SOFT"] });
+// Italic is there for the picture-led page styles (src/components/landing/styles); browsers only download it where it is used.
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz", "SOFT"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
