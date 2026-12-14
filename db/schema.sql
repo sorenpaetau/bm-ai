@@ -276,3 +276,60 @@ CREATE INDEX IF NOT EXISTS link_clicks_product_idx ON link_clicks (product_id, c
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS test_pack text;
 CREATE UNIQUE INDEX IF NOT EXISTS companies_test_pack_idx ON companies (test_pack) WHERE test_pack IS NOT NULL;
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS sample_numbers boolean NOT NULL DEFAULT false;
+
+-- ---------------------------------------------------------------- Ready for real customers (Dec 2026)
+
+-- Per-page pricing replaces the Silver/Gold/Platinum hosting plans (Jens and soren, Dec 7-10 2026): each
+-- page costs a fee per year it is live, staged down to free (src/lib/pricing.ts). A page's years count from
+-- the day it FIRST went live (`live_since`; later publishes don't move it).
+ALTER TABLE products ADD COLUMN IF NOT EXISTS live_since timestamptz;
+UPDATE products p
+SET live_since = COALESCE((SELECT min(s.created_at) FROM page_signoffs s WHERE s.product_id = p.id), p.published_at)
+WHERE p.live_since IS NULL AND p.published_at IS NOT NULL;
+
+-- One row per page per paid year: what it costs and whether it's paid. Years that cost nothing get no row.
+-- `free_kit` marks the free kit's page (its first year is free); a company has at most one.
+CREATE TABLE IF NOT EXISTS page_fees (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id    uuid NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  company_id    uuid NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  year          integer NOT NULL CHECK (year >= 1),
+  amount_cents  integer NOT NULL CHECK (amount_cents >= 0),
+  free_kit      boolean NOT NULL DEFAULT false,
+  status        text NOT NULL DEFAULT 'due' CHECK (status IN ('due', 'invoiced', 'paid', 'waived')),
+  stripe_session_id text,
+  stripe_payment_intent_id text,
+  paid_at       timestamptz,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (product_id, year)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS page_fees_free_kit_idx ON page_fees (company_id) WHERE free_kit;
+CREATE INDEX IF NOT EXISTS page_fees_company_idx ON page_fees (company_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS page_fees_session_idx ON page_fees (stripe_session_id);
+
+-- Made-up demo brands (Ridgeline Cellars and the market demos) never get page fees.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS demo boolean NOT NULL DEFAULT false;
+
+-- B&M builds every page; wineries review, edit, ask for changes, approve and publish (Jens, Dec 13 2026).
+-- A winery's request: a change to one page (`product_id` set) or new pages for more wines.
+CREATE TABLE IF NOT EXISTS change_requests (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  company_id  uuid NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  product_id  uuid REFERENCES products(id) ON DELETE CASCADE,
+  user_id     uuid REFERENCES users(id) ON DELETE SET NULL,
+  kind        text NOT NULL CHECK (kind IN ('change', 'new_pages')),
+  message     text NOT NULL,
+  status      text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'working', 'done')),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  done_at     timestamptz
+);
+CREATE INDEX IF NOT EXISTS change_requests_company_idx ON change_requests (company_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS change_requests_product_idx ON change_requests (product_id, created_at DESC);
+
+-- Registration per Jens's "Client Portal registration flow" doc: the marketing officer's phone, and which
+-- version of the Terms of use and Privacy policy each person agreed to, and when.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_version text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_accepted_at timestamptz;
+-- Free kit requests ask for the winery's website, so B&M can build the free page from it.
+ALTER TABLE starter_kit_requests ADD COLUMN IF NOT EXISTS website text;

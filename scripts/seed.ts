@@ -130,6 +130,9 @@ async function main() {
 
   await seedMarketDemos();
   await seedWineryDemo(company.id);
+  // Made-up brands never owe page fees (src/lib/page-fees.ts).
+  const demoNames = [DEMO_COMPANY.name, ...DEMO_MARKETS.map((d) => d.company.name)];
+  await sql`UPDATE companies SET demo = true WHERE name IN ${sql(demoNames)} AND NOT demo`;
 
   console.log("Seeded demo data. Try http://localhost:3000/t/DEMO2023");
   await sql.end();

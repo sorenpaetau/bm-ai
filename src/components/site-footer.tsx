@@ -24,13 +24,16 @@ export function SiteFooter() {
             <Link href="/privacy" className="w-fit transition hover:text-ink">
               Privacy
             </Link>
+            <Link href="/terms" className="w-fit transition hover:text-ink">
+              Terms of use
+            </Link>
           </nav>
         </div>
         <div className="space-y-3">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink">Get started</p>
           <nav className="flex flex-col gap-2">
             <Link href="/starter-kit" className="w-fit transition hover:text-ink">
-              Free starter kit
+              Free kit
             </Link>
             <Link href="/login" className="w-fit transition hover:text-ink">
               Client portal

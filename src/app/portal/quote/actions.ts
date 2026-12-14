@@ -20,7 +20,7 @@ const Line = z.object({
 });
 const Request = z.object({ lines: z.array(Line).min(1).max(50), notes: z.string().trim().max(2000) });
 
-type Order = { lines: OrderLine[]; totalCents: number; notes: string | null; slugs: Map<string, string> };
+type Order = { lines: OrderLine[]; totalCents: number; quoteOnly: boolean; notes: string | null; slugs: Map<string, string> };
 
 /** Reads and checks the order form. Prices are recomputed here from src/lib/pricing.ts, never trusted from the browser. */
 async function readOrder(user: CurrentUser & { companyId: string }, form: FormData): Promise<Order | { error: string }> {
@@ -48,6 +48,7 @@ async function readOrder(user: CurrentUser & { companyId: string }, form: FormDa
   return {
     lines: quote.lines.map((q, i) => ({ ...q, productId: lines[i].productId || null })),
     totalCents: quote.totalCents,
+    quoteOnly: quote.quoteOnly,
     notes: parsed.data.notes || null,
     slugs: new Map(products.map((p) => [p.id, p.slug])),
   };
@@ -74,6 +75,7 @@ export async function payByCard(_prev: QuoteState, form: FormData): Promise<Quot
 
   const order = await readOrder(user, form);
   if ("error" in order) return order;
+  if (order.quoteOnly) return { error: "Orders this large get a price from us. Use “Request an invoice” and we'll email you a quote." };
   if (order.totalCents > MAX_CARD_PAYMENT_CENTS) {
     return { error: "This order is too large to pay by card. Use “Request an invoice” and we'll send you one." };
   }

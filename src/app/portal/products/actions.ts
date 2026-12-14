@@ -3,25 +3,27 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { aiConfigured, DraftError, draftLandingContent, findWinesOnSite, httpsPhotos, type PhotoLoader } from "@/lib/ai/draft";
+import { aiConfigured, DraftError, draftLandingContent, findWinesOnSite } from "@/lib/ai/draft";
 import { cleanLinks } from "@/lib/ai/brief";
 import { MARKET_CHOICES } from "@/lib/ai/markets";
-import { starterContent, type DraftInput } from "@/lib/ai/template";
+import type { DraftInput } from "@/lib/ai/template";
 import { requireUser } from "@/lib/auth";
-import { randomCode, slugify } from "@/lib/codes";
+import { slugify } from "@/lib/codes";
 import { sql } from "@/lib/db";
 import { LandingContent } from "@/lib/landing";
 import type { Vertical } from "@/lib/site";
 import { safeContent } from "../_lib/content";
 import { publishBlockers } from "../_lib/publish";
 import { brandPhotos, carryOverBrandMedia } from "@/lib/ai/brand-media";
-import { SAMPLE_WINERY, sampleBottle, sampleWineryDraft } from "@/lib/ai/sample";
+import { SAMPLE_WINERY, sampleWineryDraft } from "@/lib/ai/sample";
 import { MAX_PAGES_AT_ONCE, SAMPLE_CATALOG, type CatalogWine } from "@/lib/ai/wine-catalog";
-import { onSite, shortPage } from "@/lib/ai/winery";
+import { onSite } from "@/lib/ai/winery";
 import { signoffStatement, websitePictureCount } from "../_lib/publish";
 import { attachSitePhotos } from "@/lib/ai/site-photos";
+import { draftFor, draftWinePage, makeSku, saveWinePage, uniqueSlug, uploadedPhotos, websiteFrom } from "../_lib/drafting";
 import { canCopyPage, copyPageForNextProduct } from "../_lib/copy";
-import { readUpload, uploadIdFromUrl } from "@/lib/uploads";
+import { canBuildPages } from "../_lib/roles";
+import { syncPageFees } from "@/lib/page-fees";
 
 export type ActionState = { error?: string; ok?: string; values?: Record<string, string> };
 
@@ -44,16 +46,6 @@ async function ownedProduct(productId: string) {
   return { user, product };
 }
 
-async function uniqueSlug(base: string) {
-  let slug = base || randomCode(6).toLowerCase();
-  for (let i = 0; i < 5; i++) {
-    const [taken] = await sql`SELECT 1 FROM products WHERE slug = ${slug}`;
-    if (!taken) return slug;
-    slug = `${base}-${randomCode(4).toLowerCase()}`;
-  }
-  return `${base}-${randomCode(8).toLowerCase()}`;
-}
-
 const NewProduct = z.object({
   name: z.string().trim().min(2, "Enter the product name.").max(120),
   sku: z.string().trim().min(1, "Enter a SKU or item code.").max(60),
@@ -65,42 +57,11 @@ const NewProduct = z.object({
 });
 
 /** One link per line (or separated by spaces or commas). Anything that isn't a web address is ignored. */
-/** Lets the AI see the brand's uploaded photos (/media/<id>) as well as https ones. */
-const uploadedPhotos: PhotoLoader = async (url) => {
-  const id = uploadIdFromUrl(url);
-  if (!id) return httpsPhotos(url);
-  const upload = await readUpload(id);
-  return upload ? { mediaType: upload.mediaType, data: upload.bytes.toString("base64") } : null;
-};
-
 function linksFrom(raw: string) {
   return cleanLinks(raw.split(/[\s,]+/).filter(Boolean));
 }
 
 const Price = z.string().trim().max(40, "Keep the price short, e.g. $45.");
-
-async function draftFor(input: DraftInput, useAi: boolean): Promise<{ content: LandingContent; drafted: string }> {
-  if (!aiConfigured()) return { content: starterContent(input), drafted: "ai-off" };
-  if (!useAi) return { content: starterContent(input), drafted: "starter" };
-  try {
-    return { content: await draftLandingContent(input, { loadPhoto: uploadedPhotos }), drafted: "ai" };
-  } catch (err) {
-    if (!(err instanceof DraftError)) console.error("AI draft failed", err);
-    return { content: starterContent(input), drafted: "ai-failed" };
-  }
-}
-
-/** An item code made from the product name, e.g. "CABERNET-SAUVIGNON-2023", for brands that skip it. */
-async function makeSku(companyId: string, name: string) {
-  const base = slugify(name).toUpperCase().slice(0, 40) || randomCode(6);
-  let sku = base;
-  for (let i = 0; i < 5; i++) {
-    const [taken] = await sql`SELECT 1 FROM products WHERE company_id = ${companyId} AND lower(sku) = ${sku.toLowerCase()}`;
-    if (!taken) return sku;
-    sku = `${base}-${randomCode(3)}`;
-  }
-  return `${base}-${randomCode(6)}`;
-}
 
 const NewPage = z
   .object({
@@ -117,14 +78,6 @@ const NewPage = z
 /** Wine pages accept the short description that Create a page accepts (or none, with a SKU). */
 const NewWine = z.object({ description: z.string().trim().max(4000) });
 
-/** Turns "caymus.com" into "https://caymus.com/". Returns null if it isn't a web address. */
-function websiteFrom(raw: string): string | null {
-  const value = raw.trim();
-  if (!value) return null;
-  const [link] = cleanLinks([/^https?:\/\//i.test(value) ? value : `https://${value}`]);
-  return link && /\.[a-z]{2,}/i.test(new URL(link).hostname) ? link : null;
-}
-
 /**
  * "Create a page" (Jens, Nov 16): pick the market template, enter the product and a short description
  * (or its SKU) and the website. The AI reads the website and writes the first draft: for wine, the
@@ -134,6 +87,7 @@ function websiteFrom(raw: string): string | null {
  */
 export async function createProduct(_prev: ActionState, form: FormData): Promise<ActionState> {
   const user = await requireUser();
+  if (!canBuildPages(user)) return { error: "B&M builds your pages for you. Ask us for more pages on your Products list." };
   const company = await currentCompany(user.companyId);
   const values = {
     vertical: String(form.get("vertical") ?? ""),
@@ -217,6 +171,7 @@ export type FindState = { error?: string; wines?: CatalogWine[]; website?: strin
  */
 export async function findWines(_prev: FindState, form: FormData): Promise<FindState> {
   const user = await requireUser();
+  if (!canBuildPages(user)) return { error: "B&M builds your pages for you. Ask us for more pages on your Products list." };
   const company = await currentCompany(user.companyId);
   const values = { website: String(form.get("website") ?? "") };
   if (form.get("sample") === "1") return { wines: SAMPLE_CATALOG, website: SAMPLE_WINERY.website, sample: true, values };
@@ -259,6 +214,7 @@ function pickedWines(form: FormData, website: string): CatalogWine[] {
  */
 export async function createWinePages(_prev: FindState, form: FormData): Promise<FindState> {
   const user = await requireUser();
+  if (!canBuildPages(user)) return { error: "B&M builds your pages for you. Ask us for more pages on your Products list." };
   const company = await currentCompany(user.companyId);
   const sample = form.get("sample") === "1";
   const website = sample ? SAMPLE_WINERY.website : websiteFrom(String(form.get("website") ?? ""));
@@ -267,52 +223,14 @@ export async function createWinePages(_prev: FindState, form: FormData): Promise
   if (!wines.length) return { error: "Tick at least one wine." };
   if (wines.length > MAX_PAGES_AT_ONCE) return { error: `Pick up to ${MAX_PAGES_AT_ONCE} wines at a time. You can come back for the rest.` };
 
-  const made: Array<{ name: string; content: LandingContent; drafted: string; pageUrl: string }> = [];
-  if (sample) {
-    if (aiConfigured()) return { error: "The sample is only for trying the flow while the AI writer is off." };
-    const base = sampleWineryDraft().content;
-    for (const w of wines) {
-      if (/^cabernet sauvignon 2023$/i.test(w.name)) {
-        made.push({ name: `${w.name} (sample)`, content: base, drafted: "sample", pageUrl: w.pageUrl });
-        continue;
-      }
-      const copy = copyPageForNextProduct(base, { productName: w.name, description: "" });
-      const bottle = sampleBottle(w.name);
-      if (bottle) copy.hero = { ...copy.hero, imageUrl: bottle, imageSource: shortPage(w.pageUrl) };
-      made.push({ name: `${w.name} (sample)`, content: copy, drafted: "sample-copy", pageUrl: w.pageUrl });
-    }
-  } else {
-    if (!aiConfigured()) return { error: "The AI writer isn't switched on for this site yet." };
-    const drafts = await Promise.all(
-      wines.map(async (w) => {
-        const input: DraftInput = {
-          companyName: company.name,
-          vertical: "wine_spirits",
-          productName: w.name,
-          description: "",
-          website,
-          winePage: w.pageUrl,
-          links: [],
-        };
-        const draft = await draftFor(input, true);
-        const content =
-          draft.drafted === "ai" ? await attachSitePhotos(draft.content, { companyId: user.companyId, userId: user.id, website }) : draft.content;
-        return { name: w.name, content, drafted: draft.drafted, pageUrl: w.pageUrl };
-      }),
-    );
-    made.push(...drafts);
-  }
-
+  if (sample && aiConfigured()) return { error: "The sample is only for trying the flow while the AI writer is off." };
+  if (!sample && !aiConfigured()) return { error: "The AI writer isn't switched on for this site yet." };
+  // Every wine is written at the same time; each one reads only that wine's page on the winery's site.
+  const made = await Promise.all(
+    wines.map((w) => draftWinePage({ id: user.companyId, name: company.name }, user.id, website, w, sample)),
+  );
   const ids: string[] = [];
-  for (const page of made) {
-    const sku = await makeSku(user.companyId, page.name);
-    const slug = await uniqueSlug(slugify(`${company.name} ${page.name}`));
-    const [row] = await sql<{ id: string }[]>`
-      INSERT INTO products (company_id, sku, name, description, slug, content, brand_links, vertical)
-      VALUES (${user.companyId}, ${sku}, ${page.name}, ${""}, ${slug}, ${sql.json(page.content)}, ${[website, page.pageUrl]}, 'wine_spirits')
-      RETURNING id`;
-    ids.push(row.id);
-  }
+  for (const page of made) ids.push(await saveWinePage({ id: user.companyId, name: company.name }, website, page));
   revalidatePath("/portal");
   if (ids.length === 1) redirect(`/portal/products/${ids[0]}?drafted=${made[0].drafted}`);
   const failed = made.filter((m) => m.drafted === "ai-failed").length;
@@ -397,13 +315,15 @@ export async function publish(productId: string, content: unknown, approved = fa
     await tx`
       UPDATE products
       SET content = ${sql.json(parsed.data)}, published_content = ${sql.json(parsed.data)},
-          status = 'published', published_at = now(), updated_at = now()
+          status = 'published', published_at = now(), live_since = COALESCE(live_since, now()), updated_at = now()
       WHERE id = ${productId}`;
     return tx<{ createdAt: Date }[]>`
       INSERT INTO page_signoffs (product_id, company_id, user_id, signer_name, signer_email, statement, content)
       VALUES (${productId}, ${user.companyId}, ${user.id}, ${name}, ${user.email}, ${statement}, ${sql.json(parsed.data)})
       RETURNING created_at`;
   });
+  // A page's yearly fee starts the day it first goes live (src/lib/page-fees.ts).
+  await syncPageFees(user.companyId);
   revalidatePath("/portal");
   return { ok: "Published. Your page is live.", signoff: { name, email: user.email, at: signoff.createdAt.toISOString() } };
 }
@@ -419,6 +339,7 @@ export async function unpublish(productId: string) {
 /** Replaces the draft with a fresh AI draft. The live page is untouched until the next publish. */
 export async function redraft(productId: string): Promise<ActionState> {
   const { user, product } = await ownedProduct(productId);
+  if (!canBuildPages(user)) return { error: "Ask B&M for a fresh draft with the box under the page." };
   if (!aiConfigured()) return { error: "The AI writer isn't switched on for this site yet." };
   const company = await currentCompany(user.companyId);
   const vertical = product.vertical ?? company.vertical;

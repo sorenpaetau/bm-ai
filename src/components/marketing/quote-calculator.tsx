@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { inputClass } from "@/components/ui";
-import { TAG_TIERS, TAG_TYPES, formatCents, quoteTags, type QuoteLineInput, type TagType } from "@/lib/pricing";
+import { TAG_QUOTE_FROM, TAG_TIERS, TAG_TYPES, formatCents, quoteTags, type QuoteLineInput, type TagType } from "@/lib/pricing";
 
 // Live tag quote. All the maths comes from src/lib/pricing.ts so this always matches the portal quote.
 
 const MAX_QUANTITY = 10_000_000;
 
-// Jens's example from his site plan: 2,500 tags in one order at the $0.40 rate.
+// A small winery's first real order: two wines, 2,500 tags in one order, all at the 1,000-4,999 rate.
 const EXAMPLE: QuoteLineInput[] = [
   { label: "Cabernet Sauvignon 2023", quantity: 1_000, tagType: "standard" },
   { label: "Chardonnay 2023", quantity: 1_500, tagType: "standard" },
@@ -133,15 +133,20 @@ export function QuoteCalculator() {
           </ul>
         )}
 
-        {tagsToNextTier > 0 && nextTier && (
+        {quote.quoteOnly && (
+          <p className="mt-5 rounded-xl bg-gold/10 p-3 text-sm text-gold ring-1 ring-gold/25 ring-inset">
+            {TAG_QUOTE_FROM.toLocaleString("en-US")} tags or more? We&apos;ll quote you a lower price. This is the most you&apos;d pay.
+          </p>
+        )}
+        {!quote.quoteOnly && tagsToNextTier > 0 && nextTier && (
           <p className="mt-5 rounded-xl bg-gold/10 p-3 text-sm text-gold ring-1 ring-gold/25 ring-inset">
             Order {tagsToNextTier.toLocaleString("en-US")} more tags and every tag drops to {formatCents(nextTier.cents)}.
           </p>
         )}
 
         <p className="mt-5 text-xs text-brand-ink/70">
-          Hosting is billed separately once a year and is not part of this tag price. This is an estimate; we confirm the
-          final price on your quote.
+          Page fees are billed separately and are not part of this tag price. This is an estimate; we confirm the final
+          price on your quote.
         </p>
 
         <Link

@@ -74,8 +74,8 @@ export default async function PortalLayout({ children }: { children: React.React
       {!company?.verifiedAt && !user.staff && !company?.testPack && (
         <div className="border-b border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 text-sm text-amber-900 print:hidden">
           <Container className="py-3">
-            <strong>We&apos;re confirming your brand.</strong> You can build and preview pages now. Publishing unlocks once
-            B&amp;M.ai has verified your company, usually within one business day.
+            <strong>We&apos;re confirming your brand.</strong> You can check and edit your pages now. Publishing unlocks once
+            B&amp;M has verified your company, usually within one business day.
           </Container>
         </div>
       )}

@@ -3,10 +3,22 @@ import { ConfirmSubmit } from "@/app/portal/_components/confirm-submit";
 import { QUOTE_STATUS } from "@/app/portal/_lib/quotes";
 import { formatShipTo, orderNumber, type OrderLine, type ShipTo } from "@/lib/checkout";
 import { sql } from "@/lib/db";
-import { formatCents, HOSTING_PLANS, TAG_TYPES, type PlanId, type TagType } from "@/lib/pricing";
-import { stripePaymentLink, stripeSubscriptionLink } from "@/lib/stripe";
+import { FEE_STATUS, listPageFees, syncPageFees } from "@/lib/page-fees";
+import { FREE_KIT, formatCents, TAG_TYPES, type TagType } from "@/lib/pricing";
+import { stripePaymentLink } from "@/lib/stripe";
 import { VERTICALS, type Vertical } from "@/lib/site";
-import { setContactStatus, setQuoteStatus, setStarterKitStatus, unverifyCompany, verifyCompany, workOnCompany } from "./actions";
+import {
+  openCompanyPage,
+  setContactStatus,
+  setPageFeeStatus,
+  setQuoteStatus,
+  setRequestStatus,
+  setStarterKitStatus,
+  startAccountFromKit,
+  unverifyCompany,
+  verifyCompany,
+  workOnCompany,
+} from "./actions";
 import { HandoverForm, StartWineryForm } from "./build-forms";
 import { StatusForm } from "./status-form";
 
@@ -27,11 +39,10 @@ type Company = {
   live: number;
   tags: number;
   taps30d: number;
-  plan: string;
-  planInterval: string | null;
-  planStatus: string | null;
-  stripeSubscriptionId: string | null;
+  feesDueCents: number;
+  openRequests: number;
   startedByBm: boolean;
+  testPack: string | null;
   /** The email a hand-over link was sent to and not used yet. */
   handoverTo: string | null;
 };
@@ -43,8 +54,22 @@ type Kit = {
   phone: string | null;
   shippingAddress: string;
   productDescription: string;
+  website: string | null;
+  companyId: string | null;
   status: string;
   createdAt: Date;
+};
+type Request = {
+  id: string;
+  companyId: string;
+  companyName: string;
+  productId: string | null;
+  productName: string | null;
+  kind: "change" | "new_pages";
+  message: string;
+  status: string;
+  createdAt: Date;
+  email: string | null;
 };
 type Message = {
   id: string;
@@ -76,6 +101,7 @@ type Product = { id: string; name: string; slug: string; status: string; company
 
 const MESSAGE_STATUS = { new: "New", replied: "Replied", closed: "Closed" };
 const KIT_STATUS = { new: "New", approved: "Approved", shipped: "Shipped", declined: "Declined" };
+const REQUEST_STATUS = { new: "New", working: "Working on it", done: "Done" };
 const ADMIN_QUOTE_STATUS = Object.fromEntries(Object.entries(QUOTE_STATUS).filter(([k]) => k !== "draft"));
 
 function day(d: Date) {
@@ -94,10 +120,14 @@ function domainMatches(email: string | null, website: string | null) {
 }
 
 export default async function AdminPage() {
-  const [companies, kits, messages, quotes, products] = await Promise.all([
+  // Adds this year's fee for every live page that doesn't have it yet (there is no scheduler).
+  await syncPageFees();
+  const [companies, kits, messages, quotes, products, requests, fees] = await Promise.all([
     sql<Company[]>`
       SELECT c.id, c.name, c.vertical, c.website, c.city, c.state, c.verified_at, c.created_at,
-             c.plan, c.plan_interval, c.plan_status, c.stripe_subscription_id, c.started_by_bm,
+             c.started_by_bm, c.test_pack,
+             (SELECT COALESCE(sum(f.amount_cents), 0)::int FROM page_fees f WHERE f.company_id = c.id AND f.status IN ('due', 'invoiced')) AS fees_due_cents,
+             (SELECT count(*)::int FROM change_requests r WHERE r.company_id = c.id AND r.status <> 'done') AS open_requests,
              (SELECT hu.email FROM handovers h JOIN users hu ON hu.id = h.user_id
               WHERE h.company_id = c.id AND h.used_at IS NULL AND h.expires_at > now() ORDER BY h.created_at DESC LIMIT 1) AS handover_to,
              u.email AS contact_email, concat_ws(' ', u.first_name, u.last_name) AS contact_name,
@@ -120,6 +150,14 @@ export default async function AdminPage() {
       SELECT p.id, p.name, p.slug, p.status, c.name AS company_name, p.updated_at
       FROM products p JOIN companies c ON c.id = p.company_id
       WHERE p.status <> 'archived' ORDER BY p.updated_at DESC LIMIT 100`,
+    sql<Request[]>`
+      SELECT r.id, r.company_id, c.name AS company_name, r.product_id, p.name AS product_name, r.kind, r.message, r.status, r.created_at,
+             u.email
+      FROM change_requests r JOIN companies c ON c.id = r.company_id
+      LEFT JOIN products p ON p.id = r.product_id LEFT JOIN users u ON u.id = r.user_id
+      WHERE r.status <> 'done' OR r.done_at > now() - interval '14 days'
+      ORDER BY (r.status = 'done'), r.created_at DESC LIMIT 100`,
+    listPageFees({ unpaid: true }),
   ]);
 
   const waiting = {
@@ -128,6 +166,9 @@ export default async function AdminPage() {
     messages: messages.filter((m) => m.status === "new").length,
     quotes: quotes.filter((q) => q.status === "sent").length,
     toShip: quotes.filter((q) => q.status === "paid").length,
+    requests: requests.filter((r) => r.status !== "done").length,
+    toBuild: companies.filter((c) => !c.testPack && c.products === 0).length,
+    feesDue: fees.reduce((n, f) => n + f.amountCents, 0),
   };
   // Landing pages for every product on the orders shown, archived or not, for fulfilment.
   const orderProductIds = [...new Set(quotes.flatMap((q) => q.lines.map((l) => l.productId).filter((id): id is string => Boolean(id))))];
@@ -146,19 +187,22 @@ export default async function AdminPage() {
             open the test pages
           </Link>
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat href="#requests" n={waiting.requests} label="winery requests: changes and more pages" />
+          <Stat href="#companies" n={waiting.toBuild} label="companies with no pages yet: build them" />
+          <Stat href="#page-fees" n={fees.length} label={`page fees to collect (${formatCents(waiting.feesDue)})`} />
           <Stat href="#orders" n={waiting.toShip} label="paid tag orders to program and ship" />
           <Stat href="#companies" n={waiting.companies} label="companies waiting to be verified" />
           <Stat href="#messages" n={waiting.messages} label="new Contact Us messages" />
-          <Stat href="#starter-kits" n={waiting.kits} label="new starter kit requests" />
+          <Stat href="#starter-kits" n={waiting.kits} label="new free kit requests" />
           <Stat href="#orders" n={waiting.quotes} label="tag orders waiting for an invoice" />
         </div>
       </div>
 
       <Section
         id="build"
-        title="Build a first page for a winery"
-        hint="For a winery that hasn't signed up yet: we start its account, build its first page from its website, then send it a link to take the page over. The winery checks and approves the page itself before it goes live."
+        title="Build pages for a new winery"
+        hint="B&M builds every page. For a winery that hasn't signed up yet: start its account here, build all its wines from its website, then send it a link to take the pages over. Wineries that registered themselves are in Companies below: use “Build their pages”. The winery checks and approves each page itself before it goes live."
       >
         <div className="rounded-2xl border border-line bg-surface p-5">
           <StartWineryForm />
@@ -196,12 +240,17 @@ export default async function AdminPage() {
                     c.contactEmail && <div className="mt-1 text-xs text-amber-800">Email doesn&apos;t match their website: check by phone</div>
                   ))}
                 <div className="mt-2 space-y-2">
-                  <form action={workOnCompany.bind(null, c.id)}>
-                    <button type="submit" className="text-xs font-semibold text-brand underline">
-                      {c.startedByBm ? "Build their pages" : "Open their pages"}
-                    </button>
-                  </form>
-                  {c.startedByBm && <HandoverForm companyId={c.id} companyName={c.name} pending={c.handoverTo} />}
+                  <div className="flex flex-wrap gap-3">
+                    <Link href={`/admin/build/${c.id}`} className="text-xs font-semibold text-brand underline">
+                      Build their pages
+                    </Link>
+                    <form action={workOnCompany.bind(null, c.id)}>
+                      <button type="submit" className="text-xs font-semibold text-brand underline">
+                        Open their pages
+                      </button>
+                    </form>
+                  </div>
+                  {c.startedByBm && !c.testPack && <HandoverForm companyId={c.id} companyName={c.name} pending={c.handoverTo} />}
                 </div>
               </td>
               <td className="p-3 text-xs text-muted">
@@ -209,13 +258,20 @@ export default async function AdminPage() {
                 <br />
                 {c.tags} tags · {c.taps30d} taps in 30 days
                 <br />
-                {c.plan in HOSTING_PLANS && c.stripeSubscriptionId ? (
-                  <a href={stripeSubscriptionLink(c.stripeSubscriptionId)} target="_blank" rel="noreferrer" className="text-brand underline">
-                    {HOSTING_PLANS[c.plan as PlanId].label} plan, {c.planInterval === "month" ? "monthly" : "yearly"}
-                    {c.planStatus && c.planStatus !== "active" ? ` (${c.planStatus.replace("_", " ")})` : ""}
+                {c.feesDueCents > 0 ? (
+                  <a href="#page-fees" className="text-amber-800 underline">
+                    {formatCents(c.feesDueCents)} in page fees to collect
                   </a>
                 ) : (
-                  "No paid plan"
+                  "No page fees owed"
+                )}
+                {c.openRequests > 0 && (
+                  <>
+                    <br />
+                    <a href="#requests" className="text-amber-800 underline">
+                      {c.openRequests} open request{c.openRequests === 1 ? "" : "s"}
+                    </a>
+                  </>
                 )}
               </td>
               <td className="p-3">
@@ -242,6 +298,79 @@ export default async function AdminPage() {
             </tr>
           ))}
         </Table>
+      </Section>
+
+      <Section
+        id="requests"
+        title="Requests from wineries"
+        hint="Wineries ask here for changes to a page, or for pages for more of their wines. Make the change in their portal (Open), then set it to Done; they see the status on their page."
+      >
+        {requests.length === 0 ? (
+          <Empty>No requests yet.</Empty>
+        ) : (
+          <Table head={["Winery", "What they asked", "Status"]}>
+            {requests.map((r) => (
+              <tr key={r.id} className="align-top">
+                <td className="p-3">
+                  <div className="font-medium">{r.companyName}</div>
+                  <div className="text-xs text-muted">
+                    {r.kind === "new_pages" ? "More pages" : `Change to ${r.productName ?? "a page"}`} · {day(r.createdAt)}
+                  </div>
+                  {r.email && (
+                    <a href={`mailto:${r.email}`} className="text-xs underline">
+                      {r.email}
+                    </a>
+                  )}
+                  <div className="mt-1 flex gap-3">
+                    {r.productId ? (
+                      <form action={openCompanyPage.bind(null, r.companyId, r.productId)}>
+                        <button type="submit" className="text-xs font-semibold text-brand underline">
+                          Open the page
+                        </button>
+                      </form>
+                    ) : (
+                      <Link href={`/admin/build/${r.companyId}`} className="text-xs font-semibold text-brand underline">
+                        Build their pages
+                      </Link>
+                    )}
+                  </div>
+                </td>
+                <td className="p-3 text-xs whitespace-pre-line">{r.message}</td>
+                <td className="p-3">
+                  <StatusForm action={setRequestStatus.bind(null, r.id)} value={r.status} options={REQUEST_STATUS} />
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Section>
+
+      <Section
+        id="page-fees"
+        title="Page fees to collect"
+        hint="Each live page's yearly fee. Card payments mark themselves Paid. When a winery asks for an invoice it shows as Invoice sent: send it, then set Paid when the money arrives. Free means waived."
+      >
+        {fees.length === 0 ? (
+          <Empty>Nothing to collect.</Empty>
+        ) : (
+          <Table head={["Winery", "Page", "Fee", "Status"]}>
+            {fees.map((f) => (
+              <tr key={f.id} className="align-top">
+                <td className="p-3 font-medium">{f.companyName}</td>
+                <td className="p-3">
+                  {f.productName}
+                  <div className="text-xs text-muted">
+                    Year {f.year} · since {day(f.createdAt)}
+                  </div>
+                </td>
+                <td className="p-3 font-medium">{formatCents(f.amountCents)}</td>
+                <td className="p-3">
+                  <StatusForm action={setPageFeeStatus.bind(null, f.id)} value={f.status} options={FEE_STATUS} />
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
       </Section>
 
       <Section id="messages" title="Contact Us messages" hint="From the Contact Us form on the website. Reply by email, then set the status so you know it's handled.">
@@ -276,7 +405,11 @@ export default async function AdminPage() {
         )}
       </Section>
 
-      <Section id="starter-kits" title="Free starter kit requests" hint="From the Starter Kit form on the website. 10 free tags each.">
+      <Section
+        id="starter-kits"
+        title="Free kit requests"
+        hint={`From the Free kit form on the website: ${FREE_KIT.pages} free page and ${FREE_KIT.tags} programmed stickers each. Start their account to build the free page, hand it over, then ship the stickers.`}
+      >
         {kits.length === 0 ? (
           <Empty>No requests yet.</Empty>
         ) : (
@@ -292,7 +425,19 @@ export default async function AdminPage() {
                   <div className="text-xs text-muted">{day(k.createdAt)}</div>
                 </td>
                 <td className="p-3 text-xs whitespace-pre-line">{k.shippingAddress}</td>
-                <td className="p-3 text-xs">{k.productDescription}</td>
+                <td className="p-3 text-xs">
+                  {k.productDescription}
+                  {k.website && (
+                    <a href={/^https?:\/\//i.test(k.website) ? k.website : `https://${k.website}`} target="_blank" rel="noreferrer" className="mt-1 block text-brand underline">
+                      {k.website.replace(/^https?:\/\//, "")}
+                    </a>
+                  )}
+                  <form action={startAccountFromKit.bind(null, k.id)} className="mt-2">
+                    <button type="submit" className="font-semibold text-brand underline">
+                      {k.companyId ? "Build their pages" : "Start their account and build the free page"}
+                    </button>
+                  </form>
+                </td>
                 <td className="p-3">
                   <StatusForm action={setStarterKitStatus.bind(null, k.id)} value={k.status} options={KIT_STATUS} />
                 </td>

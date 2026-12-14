@@ -14,6 +14,10 @@ import { canCopyPage } from "../../_lib/copy";
 import { safeContent } from "../../_lib/content";
 import { archiveProduct, redraft, unpublish, updateDetails } from "../actions";
 import { ConfirmSubmit } from "../../_components/confirm-submit";
+import { canBuildPages } from "../../_lib/roles";
+import { requestChange } from "../../requests/actions";
+import { RequestForm } from "../../requests/request-form";
+import { RequestList, type ChangeRequest } from "../../requests/request-list";
 import { DetailsPanel } from "./details";
 import { Editor } from "./editor";
 
@@ -84,6 +88,11 @@ export default async function EditProductPage({
   const [signoff] = await sql<{ signerName: string; signerEmail: string; createdAt: Date }[]>`
     SELECT signer_name, signer_email, created_at FROM page_signoffs WHERE product_id = ${p.id} ORDER BY created_at DESC LIMIT 1`;
   const wine = p.vertical === "wine_spirits";
+  const builder = canBuildPages(user);
+  const requests = await sql<ChangeRequest[]>`
+    SELECT id, message, status, created_at FROM change_requests
+    WHERE product_id = ${p.id} AND (status <> 'done' OR created_at > now() - interval '30 days')
+    ORDER BY (status = 'done'), created_at DESC LIMIT 20`;
 
   const content =
     safeContent(p.content) ??
@@ -100,6 +109,13 @@ export default async function EditProductPage({
         <h1 className="mt-2 font-serif text-3xl font-medium tracking-[-0.01em] sm:text-4xl">{p.name}</h1>
         <p className="text-sm text-muted">SKU {p.sku}</p>
       </div>
+
+      {builder && requests.some((r) => r.status !== "done") && (
+        <section className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <h2 className="font-semibold text-amber-950">{p.companyName} asked for changes to this page</h2>
+          <RequestList requests={requests.filter((r) => r.status !== "done")} staff />
+        </section>
+      )}
 
       {notice && (
         <p
@@ -129,16 +145,35 @@ export default async function EditProductPage({
         staff={Boolean(user.staff)}
       />
 
+      {!builder && (
+        <section className="space-y-3 rounded-2xl border border-line bg-surface p-4 sm:p-5 lg:max-w-[calc(100%-404px)]">
+          <div>
+            <h2 className="font-semibold">Ask B&amp;M to change something</h2>
+            <p className="text-sm text-muted">
+              Rather not edit it yourself? Tell us what to change: a fact, a picture, the order of the buttons, anything. We&apos;ll make
+              the change in your draft and let you know, then you approve it.
+            </p>
+          </div>
+          <RequestList requests={requests} />
+          <RequestForm
+            action={requestChange.bind(null, p.id)}
+            label="What should we change?"
+            placeholder="e.g. Use the vineyard photo from our About page at the top, and add our 2022 Gold medal."
+            button="Send to B&M"
+          />
+        </section>
+      )}
+
       <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5 lg:max-w-[calc(100%-404px)]">
         <h2 className="mb-4 font-semibold">Product details</h2>
         <DetailsPanel
           product={p}
           updateAction={updateDetails.bind(null, p.id)}
           redraftAction={redraft.bind(null, p.id)}
-          aiAvailable={aiConfigured()}
+          aiAvailable={builder && aiConfigured()}
           wine={wine}
         />
-        {canCopyPage(content) && (
+        {builder && canCopyPage(content) && (
           <p className="mt-4 text-sm">
             <Link href={`/portal/products/new?from=${p.id}`} className="font-semibold text-brand underline">
               Copy this page for the next wine

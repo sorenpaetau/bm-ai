@@ -2,7 +2,7 @@ import "server-only";
 import Stripe from "stripe";
 import { sql } from "./db";
 
-// Stripe card payments. Brands (manufacturers) pay B&M.ai here for tag orders and hosting plans.
+// Stripe card payments. Brands (manufacturers) pay B&M.ai here for tag orders and landing page fees.
 // Shoppers never pay on a landing page.
 //
 // Turn it on by setting STRIPE_SECRET_KEY (sk_test_... while testing). Without it the portal falls back to
@@ -30,10 +30,6 @@ export function stripeMode(): "test" | "live" {
 /** Link to a payment in the Stripe dashboard, for the admin page. */
 export function stripePaymentLink(paymentIntentId: string) {
   return `https://dashboard.stripe.com/${stripeMode() === "test" ? "test/" : ""}payments/${paymentIntentId}`;
-}
-
-export function stripeSubscriptionLink(subscriptionId: string) {
-  return `https://dashboard.stripe.com/${stripeMode() === "test" ? "test/" : ""}subscriptions/${subscriptionId}`;
 }
 
 /**

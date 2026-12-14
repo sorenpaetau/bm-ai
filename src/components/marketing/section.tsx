@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { ButtonLink, Container } from "@/components/ui";
+import { FREE_KIT } from "@/lib/pricing";
 
 // Layout pieces shared by the marketing pages.
 
@@ -114,17 +115,17 @@ export function CallToAction() {
   return (
     <Section>
       <NightPanel className="reveal px-6 py-16 text-center sm:px-12 sm:py-20">
-        <Eyebrow tone="light">Free starter kit</Eyebrow>
+        <Eyebrow tone="light">Free kit</Eyebrow>
         <h2 className="mx-auto mt-5 max-w-2xl font-serif text-4xl font-medium leading-[1.08] tracking-[-0.02em] sm:text-5xl">
           Try it on your own products
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">
-          We will send you 10 tags and build a sample page for one of your products, free. Put them on a few bottles and
-          watch the taps come in.
+          We build a page for one of your wines from your own website and send you {FREE_KIT.tags} programmed stickers, free. Put
+          them on a few bottles and watch the taps come in.
         </p>
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
           <ButtonLink href="/starter-kit" size="lg">
-            Get the free starter kit <ArrowRightIcon className="h-4 w-4" />
+            Get the free kit <ArrowRightIcon className="h-4 w-4" />
           </ButtonLink>
           <ButtonLink href="/contact" variant="glass" size="lg">
             Talk to us

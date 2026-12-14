@@ -48,10 +48,12 @@ function fieldAttrs({ name, state, required, defaultValue }: FieldProps) {
   };
 }
 
-export function TextField(props: FieldProps & { type?: string; autoComplete?: string }) {
+export function TextField(
+  props: FieldProps & { type?: string; autoComplete?: string; placeholder?: string; inputMode?: "text" | "url" | "email" | "tel" },
+) {
   return (
     <FieldShell {...props}>
-      <input type={props.type ?? "text"} autoComplete={props.autoComplete} {...fieldAttrs(props)} />
+      <input type={props.type ?? "text"} autoComplete={props.autoComplete} placeholder={props.placeholder} inputMode={props.inputMode} {...fieldAttrs(props)} />
     </FieldShell>
   );
 }
