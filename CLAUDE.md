@@ -64,7 +64,9 @@ adds its pages under it; it can add nav links there in a small, separate commit.
   **own** website: a page on the website it gave us, never a shop, stock, social or any other site
   (`src/lib/ai/site-photos.ts`). Copied pictures are stored in our uploads, marked with the page they came from
   (`image.source`, `hero.imageSource`), shown as "From your website" in the editor, and approved by the brand at
-  Publish sign-off. Never hotlink web images on a consumer page.
+  Publish sign-off. Never hotlink web images on a consumer page. The bottle photo may have its background
+  taken away (`src/lib/ai/bottle-cutout.ts`, `hero.imageCutout`); never redraw, retouch or generate any part
+  of a product or picture. Copied pictures pass the checks in `src/lib/ai/picture-checks.ts` first.
 - **Privacy.** Location is coarse (city from IP headers) only. No precise GPS. Opt-ins store the exact consent
   text shown. Use a random first-party `bm_vid` cookie for visitor counting.
 - **Age gate** defaults on for wine and spirits.

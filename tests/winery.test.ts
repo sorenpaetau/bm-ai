@@ -320,3 +320,42 @@ test("rows in the Events box hide themselves after their date", async () => {
   const allPast = sectionsToShow([{ ...box, items: [box.items[0]] }], { now: new Date("2026-12-10T20:00:00Z") });
   assert.equal(allPast.length, 0, "every event over: the box and its jump button go");
 });
+
+test("Come visit gets one picture from the winery's own visit page, never from another site", () => {
+  const answer = sampleWineryAnswer(sampleWineryInput()) as AiWineryDraft;
+  assert.ok(answer.visit, "the sample has a visit");
+  const own = buildDraftContent(
+    { ...answer, visit: { ...answer.visit, pageUrl: "https://example.com/visit", photoUrl: "https://example.com/img/terrace.jpg", photoAlt: "Guests on the terrace" } },
+    sampleWineryInput(),
+  );
+  const visit = own.sections.find((s) => s.id === VISIT_ID)!;
+  assert.ok(visit.type === "visit");
+  assert.deepEqual(visit.sitePhoto, { page: "https://example.com/visit", suggested: "https://example.com/img/terrace.jpg", alt: "Guests on the terrace" });
+
+  const off = buildDraftContent(
+    { ...answer, visit: { ...answer.visit, pageUrl: "https://tours.example.net/visit", photoUrl: "https://tours.example.net/terrace.jpg" } },
+    sampleWineryInput(),
+  );
+  const offVisit = off.sections.find((s) => s.id === VISIT_ID);
+  assert.ok(!offVisit || (offVisit.type === "visit" && !offVisit.sitePhoto), "no picture looked for off the winery's site");
+});
+
+test("a cut-out bottle keeps its switch through a fresh draft, and a copied page drops the old wine's bottle", async () => {
+  const { carryOverBrandMedia } = await import("../src/lib/ai/brand-media");
+  const { content } = sampleWineryDraft();
+  const cut = {
+    ...content,
+    hero: { ...content.hero, imageUrl: "/media/cut", imageCutout: true, imageOriginalUrl: "/media/orig", imageCutoutUrl: "/media/cut" },
+  };
+  const fresh = carryOverBrandMedia(cut, buildDraftContent(sampleWineryAnswer(sampleWineryInput()), sampleWineryInput()));
+  assert.equal(fresh.hero.imageUrl, "/media/cut");
+  assert.equal(fresh.hero.imageCutout, true);
+  assert.equal(fresh.hero.imageOriginalUrl, "/media/orig");
+  assert.equal(fresh.hero.imageCutoutUrl, "/media/cut");
+
+  const copy = copyPageForNextProduct(cut, { productName: "Estate Chardonnay 2024", description: "" });
+  assert.equal(copy.hero.imageUrl, undefined);
+  assert.equal(copy.hero.imageCutout, undefined);
+  assert.equal(copy.hero.imageOriginalUrl, undefined);
+  assert.equal(copy.hero.imageCutoutUrl, undefined);
+});

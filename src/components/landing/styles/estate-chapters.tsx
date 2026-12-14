@@ -338,9 +338,12 @@ function VisitChapter({ section, preview }: Props & { section: Extract<Section, 
     const href = safeUrl(l.url);
     return href ? [{ label: l.label, href }] : [];
   });
+  // The visit opens with its picture (the tasting room or guests), across the whole screen.
+  const [lead, ...more] = toPhotos(section.images);
   return (
     <Chapter section={section} preview={preview} tone="panel">
       <ChapterHeading id={section.id} eyebrow={eyebrowFor(section)} title={section.title} />
+      {lead && <EsPhoto photo={lead} preview={preview} className="mt-7 aspect-[4/3]" />}
       {section.body && (
         <div className="mt-5 space-y-4 px-6">
           <Paragraphs text={section.body} className={bodyText} />
@@ -452,7 +455,7 @@ function VisitChapter({ section, preview }: Props & { section: Extract<Section, 
       ))}
 
       <LinkColumns links={links} className="mt-9" />
-      <SwipeRow photos={toPhotos(section.images)} preview={preview} aspect="aspect-[4/3]" className="mt-10" />
+      <SwipeRow photos={more} preview={preview} aspect="aspect-[4/3]" className="mt-10" />
       <Videos videos={section.videos} />
     </Chapter>
   );

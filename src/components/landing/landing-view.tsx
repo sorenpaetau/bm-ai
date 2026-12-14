@@ -68,7 +68,7 @@ function ClassicPage({ m }: { m: ReturnType<typeof pageModel> }) {
             )}
           </div>
           {heroImage &&
-            (m.productIsDrawing ? (
+            (m.productStandsFree ? (
               <img
                 src={heroImage}
                 alt={hero.title}

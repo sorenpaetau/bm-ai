@@ -78,7 +78,7 @@
           "body": "Our winemaking style has stayed consistent since 1980, with just three head winemakers in over 40 years. Richie Allen, Senior Director of Winemaking, began as a harvest intern and blends traditional and cutting-edge practices with Luke Clayton, Andrew Holloway and Joe Coughlin. Reserve reds are barrel fermented for a more textured palate and silky tannins.",
           "pageUrl": "https://www.rombauer.com/about/winemaking/",
           "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/08/about-winemaking-img-big.jpg",
-          "photoAlt": "A winemaking team member working in the cellar",
+          "photoAlt": "Picking grapes by hand at harvest",
           "linkLabel": "Learn about winemaking"
         },
         {
@@ -94,14 +94,15 @@
       "pages": ["https://www.rombauer.com/about/", "https://www.rombauer.com/vineyards/", "https://www.rombauer.com/about/winemaking/"]
     },
     "photos": [
-      { "pageUrl": "https://www.rombauer.com/visit/", "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/08/napa-valley-tasting-room.webp", "photoAlt": "Guests toasting at a table overlooking the Napa Valley" },
       { "pageUrl": "https://www.rombauer.com/visit/", "photoUrl": "https://www.rombauer.com/wp-content/themes/wp-rombauer-gutenberg/images/visit/slider-left-peek.jpg", "photoAlt": "The tasting room grounds" },
-      { "pageUrl": "https://www.rombauer.com/about/winemaking/", "photoUrl": "https://www.rombauer.com/wp-content/themes/wp-rombauer-gutenberg/images/about/winemaking/barrel-2.jpg", "photoAlt": "Oak barrels in the Rombauer cellar" },
+      { "pageUrl": "https://www.rombauer.com/about/winemaking/", "photoUrl": "https://www.rombauer.com/wp-content/themes/wp-rombauer-gutenberg/images/about/winemaking/barrel-2.jpg", "photoAlt": "Fresh juice running over the grapes at crush" },
       { "pageUrl": "https://www.rombauer.com/about/", "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/09/Sheep.jpg", "photoAlt": "Sheep at Rombauer Vineyards" },
       { "pageUrl": "https://www.rombauer.com/about/sustainability/", "photoUrl": "https://www.rombauer.com/wp-content/themes/wp-rombauer-gutenberg/images/about/sustainability/team-1.jpg", "photoAlt": "Beekeeping at Rombauer Vineyards" }
     ],
     "visit": {
       "pageUrl": "https://www.rombauer.com/visit/",
+      "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/08/napa-valley-tasting-room.webp",
+      "photoAlt": "Guests toasting at a table overlooking the Napa Valley",
       "address": "3522 Silverado Trail N, St. Helena, CA 94574",
       "hours": "Monday-Sunday, 10am-5pm (PT)",
       "phone": "(866) 280-2582",

@@ -149,7 +149,7 @@ function Cover({ m }: { m: PageModel }) {
   const dateline = [place, vintage && !place.includes(vintage) ? `Vintage ${vintage}` : ""].filter(Boolean);
   const caption = backdrop && backdrop.alt.trim().toLowerCase() !== m.brand.trim().toLowerCase() ? backdrop.alt.trim() : "";
   // A drawing of a bottle floats up over the cover photo; a brand's own photo sits beside the headline.
-  const overlap = Boolean(backdrop && bottle && m.productIsDrawing);
+  const overlap = Boolean(backdrop && bottle && m.productStandsFree);
 
   return (
     <header>
@@ -223,7 +223,7 @@ function Cover({ m }: { m: PageModel }) {
               alt={hero.title}
               fetchPriority="high"
               className={`mx-auto block h-auto max-h-[21rem] w-full object-contain ${
-                m.productIsDrawing ? "drop-shadow-[0_18px_16px_rgb(0_0_0/0.32)]" : "drop-shadow-[0_10px_14px_rgb(0_0_0/0.18)]"
+                m.productStandsFree ? "drop-shadow-[0_18px_16px_rgb(0_0_0/0.32)]" : "drop-shadow-[0_10px_14px_rgb(0_0_0/0.18)]"
               }`}
             />
             {preview && bottle.source && (

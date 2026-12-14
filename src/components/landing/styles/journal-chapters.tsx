@@ -473,8 +473,11 @@ function VisitChapter(props: ChapterProps & { section: Sec<"visit"> }) {
     const href = safeUrl(l.url);
     return href && l.label.trim() ? [{ label: l.label.trim(), href }] : [];
   });
+  // The visit opens with its picture (the tasting room or guests), across the whole column.
+  const [lead, ...more] = photos;
   return (
     <Frame {...props}>
+      {lead && <Figure photo={lead} preview={preview} className="-mx-5 mb-7 sm:-mx-8" captionClassName="px-5 sm:px-8" />}
       <Prose text={section.body} dropCap />
       {section.address && section.map && (
         <div className="mt-7 [&>div]:rounded-none">
@@ -597,7 +600,7 @@ function VisitChapter(props: ChapterProps & { section: Sec<"visit"> }) {
         )}
         <div aria-hidden="true" className="mt-6 h-px bg-[var(--jr-ink)]" />
       </div>
-      <Tail section={section} photos={photos} preview={preview} />
+      <Tail section={section} photos={more.length > 0 ? more : undefined} preview={preview} />
     </Frame>
   );
 }

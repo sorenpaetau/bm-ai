@@ -209,6 +209,10 @@ export const AiWineryDraft = z.object({
   visit: z
     .object({
       pageUrl: z.string().describe("The winery's own visit or tasting page"),
+      photoUrl: photoUrl
+        .optional()
+        .describe("The web address of the best picture on that visit page of the tasting room, its terrace or guests at a tasting. Empty if none. Never a bottle shot, a logo or a picture from another site"),
+      photoAlt: z.string().optional().describe("What that picture shows, in a few words. Empty if no picture"),
       address: z.string().describe("The tasting room's address exactly as the site shows it. Empty if not shown"),
       hours: z.string().describe("Opening hours exactly as the site shows them, short. Empty if not shown"),
       phone: z.string().describe("The phone number for visits as the site shows it. Empty if not shown"),
@@ -270,7 +274,7 @@ The page, top to bottom:
 3. The winery's story (story): 2 to ${MAX_STORY_PARTS} short chapters, each with one picture from the page it comes from. Tell the winery's story, not only the wine's: who makes it, where, how, and coming to visit. Shoppers read on a phone, so keep each chapter to a few sentences.
 4. More photos (photos): up to ${MAX_GALLERY_PHOTOS} pictures of the place and its people from the winery's own site, each different from the ones above.
 5. A picture of the winery (winery), above its family of wines or brands (family): one button each, linking to its page.
-6. Visiting (visit): the address, hours and tastings exactly as its visit page shows them.
+6. Visiting (visit): the address, hours and tastings exactly as its visit page shows them, and one picture from that page of the tasting room or guests.
 7. "Jump to" the winery's own pages (siteLinks): one button each.`;
 }
 
@@ -542,12 +546,15 @@ function visitSections(input: WineryInput, draft?: AiWineryDraft): Section[] {
     })
     .filter((e) => e.title)
     .slice(0, 4);
+  // One picture of the tasting room or guests, from the visit page itself (Dec 2026: more picture-led).
+  const photo = page && v.photoUrl ? sitePicture(input, v.pageUrl, v.photoUrl, clean(v.photoAlt) || "Visiting the winery") : undefined;
   return [
     {
       visible: true,
       aiGenerated: true,
       reviewed: false,
       sources: sourcesFor("brand_pages", page ? [page] : []),
+      ...(photo ? { sitePhoto: photo } : {}),
       id: VISIT_ID,
       type: "visit",
       title: "Come visit",

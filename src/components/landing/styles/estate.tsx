@@ -209,7 +209,7 @@ function Bottle({ m }: { m: PageModel }) {
   const box = "h-[min(35svh,290px)]";
   return (
     <div className={`relative z-10 flex ${box} mt-[calc(30px-min(35svh,290px))] animate-rise items-end justify-center motion-reduce:animate-none`}>
-      {m.productIsDrawing ? (
+      {m.productStandsFree ? (
         <span className="relative inline-flex h-full items-end">
           <span
             aria-hidden="true"

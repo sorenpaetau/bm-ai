@@ -41,17 +41,39 @@ Everything comes from the winery's own website (CLAUDE.md, "Pictures" and the AI
 
 | Part | Standard |
 | --- | --- |
-| Top | Bottle photo (never cropped), wine name, region line, price exactly as the winery's site shows it, bottle sizes |
+| Top | Bottle photo (never cropped), cut out of its background so it stands on the page by itself; wine name, region line, price exactly as the winery's site shows it, bottle sizes |
 | The wine | One short line that sums it up, the site's description, flavours (up to 10), Grape, Vintage, Region, Food pairing; alcohol, awards and rating only as the winery's own site shows them for this vintage |
 | Our story (`winery-story`) | 2 to 4 chapters, 40 to 60 words each, one photo each, real names and places, a one-line intro |
 | Photos (`photos`) | Up to 5 more photos of the place and its people: vineyard, harvest, cellar, tasting room, food. No bottle shots, logos or people who might be under 25 |
 | Our wines (`family`) | The winery's other wines or brands as buttons, under the picture of the winery |
-| Come visit (`visit-us`) | Address, hours and tastings exactly as the visit page shows them; map loads only when tapped |
+| Come visit (`visit-us`) | Opens with one photo of the tasting room, terrace or guests from the visit page; address, hours and tastings exactly as the visit page shows them; map loads only when tapped |
 | Links (`site-links`) | Up to 12 useful pages of the winery's site, in its own menu order and words |
 | Sign-up | "Register this bottle", one sentence on news and invitations, first name and email |
 
 Never on a page: reviews or review quotes, discounts or sales, health claims, anything aimed at under-21s,
 pictures from any site other than the winery's own.
+
+### Picture standards (Dec 14 2026)
+
+The AI picks pictures by their web address and description without seeing them, so every copied picture is
+looked at by the server before it goes on a page (`src/lib/ai/picture-checks.ts`):
+
+- **Big enough**: at least 480 pixels on its long side, so it is sharp on a phone.
+- **A photo, not a graphic**: no logos, icons or illustrations (mostly see-through, or very few colours), and no
+  thin banner strips (wider than 3.2 to 1, or taller than 2.2 to 1).
+- **No bottle shots** in the story, photo wall or visit: the page already shows the bottle. An open-source
+  model finds the main subject; one tall, solid, bottle-shaped object on a plain background is skipped.
+- **No repeats**: a picture that looks the same as one already on the page is skipped.
+- **Faded edges**: website photos that fade into the page (see-through edges) have the fade cut off and are put
+  on white.
+- **The bottle**: its background is taken away by the same model (`src/lib/ai/bottle-cutout.ts`), so it stands
+  on the page's own colour or photo. Only the background goes: the bottle, its label and colours stay exactly
+  as the winery photographed them. The cut-out is checked (one clear object, clean edges, bottle-shaped, not a
+  scene); if any check fails, the original photo stays. The editor shows "Bottle on its own / Original photo"
+  so the winery can switch back.
+
+A person still glances at each test page's pictures before it is shown to anyone: the checks catch the common
+mistakes, not a wrong caption.
 
 ## 3. The page styles
 
@@ -153,6 +175,7 @@ can be changed on any page in the editor (Step 5, "Page style").
 | The picture-led styles | `src/components/landing/styles/<style>*.tsx` |
 | The style picker in the editor | `src/components/landing/style-picker.tsx` |
 | The AI writer's story chapters, photo wall and visit (with their pictures from the winery's own site) | `src/lib/ai/winery.ts`, `src/lib/ai/site-photos.ts` |
+| Picture checks, and the bottle cut-out (`hero.imageCutout`, `imageOriginalUrl`, `imageCutoutUrl`) | `src/lib/ai/picture-checks.ts`, `src/lib/ai/bottle-cutout.ts`, `src/lib/ai/hero-cutout.ts` |
 | The five test wineries' stories, and their page styles | `src/lib/winery-tests/*.json`, `TEST_STYLES` in `src/lib/winery-tests/index.ts` |
 
 The place photo at the top of the picture-led styles is `hero.backdropUrl` if set, otherwise the picture of the

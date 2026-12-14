@@ -176,7 +176,15 @@ export function carryOverBrandMedia(current: LandingContent, fresh: LandingConte
     ...fresh,
     theme: { ...fresh.theme, ...(current.theme.logoUrl ? { logoUrl: current.theme.logoUrl } : {}) },
     hero: current.hero.imageUrl
-      ? { ...fresh.hero, imageUrl: current.hero.imageUrl, imageSource: current.hero.imageSource }
+      ? {
+          ...fresh.hero,
+          imageUrl: current.hero.imageUrl,
+          imageSource: current.hero.imageSource,
+          // The bottle's cut-out and its original (hero-cutout.ts) stay with it.
+          imageCutout: current.hero.imageCutout,
+          imageOriginalUrl: current.hero.imageOriginalUrl,
+          imageCutoutUrl: current.hero.imageCutoutUrl,
+        }
       : fresh.hero,
     sections,
   };

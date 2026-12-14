@@ -84,7 +84,7 @@
           "body": "In 1861 the Prussian immigrant Charles Krug transformed 540 acres of prime Napa Valley land, which came to him through marriage to Carolina Bale, into the valley's very first winery. In 1882 he opened the very first public tasting room in California. In 2013, architect Howard Backen transformed the historic Redwood Cellar into a wine hospitality center.",
           "pageUrl": "https://charleskrug.com/legacy",
           "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/History-Slider_slide-1_desktop.jpg.webp",
-          "photoAlt": "From the Charles Krug history timeline",
+          "photoAlt": "Charles Krug, who founded the winery in 1861",
           "linkLabel": "Our Legacy"
         }
       ],
@@ -96,34 +96,15 @@
       ]
     },
     "photos": [
-      {
-        "pageUrl": "https://charleskrug.com/visit",
-        "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/virtual-great-lawn.png",
-        "photoAlt": "The Great Lawn, next to the Carriage House"
-      },
-      {
-        "pageUrl": "https://charleskrug.com/visit",
-        "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/redwood_cellar_v2_tiny.png",
-        "photoAlt": "The historic Redwood Cellar, home of the tasting room"
-      },
-      {
-        "pageUrl": "https://charleskrug.com/visit",
-        "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/virtual-redwood.png",
-        "photoAlt": "The Reserve Barrel Room"
-      },
-      {
-        "pageUrl": "https://charleskrug.com/visit",
-        "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/virtual-library.png",
-        "photoAlt": "The Vintage Selection Library"
-      },
-      {
-        "pageUrl": "https://charleskrug.com/wines",
-        "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/Voltz-Slinsen-bg-03.png",
-        "photoAlt": "The Voltz & Slinsen estate"
-      }
+      { "pageUrl": "https://charleskrug.com/visit", "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/virtual-great-lawn.png", "photoAlt": "The Great Lawn, next to the Carriage House" },
+      { "pageUrl": "https://charleskrug.com/visit", "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/virtual-redwood.png", "photoAlt": "Barrels inside the historic Redwood Cellar" },
+      { "pageUrl": "https://charleskrug.com/visit", "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/virtual-library.png", "photoAlt": "The Vintage Selection Library" },
+      { "pageUrl": "https://charleskrug.com/wines", "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/Voltz-Slinsen-bg-03.png", "photoAlt": "The Voltz & Slinsen estate" }
     ],
     "visit": {
       "pageUrl": "https://charleskrug.com/visit",
+      "photoUrl": "https://charleskrug.com/wp-content/uploads/2020/03/redwood_cellar_v2_tiny.png",
+      "photoAlt": "The historic Redwood Cellar, home of the tasting room",
       "address": "2800 Main Street, St. Helena, CA 94574",
       "hours": "All tastings by appointment only; Cucina di Rosa open daily, 10:30am until 5:00pm",
       "phone": "(707) 967-2229",

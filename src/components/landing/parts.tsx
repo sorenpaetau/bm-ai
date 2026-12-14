@@ -351,10 +351,12 @@ export function SectionCard({ section, preview }: { section: Section; preview: b
         </span>
         {section.title}
       </h2>
+      {/* A visit opens with its picture (the tasting room or guests), before the map and hours. */}
+      {section.type === "visit" && <ImageStrip images={section.images ?? []} className="mb-5" />}
       <SectionBody section={section} preview={preview} />
       {section.type === "story" && section.display === "gallery" ? (
         <PhotoMosaic images={section.images} className="mt-5" />
-      ) : (
+      ) : section.type === "visit" ? null : (
         <ImageStrip images={section.images ?? []} className="mt-5" />
       )}
       <VideoList videos={section.videos ?? []} className="mt-5" />
