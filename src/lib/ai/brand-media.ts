@@ -174,7 +174,13 @@ export function carryOverBrandMedia(current: LandingContent, fresh: LandingConte
 
   return {
     ...fresh,
-    theme: { ...fresh.theme, ...(current.theme.logoUrl ? { logoUrl: current.theme.logoUrl } : {}) },
+    // The page keeps its logo, its look (page style) and, in "Their own look", the winery's colours and fonts.
+    theme: {
+      ...fresh.theme,
+      ...(current.theme.logoUrl ? { logoUrl: current.theme.logoUrl } : {}),
+      ...(current.theme.style ? { style: current.theme.style } : {}),
+      ...(current.theme.brand ? { brand: current.theme.brand } : {}),
+    },
     hero: current.hero.imageUrl
       ? {
           ...fresh.hero,

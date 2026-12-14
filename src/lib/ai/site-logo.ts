@@ -63,7 +63,8 @@ export function cleanSvg(svg: string): string | null {
       const v = (a ?? b ?? "").trim();
       return v.startsWith("#") || /^data:image\/(png|jpeg|gif|webp);/i.test(v) ? all : "";
     })
-    .replace(/url\(\s*["']?(?!#)[^)]*\)/gi, "none")
+    // url(...) only to a part of the drawing ("#id", quoted or not); anything else is dropped.
+    .replace(/url\(([^)]*)\)/gi, (all, inner: string) => (/^\s*(["']?)\s*#[\w.:-]*\s*\1\s*$/.test(inner) ? all : "none"))
     .replace(/@import[^;]*;/gi, "");
   // Drawn on its own (not inside a web page), an SVG needs its namespace.
   if (!/\sxmlns\s*=/.test(s.slice(0, s.indexOf(">")))) s = s.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');

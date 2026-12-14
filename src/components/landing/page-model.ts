@@ -91,7 +91,11 @@ export function pageModel(props: LandingProps): PageModel {
   const check: GenuineCheck =
     genuine ?? (preview ? { status: "verified", tagCode: "", scans: 1, firstScanAt: null, sample: true } : { status: "none" });
   const style = pageStyleId(theme);
-  const brandKit = style === "house" ? (theme.brand ?? null) : null;
+  // A logo the winery set in the editor wins over the one copied from its website (it has no known tone,
+  // so it is never put on a band).
+  const ownLogo = safeUrl(theme.logoUrl);
+  const kit = style === "house" ? (theme.brand ?? null) : null;
+  const brandKit = kit && ownLogo ? { ...kit, logo: { url: ownLogo } } : kit;
   const visible = sectionsToShow(content.sections, { preview, now });
   const backdrop = style === "classic" ? null : backdropFor(content, visible);
   // The picture-led styles show the place photo big at the top, so it isn't repeated further down.
@@ -113,7 +117,7 @@ export function pageModel(props: LandingProps): PageModel {
     check,
     noun: tapNoun(vertical),
     brand: hero.brand,
-    logo: brandKit ? (safeUrl(brandKit.logo?.url) ?? safeUrl(theme.logoUrl)) : safeUrl(theme.logoUrl),
+    logo: ownLogo ?? (brandKit ? safeUrl(brandKit.logo?.url) : null),
     brandKit,
     productImage: productSrc ? { src: productSrc, alt: hero.title, source: hero.imageSource } : null,
     productStandsFree: productSrc ? isDrawing(productSrc) || hero.imageCutout === true : false,

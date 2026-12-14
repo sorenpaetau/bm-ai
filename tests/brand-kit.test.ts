@@ -11,6 +11,7 @@ import { demoWineryContent } from "../src/lib/demo-winery";
 import { KIT_STYLES, pageStyleId } from "../src/lib/page-styles";
 import { knownLogo, packBrandKit, TEST_PACKS, testContent } from "../src/lib/winery-tests";
 import { shortPage } from "../src/lib/ai/winery";
+import { carryOverBrandMedia } from "../src/lib/ai/brand-media";
 
 // "Their own look" (Dec 2026, soren: build each winery's page "in their style, so it's still their style,
 // not ours"): a winery's colours, fonts, headings, buttons and logo, read from its own website.
@@ -72,6 +73,10 @@ test("the logo is found in the page header, and an SVG logo is cleaned before it
   assert.ok(clean.startsWith("<svg"), clean);
   for (const bad of ["onload", "<script", "evil.example", "@import"]) assert.ok(!clean.includes(bad), `${bad} removed`);
   assert.equal(cleanSvg('<!DOCTYPE svg [<!ENTITY x "y">]><svg/>'), null, "entities refused");
+  // Gradients, masks and clips inside the drawing stay, quoted or not; outside addresses go.
+  const fills = cleanSvg(`<svg><rect fill="url('#g')"/><rect fill='url("#h")'/><rect fill="url(#i)"/><rect fill="url('https://evil.example/y')"/></svg>`) ?? "";
+  for (const kept of ["url('#g')", 'url("#h")', "url(#i)"]) assert.ok(fills.includes(kept), `${kept} kept`);
+  assert.ok(!fills.includes("evil.example"));
 });
 
 test("CSS is read rule by rule, through @media blocks, with variables filled in", () => {
@@ -159,6 +164,16 @@ test("'Their own look' draws the page in the winery's colours, fonts and logo", 
   assert.ok(html.includes(KIT.logo!.url), "their logo");
   assert.ok(html.includes(".jr-brand .jr-btn"), "their button style");
   assert.ok(html.includes(content.hero.title));
+  // A logo the winery set in the editor replaces the copied one (and is never put on a band).
+  const own = renderToStaticMarkup(
+    React.createElement(LandingView, {
+      content: { ...content, theme: { ...content.theme, style: "house", brand: KIT, logoUrl: "/media/00000000-0000-4000-8000-000000000002" } },
+      slug: "demo-page",
+      vertical: "wine_spirits",
+    }),
+  );
+  assert.ok(own.includes("/media/00000000-0000-4000-8000-000000000002"));
+  assert.ok(!own.includes(KIT.logo!.url), "the copied logo gives way");
   // Without a kit the same style is simply the Journal.
   const plain = renderToStaticMarkup(
     React.createElement(LandingView, { content: { ...content, theme: { ...content.theme, style: "house" } }, slug: "demo-page", vertical: "wine_spirits" }),
@@ -179,4 +194,13 @@ test("every test winery carries its own look, and its logo is copied only once",
     assert.deepEqual(knownLogo(pack, [{ ...content, theme: { ...content.theme, brand: { ...content.theme.brand, logo } } }]), logo);
     assert.equal(knownLogo(pack, [content]), null, `${pack.key}: no logo yet`);
   }
+});
+
+test("an AI redraft keeps the page's look: its style and the winery's own colours, fonts and logo", () => {
+  const base = LandingContent.parse(demoWineryContent());
+  const current: LandingContent = { ...base, theme: { ...base.theme, style: "house", brand: KIT } };
+  const fresh: LandingContent = { ...base, theme: { ...base.theme, style: undefined, brand: undefined } };
+  const carried = carryOverBrandMedia(current, fresh);
+  assert.equal(carried.theme.style, "house");
+  assert.deepEqual(carried.theme.brand, KIT);
 });

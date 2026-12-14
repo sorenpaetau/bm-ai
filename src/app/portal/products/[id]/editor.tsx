@@ -451,7 +451,11 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
             label="Logo (optional)"
             value={content.theme.logoUrl}
             onChange={(url) => update((d) => void (d.theme.logoUrl = url))}
-            hint="Shown at the top of the page instead of your name in capitals. A logo on a see-through background works best."
+            hint={
+              content.theme.brand?.logo && !content.theme.logoUrl
+                ? "\"Their own look\" shows the logo copied from your website. Add one here to use it instead."
+                : "Shown at the top of the page instead of your name in capitals. A logo on a see-through background works best."
+            }
           />
           <div className="flex flex-wrap items-center gap-4">
             <Toggle label="Ask customers to confirm their age" checked={content.ageGate.enabled} onChange={(v) => update((d) => void (d.ageGate.enabled = v))} />
