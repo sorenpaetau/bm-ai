@@ -8,6 +8,7 @@ import {
   formatCents,
   pageFeeForYear,
   pageYear,
+  billableYears,
   quoteTags,
   tierFor,
 } from "../src/lib/pricing";
@@ -85,4 +86,11 @@ test("a page's year counts from the day it first went live", () => {
 
 test("the free kit is 1 page and 5 stickers", () => {
   assert.deepEqual({ pages: FREE_KIT.pages, tags: FREE_KIT.tags, priceCents: FREE_KIT.priceCents }, { pages: 1, tags: 5, priceCents: 0 });
+});
+
+test("billable years cover every paid year so far, so a missed year is still billed", () => {
+  assert.deepEqual(billableYears(1), [1]);
+  assert.deepEqual(billableYears(2), [1, 2]);
+  assert.deepEqual(billableYears(3), [1, 2, 3]);
+  assert.deepEqual(billableYears(7), [1, 2, 3]);
 });

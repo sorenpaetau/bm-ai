@@ -333,3 +333,16 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_version text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS terms_accepted_at timestamptz;
 -- Free kit requests ask for the winery's website, so B&M can build the free page from it.
 ALTER TABLE starter_kit_requests ADD COLUMN IF NOT EXISTS website text;
+
+-- Every Stripe Checkout opened for page fees, and the fees it covers. A fee can be in several checkouts
+-- (a second tab, a retry), so a payment is matched to its fees here, never only by the latest checkout.
+CREATE TABLE IF NOT EXISTS page_fee_checkouts (
+  stripe_session_id text NOT NULL,
+  fee_id            uuid NOT NULL REFERENCES page_fees(id) ON DELETE CASCADE,
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (stripe_session_id, fee_id)
+);
+CREATE INDEX IF NOT EXISTS page_fee_checkouts_fee_idx ON page_fee_checkouts (fee_id);
+INSERT INTO page_fee_checkouts (stripe_session_id, fee_id)
+  SELECT stripe_session_id, id FROM page_fees WHERE stripe_session_id IS NOT NULL
+  ON CONFLICT DO NOTHING;

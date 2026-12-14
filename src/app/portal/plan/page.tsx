@@ -32,7 +32,7 @@ async function confirmPayment(sessionId: string, companyId: string) {
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paid?: string; cancelled?: string; error?: string; invoice?: string }>;
+  searchParams: Promise<{ paid?: string; cancelled?: string; error?: string; invoice?: string; pending?: string }>;
 }) {
   const user = await requireUser();
   const params = await searchParams;
@@ -49,7 +49,8 @@ export default async function BillingPage({
   const unpaid = fees.filter((f) => f.status === "due" || f.status === "invoiced");
   const due = fees.filter((f) => f.status === "due");
   const dueCents = due.reduce((n, f) => n + f.amountCents, 0);
-  const invoicedCents = unpaid.filter((f) => f.status === "invoiced").reduce((n, f) => n + f.amountCents, 0);
+  const unpaidCents = unpaid.reduce((n, f) => n + f.amountCents, 0);
+  const invoicedCents = unpaidCents - dueCents;
   const canPay = stripeEnabled() && !user.staff;
   const now = new Date();
 
@@ -79,6 +80,12 @@ export default async function BillingPage({
           Thanks. We&apos;ll email you an invoice for your page fees.
         </div>
       )}
+      {params.pending && (
+        <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
+          A card payment for these fees is still open or being confirmed by the bank. Finish it in the other window, or try
+          again in a few minutes. You won&apos;t be charged twice.
+        </div>
+      )}
       {params.cancelled && <div role="status" className="rounded-2xl border border-line bg-paper p-5 text-sm">Checkout cancelled. Nothing was charged.</div>}
       {params.error && (
         <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">
@@ -88,29 +95,32 @@ export default async function BillingPage({
 
       <Card className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">Due now</p>
-          <p className="mt-1 font-serif text-4xl font-semibold">{formatCents(dueCents)}</p>
+          <p className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">To pay</p>
+          <p className="mt-1 font-serif text-4xl font-semibold">{formatCents(unpaidCents)}</p>
           <p className="text-sm text-muted">
-            {dueCents > 0
-              ? `For ${due.length} page${due.length === 1 ? "" : "s"}.`
+            {unpaidCents > 0
+              ? `For ${unpaid.length} page${unpaid.length === 1 ? "" : "s"}.`
               : pages.length
                 ? "Nothing to pay right now."
                 : "Nothing yet. Fees start when a page goes live."}
-            {invoicedCents > 0 && ` ${formatCents(invoicedCents)} is on an invoice we've sent or are sending you.`}
+            {invoicedCents > 0 &&
+              ` ${invoicedCents === unpaidCents ? "All of it" : formatCents(invoicedCents)} is on an invoice we've sent or are sending you${canPay ? "; you can also pay it by card" : ""}.`}
           </p>
         </div>
-        {dueCents > 0 && !user.staff && (
+        {unpaidCents > 0 && !user.staff && (
           <div className="flex flex-col gap-2 sm:flex-row">
             {canPay && (
               <form action={payPageFees}>
-                <Button type="submit">Pay {formatCents(dueCents)} by card</Button>
+                <Button type="submit">Pay {formatCents(unpaidCents)} by card</Button>
               </form>
             )}
-            <form action={requestPageFeeInvoice}>
-              <Button type="submit" variant={canPay ? "ghost" : "primary"}>
-                {canPay ? "Send me an invoice instead" : "Send me an invoice"}
-              </Button>
-            </form>
+            {dueCents > 0 && (
+              <form action={requestPageFeeInvoice}>
+                <Button type="submit" variant={canPay ? "ghost" : "primary"}>
+                  {canPay ? "Send me an invoice instead" : "Send me an invoice"}
+                </Button>
+              </form>
+            )}
           </div>
         )}
       </Card>
