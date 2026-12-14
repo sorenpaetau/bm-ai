@@ -30,6 +30,8 @@ export async function unverifyCompany(companyId: string) {
 }
 
 const KitStatus = z.enum(["new", "approved", "shipped", "declined"]);
+const RequestStatus = z.enum(["new", "working", "done"]);
+const FeeStatus = z.enum(["due", "invoiced", "paid", "waived"]);
 const MessageStatus = z.enum(["new", "replied", "closed"]);
 const QuoteStatus = z.enum(["sent", "accepted", "invoiced", "paid", "shipped", "cancelled"]);
 
@@ -51,6 +53,26 @@ export async function setQuoteStatus(quoteId: string, form: FormData) {
   revalidatePath("/admin");
 }
 
+/** A winery's request for a change or more pages (change_requests). */
+export async function setRequestStatus(requestId: string, form: FormData) {
+  await requireBmAdmin();
+  const status = RequestStatus.parse(form.get("status"));
+  await sql`
+    UPDATE change_requests SET status = ${status}, done_at = CASE WHEN ${status} = 'done' THEN now() END
+    WHERE id = ${id.parse(requestId)}`;
+  revalidatePath("/admin");
+}
+
+/** A landing page fee: mark it invoiced, paid (e.g. a check arrived) or waived. */
+export async function setPageFeeStatus(feeId: string, form: FormData) {
+  await requireBmAdmin();
+  const status = FeeStatus.parse(form.get("status"));
+  await sql`
+    UPDATE page_fees SET status = ${status}, paid_at = CASE WHEN ${status} = 'paid' THEN COALESCE(paid_at, now()) END
+    WHERE id = ${id.parse(feeId)}`;
+  revalidatePath("/admin");
+}
+
 // ---------------------------------------------------------------- B&M builds the first page (Jens, Nov 18)
 
 /** Open the portal as this company, to build or fix its pages. Publishing stays with the company. */
@@ -61,6 +83,15 @@ export async function workOnCompany(companyId: string) {
   if (!company) redirect("/admin");
   await setStaffCompany(cid);
   redirect("/portal");
+}
+
+/** Opens one of a company's pages in the editor, as staff working for that company. */
+export async function openCompanyPage(companyId: string, productId: string) {
+  await requireBmAdmin();
+  const [page] = await sql`SELECT 1 FROM products WHERE id = ${id.parse(productId)} AND company_id = ${id.parse(companyId)}`;
+  if (!page) redirect("/admin");
+  await setStaffCompany(companyId);
+  redirect(`/portal/products/${productId}`);
 }
 
 /** Back to the admin page from building a company's pages. */
@@ -79,9 +110,9 @@ const NewWinery = z.object({
 });
 
 /**
- * Starts an account for a winery that hasn't signed up yet, so B&M.ai can build its first page and
- * show it. Opens Create a page as that winery. The winery takes the account over later with a
- * hand-over link, and approves the page itself before it goes live.
+ * Starts an account for a winery that hasn't signed up yet, so B&M can build its pages and show them.
+ * Opens "Build their pages" for it. The winery takes the account over later with a hand-over link, and
+ * approves each page itself before it goes live.
  */
 export async function startCompanyForWinery(_prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   await requireBmAdmin();
@@ -100,9 +131,35 @@ export async function startCompanyForWinery(_prev: AdminFormState, form: FormDat
   }
   const [row] = await sql<{ id: string }[]>`
     INSERT INTO companies (name, vertical, website, started_by_bm) VALUES (${name}, ${vertical}, ${website}, true) RETURNING id`;
-  await setStaffCompany(row.id);
   revalidatePath("/admin");
-  redirect("/portal/products/new");
+  redirect(`/admin/build/${row.id}`);
+}
+
+/**
+ * From a free kit request: start the winery's account with the name and website it gave us, link the
+ * request to it, and open "Build their pages" to make its free page. Hand it over to the person who asked.
+ */
+export async function startAccountFromKit(requestId: string) {
+  await requireBmAdmin();
+  const [kit] = await sql<{ companyName: string; website: string | null; companyId: string | null }[]>`
+    SELECT company_name, website, company_id FROM starter_kit_requests WHERE id = ${id.parse(requestId)}`;
+  if (!kit) redirect("/admin");
+  if (kit.companyId) redirect(`/admin/build/${kit.companyId}`);
+  let website: string | null = null;
+  try {
+    const url = kit.website ? new URL(/^https?:\/\//i.test(kit.website) ? kit.website : `https://${kit.website}`) : null;
+    website = url && /\.[a-z]{2,}$/i.test(url.hostname) ? url.href : null;
+  } catch {
+    website = null;
+  }
+  const companyId = await sql.begin(async (tx) => {
+    const [row] = await tx<{ id: string }[]>`
+      INSERT INTO companies (name, vertical, website, started_by_bm) VALUES (${kit.companyName}, 'wine_spirits', ${website}, true) RETURNING id`;
+    await tx`UPDATE starter_kit_requests SET company_id = ${row.id}, status = CASE WHEN status = 'new' THEN 'approved' ELSE status END WHERE id = ${requestId}`;
+    return row.id;
+  });
+  revalidatePath("/admin");
+  redirect(`/admin/build/${companyId}`);
 }
 
 const Handover = z.object({

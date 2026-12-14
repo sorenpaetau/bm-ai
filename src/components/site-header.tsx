@@ -28,11 +28,11 @@ export function SiteHeader() {
             </Link>
           </span>
           <ButtonLink href="/starter-kit" className="whitespace-nowrap">
-            <span className="sm:hidden">Starter kit</span>
-            <span className="hidden sm:inline">Free starter kit</span>
+            <span className="sm:hidden">Free kit</span>
+            <span className="hidden sm:inline">Get the free kit</span>
           </ButtonLink>
           <MobileMenu
-            items={[...MARKETING_NAV, { href: "/starter-kit", label: "Free starter kit" }, { href: "/login", label: "Client portal" }]}
+            items={[...MARKETING_NAV, { href: "/starter-kit", label: "Free kit" }, { href: "/login", label: "Client portal" }]}
           />
         </div>
       </Container>

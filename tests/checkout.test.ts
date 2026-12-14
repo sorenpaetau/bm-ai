@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatShipTo, orderAlertText, orderNumber, planLineItem, tagLineItems, type OrderLine } from "../src/lib/checkout";
+import { formatShipTo, orderAlertText, orderNumber, pageFeeLabel, pageFeeLineItems, tagLineItems, type OrderLine } from "../src/lib/checkout";
 import { quoteTags } from "../src/lib/pricing";
 
 const quote = quoteTags([
@@ -14,8 +14,8 @@ test("Stripe line items charge exactly the quoted total", () => {
   const items = tagLineItems(lines, slugs, "https://brandnmarketing.com/");
   const charged = items.reduce((n, i) => n + i.price_data!.unit_amount! * i.quantity!, 0);
   assert.equal(charged, quote.totalCents);
-  assert.equal(items[0].price_data!.unit_amount, 38);
-  assert.equal(items[1].price_data!.unit_amount, 43); // 38 + 5 custom print
+  assert.equal(items[0].price_data!.unit_amount, 48); // 5,500 tags: the 5,000-9,999 rate
+  assert.equal(items[1].price_data!.unit_amount, 53); // 48 + 5 custom print
 });
 
 test("line items name the landing page each tag points to", () => {
@@ -24,11 +24,18 @@ test("line items name the landing page each tag points to", () => {
   assert.doesNotMatch(second.price_data!.product_data!.description!, /\/p\//);
 });
 
-test("hosting plans bill monthly or yearly at the plan price", () => {
-  const year = planLineItem("gold", "year");
-  assert.equal(year.price_data!.unit_amount, 300_000);
-  assert.equal(year.price_data!.recurring!.interval, "year");
-  assert.equal(planLineItem("silver", "month").price_data!.unit_amount, 4_900);
+test("page fees: one line per page-year, once each, naming the page", () => {
+  const fees = [
+    { id: "f1", productName: "Cabernet 2023", slug: "ridgeline-cabernet-2023", year: 1, amountCents: 10_000 },
+    { id: "f2", productName: "Chardonnay 2024", slug: "ridgeline-chardonnay-2024", year: 2, amountCents: 5_000 },
+  ];
+  const items = pageFeeLineItems(fees, "https://brandnmarketing.com/");
+  assert.equal(items.length, 2);
+  assert.equal(items.reduce((n, i) => n + i.price_data!.unit_amount! * i.quantity!, 0), 15_000);
+  assert.equal(items[1].price_data!.product_data!.name, "Landing page: Chardonnay 2024 (year 2)");
+  assert.match(items[0].price_data!.product_data!.description!, /brandnmarketing\.com\/p\/ridgeline-cabernet-2023/);
+  assert.equal(items[0].price_data!.recurring, undefined); // nothing renews by itself
+  assert.equal(pageFeeLabel({ productName: "Rosé", year: 3 }), "Landing page: Rosé (year 3)");
 });
 
 test("order numbers are short and stable", () => {
@@ -47,8 +54,8 @@ test("order alert lists tags, pages and the address", () => {
     shipTo: { name: "Ridgeline Cellars", address: { line1: "1 Vineyard Rd", city: "Napa", state: "CA", postal_code: "94558", country: "US" } },
     notes: null,
   });
-  assert.match(text, /paid \$2,215 by card for 5,500 tags/);
-  assert.match(text, /3,000 x Standard tag for Ridgeline Reserve Cabernet 2021 \(page https:\/\/brandnmarketing\.com\/p\/ridgeline/);
+  assert.match(text, /paid \$2,765 by card for 5,500 tags/);
+  assert.match(text, /3,000 x Standard sticker for Ridgeline Reserve Cabernet 2021 \(page https:\/\/brandnmarketing\.com\/p\/ridgeline/);
   assert.match(text, /Napa CA 94558/);
 });
 

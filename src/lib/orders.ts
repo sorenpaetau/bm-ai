@@ -3,9 +3,8 @@ import type Stripe from "stripe";
 import { orderAlertText, orderNumber, type OrderLine, type ShipTo } from "./checkout";
 import { sql } from "./db";
 import { sendEmail, staffAlertRecipients } from "./email";
-import { formatCents, HOSTING_PLANS, type PlanId } from "./pricing";
+import { formatCents } from "./pricing";
 import { SITE } from "./site";
-import { getStripe } from "./stripe";
 
 // What happens after Stripe takes a payment. Called from the webhook and from the page the brand lands
 // on after paying, so a payment is recorded even if one of the two never arrives. Both paths are safe to
@@ -65,44 +64,4 @@ async function alertStaffOfPaidOrder(
       notes: order.notes,
     }),
   });
-}
-
-const LIVE_STATUSES = new Set<Stripe.Subscription.Status>(["active", "trialing", "past_due"]);
-const ENDED_STATUSES = new Set<Stripe.Subscription.Status>(["canceled", "unpaid", "incomplete_expired"]);
-
-/** Keeps companies.plan in step with the brand's Stripe hosting subscription. */
-export async function applySubscription(sub: Stripe.Subscription): Promise<void> {
-  const companyId = sub.metadata?.company_id;
-  const plan = sub.metadata?.plan as PlanId | undefined;
-  const interval = sub.metadata?.interval;
-  const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-
-  if (LIVE_STATUSES.has(sub.status) && companyId && plan && plan in HOSTING_PLANS && (interval === "month" || interval === "year")) {
-    const [updated] = await sql<{ name: string; previous: string | null }[]>`
-      UPDATE companies c SET plan = ${plan}, plan_interval = ${interval}, plan_status = ${sub.status},
-             stripe_customer_id = ${customer}, stripe_subscription_id = ${sub.id}, stripe_mode = ${sub.livemode ? "live" : "test"}
-      FROM (SELECT id, stripe_subscription_id AS previous FROM companies WHERE id = ${companyId}) old
-      WHERE c.id = old.id
-      RETURNING c.name, old.previous`;
-    if (updated && updated.previous !== sub.id) {
-      await sendEmail({
-        to: staffAlertRecipients(),
-        subject: `New hosting plan: ${updated.name} chose ${HOSTING_PLANS[plan].label} (${interval === "month" ? "monthly" : "yearly"})`,
-        text: `${updated.name} signed up for the ${HOSTING_PLANS[plan].label} hosting plan, billed ${interval === "month" ? "monthly" : "yearly"} by card.\n\nSee ${SITE.url.replace(/\/$/, "")}/admin#companies`,
-      });
-    }
-  } else if (ENDED_STATUSES.has(sub.status)) {
-    await sql`
-      UPDATE companies SET plan = 'starter', plan_interval = NULL, plan_status = ${sub.status}
-      WHERE stripe_subscription_id = ${sub.id}`;
-  }
-}
-
-/** After a hosting checkout: look up the new subscription and apply it. */
-export async function recordPlanCheckout(session: Stripe.Checkout.Session): Promise<void> {
-  if (session.mode !== "subscription" || !session.subscription) return;
-  const stripe = getStripe();
-  if (!stripe) return;
-  const sub = typeof session.subscription === "string" ? await stripe.subscriptions.retrieve(session.subscription) : session.subscription;
-  await applySubscription(sub);
 }

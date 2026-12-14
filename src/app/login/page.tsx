@@ -18,7 +18,7 @@ export default async function LoginPage() {
         <>
           New to B&amp;M.ai?{" "}
           <Link href="/signup" className="font-medium text-brand underline">
-            Create an account
+            Register your brand
           </Link>
         </>
       }

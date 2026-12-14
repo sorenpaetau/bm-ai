@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Button, Card, inputClass } from "@/components/ui";
-import { formatCents, quoteTags, TAG_TIERS, TAG_TYPES, type TagType } from "@/lib/pricing";
+import { formatCents, quoteTags, TAG_QUOTE_FROM, TAG_TIERS, TAG_TYPES, type TagType } from "@/lib/pricing";
 import { payByCard, requestQuote, type QuoteState } from "./actions";
 
 type Line = { productId: string; label: string; quantity: number; tagType: TagType };
@@ -16,6 +16,8 @@ export function QuoteForm({ products, canPayByCard }: { products: { id: string; 
   const nameOf = (l: Line) => products.find((p) => p.id === l.productId)?.name ?? l.label;
   const quote = quoteTags(lines.map((l) => ({ label: nameOf(l), quantity: l.quantity || 0, tagType: l.tagType })));
   const set = (i: number, patch: Partial<Line>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  // Very large orders get a price from us, so they can't be paid by card straight away.
+  const cardOk = canPayByCard && !quote.quoteOnly;
 
   if (state.ok) {
     return (
@@ -29,7 +31,7 @@ export function QuoteForm({ products, canPayByCard }: { products: { id: string; 
   }
 
   return (
-    <form action={canPayByCard ? payAction : requestAction} className="space-y-5">
+    <form action={cardOk ? payAction : requestAction} className="space-y-5">
       <input type="hidden" name="lines" value={JSON.stringify(lines)} />
       <Card className="space-y-4">
         {lines.map((l, i) => (
@@ -132,9 +134,15 @@ export function QuoteForm({ products, canPayByCard }: { products: { id: string; 
             </table>
             <p className="mt-3 text-xs text-muted">
               Your whole order gets the {formatCents(quote.tierCents)}-per-tag rate for {quote.totalQuantity.toLocaleString()} tags. Bigger
-              orders pay less per tag (from {formatCents(TAG_TIERS[TAG_TIERS.length - 1].cents)} each). Page hosting is billed separately, not on
+              orders pay less per tag (down to {formatCents(TAG_TIERS[TAG_TIERS.length - 1].cents)} each). Page fees are billed separately, not on
               this order.
             </p>
+            {quote.quoteOnly && (
+              <p className="mt-2 rounded-lg bg-sky-50 p-3 text-xs text-sky-950 ring-1 ring-sky-200 ring-inset">
+                Orders of {TAG_QUOTE_FROM.toLocaleString("en-US")} tags or more get a price from us. The total above is the most you&apos;d
+                pay. Send the request and we&apos;ll email you a quote.
+              </p>
+            )}
           </>
         )}
         <label className="mt-5 block space-y-1">
@@ -142,7 +150,7 @@ export function QuoteForm({ products, canPayByCard }: { products: { id: string; 
           <textarea name="notes" rows={3} placeholder="Delivery date, label size, artwork…" className={inputClass} />
         </label>
         {state.error && <p className="mt-3 text-sm text-red-700">{state.error}</p>}
-        {canPayByCard ? (
+        {cardOk ? (
           <>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button type="submit" disabled={pending || quote.totalQuantity === 0}>

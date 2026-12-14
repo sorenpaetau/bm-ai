@@ -1,6 +1,6 @@
 // Pure helpers for card checkout: no database or Stripe calls, so they are easy to test.
 import type Stripe from "stripe";
-import { HOSTING_PLANS, TAG_TYPES, formatCents, planPriceCents, type PlanId, type PlanInterval, type TagType } from "./pricing";
+import { TAG_TYPES, formatCents, type TagType } from "./pricing";
 
 /** A tag order line as stored in quotes.lines. productId points at the product (landing page) the tags are for. */
 export type OrderLine = {
@@ -40,21 +40,27 @@ export function tagLineItems(lines: OrderLine[], slugs: Map<string, string>, sit
   });
 }
 
-/** Stripe Checkout line item for a hosting plan, billed every month or every year. */
-export function planLineItem(plan: PlanId, interval: PlanInterval): Stripe.Checkout.SessionCreateParams.LineItem {
-  const p = HOSTING_PLANS[plan];
-  return {
+/** A landing page's fee for one year, as shown on the Billing page and sent to Stripe Checkout. */
+export type PageFeeLine = { id: string; productName: string; slug: string; year: number; amountCents: number };
+
+/** "Year 1", "Year 2"... with the page's name, e.g. "Landing page: Cabernet 2023 (year 2)". */
+export function pageFeeLabel(f: Pick<PageFeeLine, "productName" | "year">) {
+  return `Landing page: ${f.productName} (year ${f.year})`;
+}
+
+/** Stripe Checkout line items for page fees. Each page-year is its own line, so the receipt lists every page. */
+export function pageFeeLineItems(fees: PageFeeLine[], siteUrl: string): Stripe.Checkout.SessionCreateParams.LineItem[] {
+  return fees.map((f) => ({
     quantity: 1,
     price_data: {
       currency: "usd",
-      unit_amount: planPriceCents(plan, interval),
-      recurring: { interval },
+      unit_amount: f.amountCents,
       product_data: {
-        name: `B&M.ai ${p.label} hosting`,
-        description: `Landing pages for up to ${p.skus.toLocaleString("en-US")} products, billed ${interval === "month" ? "monthly" : "yearly"}.`,
+        name: pageFeeLabel(f).slice(0, 250),
+        description: `Hosting, tap reports and updates for ${pageUrl(siteUrl, f.slug)} for one year.`.slice(0, 500),
       },
     },
-  };
+  }));
 }
 
 type Address = { line1?: string | null; line2?: string | null; city?: string | null; state?: string | null; postal_code?: string | null; country?: string | null };

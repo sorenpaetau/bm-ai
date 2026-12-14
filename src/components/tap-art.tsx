@@ -276,18 +276,19 @@ export function OpenStepArt({ className = "" }: { className?: string }) {
   );
 }
 
-/** A sheet of ten stickers, as they arrive in the starter kit. */
-export function StickerSheet({ className = "" }: { className?: string }) {
-  const spots = Array.from({ length: 10 }, (_, i) => ({ x: 46 + (i % 5) * 52, y: 62 + Math.floor(i / 5) * 56 }));
+/** A sheet of stickers, as they arrive in the free kit (five in a row, Jens's Dec 13 2026 kit). */
+export function StickerSheet({ className = "", count = 5 }: { className?: string; count?: number }) {
+  const rows = Math.ceil(count / 5);
+  const spots = Array.from({ length: count }, (_, i) => ({ x: 46 + (i % 5) * 52, y: 62 + Math.floor(i / 5) * 56 + (rows === 1 ? 28 : 0) }));
   return (
-    <svg viewBox="0 0 300 180" className={className} role="img" aria-label="A sheet of ten tap stickers">
+    <svg viewBox="0 0 300 180" className={className} role="img" aria-label={`A sheet of ${count} tap stickers`}>
       <rect x="6" y="10" width="288" height="164" rx="14" fill="#000" opacity="0.06" />
       <rect x="0" y="0" width="288" height="164" rx="14" fill="#fff" stroke="rgb(0 0 0 / 0.08)" />
       <text x="20" y="24" fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="9" fontWeight="700" letterSpacing="1.4" fill={NAVY}>
-        B&amp;M.ai · STARTER KIT
+        B&amp;M · FREE KIT
       </text>
       <text x="268" y="24" textAnchor="end" fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="8.5" fill="#645d55">
-        10 tags
+        {count} tags
       </text>
       {spots.map((p, i) => (
         <g key={i} transform={`translate(${p.x - 26} ${p.y - 30})`}>

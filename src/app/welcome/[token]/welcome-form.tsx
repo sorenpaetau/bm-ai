@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Button, Field, inputClass } from "@/components/ui";
-import { FormError } from "@/app/login/_components/auth-shell";
+import { FormError, TermsCheckbox } from "@/app/login/_components/auth-shell";
 import { acceptHandover, type WelcomeState } from "./actions";
 
 export function WelcomeForm({ token, email, firstName, lastName }: { token: string; email: string; firstName: string; lastName: string }) {
@@ -24,6 +24,7 @@ export function WelcomeForm({ token, email, firstName, lastName }: { token: stri
       <Field label="Choose a password" hint="At least 8 characters.">
         <input name="password" type="password" autoComplete="new-password" required minLength={8} className={inputClass} />
       </Field>
+      <TermsCheckbox />
       <Button type="submit" size="lg" disabled={pending} className="w-full">
         {pending ? "Opening your pages…" : "Take over my pages"}
       </Button>

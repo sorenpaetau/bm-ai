@@ -52,8 +52,8 @@ const benefits = [
   },
   {
     icon: SparkIcon,
-    title: "AI writes the first draft",
-    body: "Type in your product name and we draft the page for you. You review every word before it goes live.",
+    title: "We build your pages for you",
+    body: "We build each page from your own website, with help from AI: your wine, your story, your pictures. You check every word and approve it before it goes live.",
     status: "now" as const,
   },
   {

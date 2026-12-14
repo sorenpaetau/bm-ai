@@ -1,8 +1,9 @@
 import type Stripe from "stripe";
-import { applySubscription, recordPlanCheckout, recordTagOrderPayment } from "@/lib/orders";
+import { recordTagOrderPayment } from "@/lib/orders";
+import { recordPageFeePayment } from "@/lib/page-fees";
 import { getStripe, webhookSecret } from "@/lib/stripe";
 
-// Stripe calls this after a payment or a subscription change. scripts/stripe-webhook.ts registers it on
+// Stripe calls this after a payment (a tag order or landing page fees). scripts/stripe-webhook.ts registers it on
 // each production deploy. Every event is checked against Stripe's signature before we trust it.
 
 export const runtime = "nodejs";
@@ -24,16 +25,11 @@ export async function POST(req: Request) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded": {
       const session = event.data.object;
-      if (session.mode === "payment") await recordTagOrderPayment(session);
-      else if (session.mode === "subscription") await recordPlanCheckout(session);
+      if (session.mode !== "payment") break;
+      if (session.metadata?.kind === "page_fees") await recordPageFeePayment(session);
+      else await recordTagOrderPayment(session);
       break;
     }
-    case "customer.subscription.created":
-    case "customer.subscription.updated":
-    case "customer.subscription.deleted":
-      // Events can arrive out of order, so act on the subscription as it is now, not on the event's snapshot.
-      await applySubscription(await stripe.subscriptions.retrieve(event.data.object.id));
-      break;
   }
   return Response.json({ received: true });
 }

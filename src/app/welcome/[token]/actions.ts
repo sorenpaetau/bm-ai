@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createSession, hashPassword } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { handoverTokenHash, isHandoverToken } from "@/lib/handover";
+import { TERMS_VERSION } from "@/lib/legal";
 
 export type WelcomeState = { error?: string };
 
@@ -22,6 +23,7 @@ export async function acceptHandover(token: string, _prev: WelcomeState, form: F
   if (!isHandoverToken(token)) return { error: "This link isn't valid. Ask B&M.ai for a new one." };
   const parsed = Accept.safeParse({ firstName: form.get("firstName") ?? "", lastName: form.get("lastName") ?? "", password: form.get("password") ?? "" });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (form.get("terms") !== "on") return { error: "Please agree to the Terms of use and Privacy policy." };
   const { firstName, lastName, password } = parsed.data;
   const passwordHash = await hashPassword(password);
 
@@ -31,7 +33,10 @@ export async function acceptHandover(token: string, _prev: WelcomeState, form: F
       WHERE token_hash = ${handoverTokenHash(token)} AND used_at IS NULL AND expires_at > now()
       RETURNING id, user_id, company_id`;
     if (!handover) return null;
-    await tx`UPDATE users SET password_hash = ${passwordHash}, first_name = ${firstName}, last_name = ${lastName} WHERE id = ${handover.userId}`;
+    await tx`
+      UPDATE users SET password_hash = ${passwordHash}, first_name = ${firstName}, last_name = ${lastName},
+             terms_version = ${TERMS_VERSION}, terms_accepted_at = now()
+      WHERE id = ${handover.userId}`;
     await tx`UPDATE companies SET started_by_bm = false WHERE id = ${handover.companyId}`;
     return handover.userId;
   });

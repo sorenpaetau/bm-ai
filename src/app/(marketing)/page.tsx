@@ -126,7 +126,7 @@ export default function HomePage() {
             </p>
             <div className="flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
               <ButtonLink href="/starter-kit" size="lg">
-                Get 10 free tags <ArrowRightIcon className="h-4 w-4" />
+                Get the free kit <ArrowRightIcon className="h-4 w-4" />
               </ButtonLink>
               <a href={`/t/${DEMO_TAG_CODE}`} className={buttonClass("glass", "lg")}>
                 <TapIcon className="h-4 w-4" /> See a live example

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { aiConfigured } from "@/lib/ai/draft";
 import { requireUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { canBuildPages } from "../../_lib/roles";
 import { sql } from "@/lib/db";
 import type { Vertical } from "@/lib/site";
 import { NewPageForm } from "./new-page-form";
@@ -12,6 +14,8 @@ export const maxDuration = 300;
 
 export default async function NewProductPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const user = await requireUser();
+  // B&M builds the pages (Jens, Dec 13 2026). Wineries ask for more pages on their Products list.
+  if (!canBuildPages(user)) redirect("/portal#more-pages");
   const { from } = await searchParams;
   const [company] = await sql<{ vertical: Vertical; website: string | null }[]>`SELECT vertical, website FROM companies WHERE id = ${user.companyId}`;
   // Pages the company can copy for its next product (Jens, Nov 18: "use the first page as a template").

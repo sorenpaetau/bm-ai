@@ -6,6 +6,10 @@ import { safeColor, safeUrl } from "@/components/landing/helpers";
 import { canCopyPage } from "./_lib/copy";
 import { safeContent } from "./_lib/content";
 import { needsReview, STATUS_LABEL } from "./_lib/publish";
+import { canBuildPages } from "./_lib/roles";
+import { requestMorePages } from "./requests/actions";
+import { RequestForm } from "./requests/request-form";
+import { RequestList, type ChangeRequest } from "./requests/request-list";
 
 type Row = {
   id: string;
@@ -25,6 +29,7 @@ export default async function ProductsPage({
   searchParams: Promise<{ welcome?: string; made?: string; failed?: string; sample?: string }>;
 }) {
   const user = await requireUser();
+  const builder = canBuildPages(user);
   const { welcome, made, failed, sample } = await searchParams;
   const madeCount = Number(made) || 0;
   const failedCount = Number(failed) || 0;
@@ -35,11 +40,19 @@ export default async function ProductsPage({
     FROM products p
     WHERE p.company_id = ${user.companyId} AND p.status <> 'archived'
     ORDER BY p.updated_at DESC`;
+  // Requests to B&M: for more pages, plus (for staff) every open change request.
+  const requests = await sql<ChangeRequest[]>`
+    SELECT r.id, r.message, r.status, r.created_at, p.name AS product_name
+    FROM change_requests r LEFT JOIN products p ON p.id = r.product_id
+    WHERE r.company_id = ${user.companyId}
+      AND (r.kind = 'new_pages' OR ${builder})
+      AND (r.status <> 'done' OR r.created_at > now() - interval '30 days')
+    ORDER BY (r.status = 'done'), r.created_at DESC LIMIT 20`;
 
   return (
     <div className="space-y-6">
       {welcome && (
-        <Card className="relative overflow-hidden border-0 bg-night text-white">
+        <div className="relative overflow-hidden rounded-2xl bg-night p-6 text-white shadow-[var(--shadow-card)]">
           <span
             aria-hidden="true"
             className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[radial-gradient(closest-side,rgb(196_85_47/0.5),transparent)] blur-xl"
@@ -47,10 +60,10 @@ export default async function ProductsPage({
           <h2 className="relative font-serif text-2xl font-medium">Welcome, {user.firstName ?? "there"}!</h2>
           <p className="relative mt-1 text-sm text-white/70">
             {welcome === "handover"
-              ? "B&M.ai has built your first page. Open it, change anything you like, check each section and approve it to go live. For your next wine, use “Copy for the next wine” and change a few fields."
-              : "Start by adding your first product. Our AI writes a first draft of its page; you check it, then publish."}
+              ? "B&M has built your first page. Open it, change anything you like or ask us for changes, check each section and approve it to go live. Want pages for more of your wines? Ask below and we'll build them."
+              : "Thanks for registering. B&M builds your pages for you from your own website: we'll email you as soon as your first page is ready to check, usually within two business days."}
           </p>
-        </Card>
+        </div>
       )}
       {madeCount > 0 && (
         <Card className="border-sky-200 bg-sky-50 text-sky-950">
@@ -68,15 +81,21 @@ export default async function ProductsPage({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-medium tracking-[-0.01em] sm:text-4xl">Your products</h1>
-          <p className="mt-1 text-muted">Each product gets its own page that opens when a customer taps its tag.</p>
+          <p className="mt-1 text-muted">
+            {builder
+              ? `You're building ${user.companyName}'s pages as B&M staff.`
+              : "Each product gets its own page that opens when a customer taps its tag. B&M builds them; you check and approve them."}
+          </p>
         </div>
-        <ButtonLink href="/portal/products/new">+ Create a page</ButtonLink>
+        {builder && <ButtonLink href="/portal/products/new">+ Create a page</ButtonLink>}
       </div>
 
       {products.length === 0 ? (
         <Card className="text-center">
-          <p className="font-medium">No products yet.</p>
-          <p className="mt-1 text-sm text-muted">Add one and we&apos;ll draft its page for you.</p>
+          <p className="font-medium">No pages yet.</p>
+          <p className="mt-1 text-sm text-muted">
+            {builder ? "Create the first one, or build them all from the admin page." : "B&M is building your first page from your website. We'll email you when it's ready to check."}
+          </p>
         </Card>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line/80 bg-surface shadow-[var(--shadow-card)]">
@@ -115,13 +134,13 @@ export default async function ProductsPage({
                       View live page
                     </ButtonLink>
                   )}
-                  {canCopyPage(content) && (
+                  {builder && canCopyPage(content) && (
                     <ButtonLink href={`/portal/products/new?from=${p.id}`} variant="ghost">
                       Copy for the next wine
                     </ButtonLink>
                   )}
                   <ButtonLink href={`/portal/products/${p.id}`} variant="secondary">
-                    Edit page
+                    {builder || p.status === "published" ? "Edit page" : review > 0 ? "Check page" : "Open page"}
                   </ButtonLink>
                 </div>
               </li>
@@ -129,6 +148,32 @@ export default async function ProductsPage({
           })}
         </ul>
       )}
+
+      <section id="more-pages" className="scroll-mt-24 space-y-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+        <div>
+          <h2 className="font-semibold">{builder ? "What the winery asked for" : "Want pages for more of your wines?"}</h2>
+          {!builder && (
+            <p className="text-sm text-muted">
+              Tell us which wines. We build each page from that wine&apos;s page on your website, then you check and approve it. See{" "}
+              <Link href="/portal/plan" className="text-brand underline">
+                page fees
+              </Link>
+              .
+            </p>
+          )}
+        </div>
+        <RequestList requests={requests} staff={builder} />
+        {builder
+          ? requests.length === 0 && <p className="text-sm text-muted">No open requests.</p>
+          : (
+            <RequestForm
+              action={requestMorePages}
+              label="Which wines?"
+              placeholder="e.g. All our 2023 reds, or: Chardonnay 2024 and Rosé 2025"
+              button="Ask B&M for these pages"
+            />
+          )}
+      </section>
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function AuthShell({ title, subtitle, children, footer }: {
             <em className="bg-gradient-to-r from-[#f1c38f] to-accent bg-clip-text font-normal text-transparent">its own story.</em>
           </p>
           <ul className="space-y-3 text-white/75">
-            {["Build a beautiful page for each product", "See every tap, by city and by day", "Meet the people who sign up"].map((t) => (
+            {["We build a beautiful page for each product", "See every tap, by city and by day", "Meet the people who sign up"].map((t) => (
               <li key={t} className="flex items-center gap-3">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-gold">
                   <CheckIcon className="h-3.5 w-3.5" />
@@ -66,5 +66,25 @@ export function FormError({ message }: { message?: string }) {
     <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
       {message}
     </p>
+  );
+}
+
+/** "I agree to the Terms of use and Privacy policy", for registration and taking over an account. */
+export function TermsCheckbox() {
+  return (
+    <label className="flex items-start gap-3 text-sm">
+      <input type="checkbox" name="terms" required className="mt-0.5 size-4 shrink-0" />
+      <span>
+        I agree to the{" "}
+        <Link href="/terms" target="_blank" className="font-medium text-brand underline">
+          Terms of use
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" target="_blank" className="font-medium text-brand underline">
+          Privacy policy
+        </Link>
+        , on behalf of my business.
+      </span>
+    </label>
   );
 }
