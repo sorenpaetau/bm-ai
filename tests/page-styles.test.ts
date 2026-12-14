@@ -148,11 +148,21 @@ test("the picture-led styles show the place photo once, at the top", async () =>
   assert.equal(own.backdrop?.src, "/media/vineyard", "a place photo the page chose comes first");
 });
 
-test("the other markets' demo pages render in every style too", async () => {
+test("the other markets' demo pages render in every style too, with every product's words, pictures or not", async () => {
   for (const market of DEMO_MARKETS) {
-    for (const style of PAGE_STYLE_IDS) {
-      const html = decode(await render(inStyle(market.content, style), { vertical: market.company.vertical }));
-      assert.ok(html.includes(market.content.hero.title), `${market.company.name} in ${style}`);
+    const bare = withoutPictures(market.content);
+    for (const content of [market.content, { ...bare, sections: bare.sections.map((s) => (s.type === "products" ? { ...s, items: s.items.map((i) => ({ ...i, imageUrl: undefined })) } : s)) }]) {
+      for (const style of PAGE_STYLE_IDS) {
+        const html = decode(await render(inStyle(content, style), { vertical: market.company.vertical }));
+        assert.ok(html.includes(content.hero.title), `${market.company.name} in ${style}`);
+        for (const s of content.sections) {
+          if (s.type !== "products" || !s.visible) continue;
+          for (const item of s.items) {
+            if (item.name.trim()) assert.ok(html.includes(item.name.trim()), `${market.company.name} in ${style}: ${item.name}`);
+            if (item.description?.trim()) assert.ok(html.includes(item.description.trim()), `${market.company.name} in ${style}: ${item.name}'s description`);
+          }
+        }
+      }
     }
   }
 });

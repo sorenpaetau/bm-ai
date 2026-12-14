@@ -343,7 +343,10 @@ function IndexChapter(props: ChapterProps & { section: Sec<"products"> }) {
           const href = safeUrl(item.url);
           const row = (
             <>
-              <span className={`${SERIF} min-w-0 text-[1.2rem] leading-snug text-[var(--jr-ink)]`}>{item.name}</span>
+              <span className="min-w-0">
+                <span className={`${SERIF} block text-[1.2rem] leading-snug text-[var(--jr-ink)]`}>{item.name}</span>
+                {item.description?.trim() && <span className={`${CAPTION} mt-0.5 block`}>{item.description}</span>}
+              </span>
               <Leader />
               {item.price?.trim() && <span className="font-sans text-[14px] font-semibold text-[var(--jr-body)] tabular-nums">{item.price}</span>}
               {href && <ArrowRightIcon className="h-4 w-4 shrink-0 self-center text-[var(--jr-mark)]" />}

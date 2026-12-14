@@ -218,9 +218,18 @@ export function storyPictureJobs(pack: TestPack, content: LandingContent): Pictu
   };
   for (const s of content.sections) {
     if (s.type === "about") for (const part of s.parts) if (!part.images.length) add(part.sitePhoto, part.title);
-    if (s.type === "story" && !s.images.length) for (const photo of s.sitePhotos ?? []) add(photo, s.title);
+    // The photo wall: every picture not on it yet, so one that failed last time is tried again.
+    if (s.type === "story") for (const photo of missingWallPhotos(s)) add(photo, s.title);
   }
   return jobs;
+}
+
+type WallPhoto = NonNullable<Extract<Section, { type: "story" }>["sitePhotos"]>[number];
+
+/** The photo-wall pictures still to copy: those whose page and description aren't among its pictures yet. */
+function missingWallPhotos(s: Extract<Section, { type: "story" }>): WallPhoto[] {
+  const have = new Set(s.images.map((i) => pictureKey(i.source ?? "", i.alt)));
+  return (s.sitePhotos ?? []).filter((photo) => !have.has(pictureKey(shortPage(photo.page), photo.alt || s.title)));
 }
 
 /**
@@ -241,11 +250,13 @@ export function placeStoryPictures(content: LandingContent, copied: Map<string, 
         });
         return { ...s, parts };
       }
-      if (s.type === "story" && s.sitePhotos?.length && !s.images.length) {
-        const pics = s.sitePhotos.map((photo) => find(photo, s.title));
-        const images = pics.filter((p): p is StoredPicture => Boolean(p));
-        if (!images.length) return s;
-        return { ...s, images, sitePhotos: images.length === pics.length ? undefined : s.sitePhotos };
+      if (s.type === "story" && s.sitePhotos?.length) {
+        // Pictures copied this time join the ones already on the wall; the "where to look" notes stay
+        // until every picture is in, so a deploy after a failed copy tries again.
+        const missing = missingWallPhotos(s);
+        const added = missing.map((photo) => find(photo, s.title)).filter((p): p is StoredPicture => Boolean(p));
+        if (!added.length && missing.length) return s;
+        return { ...s, images: [...s.images, ...added], sitePhotos: added.length === missing.length ? undefined : s.sitePhotos };
       }
       return s;
     }),

@@ -16,7 +16,7 @@ import {
   withTestPictures,
   type StoredPicture,
 } from "../src/lib/winery-tests";
-import { ownSite } from "../src/lib/ai/winery";
+import { ownSite, shortPage } from "../src/lib/ai/winery";
 
 test("clickKind sorts buttons the way Jens named them: Shop, Gift Sets, Memberships", () => {
   assert.equal(clickKind("Shop Caymus", "https://www.wagnerfamilyofwine.com/wine-shop/caymus/"), "shop");
@@ -134,12 +134,27 @@ test("story and photo-wall pictures are copied once per winery, only from its ow
 
     // Every picture but the first was copied: those go in place, the first keeps its "where to look" note.
     const copied = new Map<string, StoredPicture | null>(
-      jobs.map((j, i) => [j.key, i === 0 ? null : { url: `/media/${i}`, alt: j.alt, source: j.page.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") }]),
+      jobs.map((j, i) => [j.key, i === 0 ? null : { url: `/media/${i}`, alt: j.alt, source: shortPage(j.page) }]),
     );
     const placed = placeStoryPictures(content, copied);
-    assert.equal(storyPictureJobs(pack, placed).length >= 1, true, "the missing picture is tried again next time");
+    assert.deepEqual(storyPictureJobs(pack, placed).map((j) => j.key), [jobs[0].key], "only the missing picture is tried again next time");
     const known = knownStoryPictures([placed, { not: "a page" }]);
     assert.equal(known.size, jobs.length - 1, `${pack.key}: copied pictures are found again`);
+
+    // A photo on the wall failed this time: the next deploy copies it and the wall is complete.
+    const wallSection = content.sections.find((s) => s.type === "story")!;
+    const wallPages = new Set(wallSection.type === "story" ? (wallSection.sitePhotos ?? []).map((p) => p.page) : []);
+    const wallJob = jobs.filter((j) => wallPages.has(j.page)).at(-1)!;
+    assert.ok(wallJob, `${pack.key}: the photo wall has pictures to copy`);
+    const halfWall = placeStoryPictures(content, new Map([...copied].map(([k, v]) => [k, k === wallJob.key ? null : v])));
+    const retry = storyPictureJobs(pack, halfWall).map((j) => j.key);
+    assert.ok(retry.includes(wallJob.key), `${pack.key}: the failed wall photo is tried again`);
+    const full = new Map(jobs.map((j, i) => [j.key, { url: `/media/${i}`, alt: j.alt, source: shortPage(j.page) }]));
+    const done = placeStoryPictures(halfWall, full);
+    assert.deepEqual(storyPictureJobs(pack, done), [], `${pack.key}: nothing left to copy`);
+    const wall = done.sections.find((s) => s.type === "story")!;
+    assert.ok(wall.type === "story" && !wall.sitePhotos, `${pack.key}: the wall is complete`);
+    assert.equal(new Set(wall.images.map((i) => i.url)).size, wall.images.length, `${pack.key}: no picture twice`);
   }
 });
 
