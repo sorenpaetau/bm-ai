@@ -339,3 +339,23 @@ test("Come visit gets one picture from the winery's own visit page, never from a
   const offVisit = off.sections.find((s) => s.id === VISIT_ID);
   assert.ok(!offVisit || (offVisit.type === "visit" && !offVisit.sitePhoto), "no picture looked for off the winery's site");
 });
+
+test("a cut-out bottle keeps its switch through a fresh draft, and a copied page drops the old wine's bottle", async () => {
+  const { carryOverBrandMedia } = await import("../src/lib/ai/brand-media");
+  const { content } = sampleWineryDraft();
+  const cut = {
+    ...content,
+    hero: { ...content.hero, imageUrl: "/media/cut", imageCutout: true, imageOriginalUrl: "/media/orig", imageCutoutUrl: "/media/cut" },
+  };
+  const fresh = carryOverBrandMedia(cut, buildDraftContent(sampleWineryAnswer(sampleWineryInput()), sampleWineryInput()));
+  assert.equal(fresh.hero.imageUrl, "/media/cut");
+  assert.equal(fresh.hero.imageCutout, true);
+  assert.equal(fresh.hero.imageOriginalUrl, "/media/orig");
+  assert.equal(fresh.hero.imageCutoutUrl, "/media/cut");
+
+  const copy = copyPageForNextProduct(cut, { productName: "Estate Chardonnay 2024", description: "" });
+  assert.equal(copy.hero.imageUrl, undefined);
+  assert.equal(copy.hero.imageCutout, undefined);
+  assert.equal(copy.hero.imageOriginalUrl, undefined);
+  assert.equal(copy.hero.imageCutoutUrl, undefined);
+});
