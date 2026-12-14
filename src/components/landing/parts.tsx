@@ -26,7 +26,6 @@ import {
   LeafIcon,
   LinkIcon,
   ListIcon,
-  LogoMark,
   MailIcon,
   PercentIcon,
   PhoneIcon,
@@ -45,7 +44,6 @@ import {
   WineIcon,
   WrenchIcon,
 } from "@/components/icons";
-import { NfcSticker } from "@/components/tap-art";
 import type { ActionButton, LandingContent, Section } from "@/lib/landing";
 import { SITE } from "@/lib/site";
 import {
@@ -60,13 +58,10 @@ import {
   safeColor,
   safeUrl,
   scanSummary,
-  sectionsToShow,
   shortDate,
-  tapNoun,
   type GenuineCheck,
 } from "./helpers";
 import { MapCard } from "./map-card";
-import { OptinForm } from "./optin-form";
 import { VideoCard } from "./video-card";
 
 // The building blocks of the consumer landing page (src/components/landing/landing-view.tsx), shared by
