@@ -10,6 +10,7 @@ import { canSeeTests, listTestPages } from "@/lib/winery-tests/access";
 //   /winery-tests/photos?k=<key>&page=<page id>     every picture on one page
 //   /winery-tests/photos?k=<key>&bottles=1           the bottle photo of every test page
 //   &winery=<pack>  only that winery's pages      &size=<px>  longest side (default 480, at most 1200)
+//   &content=1      also the page's content (to look at a page with its real pictures on a test machine)
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,14 @@ export async function GET(req: Request) {
         data: `data:${meta.hasAlpha ? "image/png" : "image/jpeg"};base64,${out.toString("base64")}`,
       });
     }
-    result.push({ pageId: page.id, name: page.name, title: content.hero?.title ?? page.name, pictures });
+    result.push({
+      pageId: page.id,
+      name: page.name,
+      sku: page.sku,
+      title: content.hero?.title ?? page.name,
+      ...(url.searchParams.get("content") === "1" ? { content: page.content } : {}),
+      pictures,
+    });
   }
   return Response.json(result, { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
