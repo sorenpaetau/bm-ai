@@ -29,25 +29,34 @@ async function unpaidFees(companyId: string) {
     ORDER BY f.created_at, p.name`;
 }
 
+/** A finished checkout whose delayed payment (a bank debit, say) failed for good: it can be tried again. */
+function paymentFailed(session: Stripe.Checkout.Session): boolean {
+  const intent = session.payment_intent;
+  return typeof intent === "object" && intent !== null && (intent.status === "requires_payment_method" || intent.status === "canceled");
+}
+
 /**
  * Settles the checkouts opened earlier for these fees (another tab, a back button) before a new one: a paid
- * one is recorded, an open one is closed. Returns false while one can't be settled yet (still open, or paid
- * but the bank hasn't confirmed), so the same fee is never charged twice.
+ * one is recorded, an open one is closed, one whose payment failed is left behind. Returns false while one
+ * can't be settled yet (still open, or paid but the bank hasn't confirmed), so the same fee is never charged twice.
  */
 async function settleEarlierCheckouts(stripe: Stripe, companyId: string, feeIds: string[]): Promise<boolean> {
   const sessions = await sql<{ stripeSessionId: string }[]>`
     SELECT DISTINCT stripe_session_id FROM page_fee_checkouts WHERE fee_id IN ${sql(feeIds)}`;
+  const get = (id: string) => stripe.checkout.sessions.retrieve(id, { expand: ["payment_intent"] });
   for (const { stripeSessionId } of sessions) {
     // A checkout made with other Stripe keys (test vs live) can't be found and can't take this payment.
-    let session = await stripe.checkout.sessions
-      .retrieve(stripeSessionId)
-      .catch((err: { code?: string }) => (err?.code === "resource_missing" ? null : Promise.reject(err)));
+    let session = await get(stripeSessionId).catch((err: { code?: string }) => (err?.code === "resource_missing" ? null : Promise.reject(err)));
     if (!session || session.metadata?.company_id !== companyId) continue;
     if (session.status === "open") {
-      session = await stripe.checkout.sessions.expire(stripeSessionId).catch(() => stripe.checkout.sessions.retrieve(stripeSessionId));
+      session = (await stripe.checkout.sessions.expire(stripeSessionId).catch(() => null)) ?? (await get(stripeSessionId));
     }
-    if (session.payment_status === "paid") await recordPageFeePayment(session);
-    else if (session.status !== "expired") return false;
+    if (session.payment_status === "paid") {
+      await recordPageFeePayment(session);
+      continue;
+    }
+    if (session.status === "expired" || (session.status === "complete" && paymentFailed(session))) continue;
+    return false;
   }
   return true;
 }
