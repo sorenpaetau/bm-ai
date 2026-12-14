@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { addFindingNotes, checkDraft } from "../ai/checks";
 import { buildDraftContent, type DraftInput } from "../ai/template";
-import { AiWineryDraft, onSite, ownSite, webLink } from "../ai/winery";
-import type { LandingContent, Section } from "../landing";
+import { AiWineryDraft, FAMILY_ID, onSite, ownSite, shortPage, STORY_ID, webLink } from "../ai/winery";
+import { LandingContent, type Section } from "../landing";
+import type { PageStyleId } from "../page-styles";
 import caymus from "./caymus.json";
 import charlesKrug from "./charles-krug.json";
 import frogsLeap from "./frogs-leap.json";
@@ -53,6 +54,13 @@ export const TestPack = z.object({
     shopUrl: z.string(),
     contactUrl: z.string(),
     optin: AiWineryDraft.shape.optin,
+    /**
+     * The winery's story in short chapters, more photos of the place and its people, and visiting it
+     * (Dec 14 2026, for the picture-led page styles), read from the winery's own website on that day.
+     */
+    story: AiWineryDraft.shape.story,
+    photos: AiWineryDraft.shape.photos,
+    visit: AiWineryDraft.shape.visit,
   }),
   /** One page per drafted wine: the top of the page and its "The wine" box. */
   wines: z.array(z.object({ subtitle: z.string(), wine: AiWineryDraft.shape.wine })),
@@ -106,8 +114,22 @@ export function testDraft(pack: TestPack, index: number): AiWineryDraft {
 export function testContent(pack: TestPack, index: number): LandingContent {
   const input = testInput(pack, index);
   const content = buildDraftContent(testDraft(pack, index), input);
+  content.theme.style = TEST_STYLES[pack.key];
   return addFindingNotes(content, checkDraft(content, input));
 }
+
+/**
+ * The page style each test winery's pages start in (Dec 2026 style portfolio), picked to suit the winery:
+ * Caymus's dark, premium Cabernet in Cellar, Napa's first winery in the magazine-like Journal, and so on.
+ * The private style portfolio shows every winery in every style.
+ */
+export const TEST_STYLES: Record<string, PageStyleId> = {
+  caymus: "cellar",
+  rombauer: "postcard",
+  "charles-krug": "journal",
+  mondavi: "estate",
+  "frogs-leap": "estate",
+};
 
 /**
  * The two pictures to copy from the winery's own site for one page: the bottle (from the wine's page)
@@ -168,5 +190,103 @@ export function withTestPictures(content: LandingContent, pics: { bottle?: Store
       if (!winery || s.type !== "products" || !s.sitePhoto) return s;
       return { ...s, sitePhoto: undefined, images: [winery, ...(s.images ?? [])] };
     }),
+  };
+}
+
+// ------------------------------------------------------------------ The winery's story (Dec 14 2026)
+
+/** One picture of a winery's story or photo wall to copy from its own site. */
+export type PictureJob = { key: string; url: string; page: string; alt: string };
+
+/** How a copied picture is found again on a later deploy: the page it came from and what it shows. */
+export function pictureKey(source: string, alt: string): string {
+  return `${source}|${alt}`;
+}
+
+/**
+ * The story-chapter and photo-wall pictures a test page still needs, each on the winery's own site.
+ * A winery's pages share them, so the same picture has the same key on every page.
+ */
+export function storyPictureJobs(pack: TestPack, content: LandingContent): PictureJob[] {
+  const input = testInput(pack, 0);
+  const jobs: PictureJob[] = [];
+  const add = (photo: { page: string; suggested?: string; alt?: string } | undefined, fallbackAlt: string) => {
+    if (!photo?.suggested || !webLink(photo.suggested) || !webLink(photo.page) || !ownSite(photo.page, input)) return;
+    const alt = photo.alt || fallbackAlt;
+    const key = pictureKey(shortPage(photo.page), alt);
+    if (!jobs.some((j) => j.key === key)) jobs.push({ key, url: photo.suggested, page: photo.page, alt });
+  };
+  for (const s of content.sections) {
+    if (s.type === "about") for (const part of s.parts) if (!part.images.length) add(part.sitePhoto, part.title);
+    if (s.type === "story" && !s.images.length) for (const photo of s.sitePhotos ?? []) add(photo, s.title);
+  }
+  return jobs;
+}
+
+/**
+ * The page with the story and photo-wall pictures that have been copied put in place. A "where to look"
+ * note stays only where a picture couldn't be copied yet, so the next deploy tries again.
+ */
+export function placeStoryPictures(content: LandingContent, copied: Map<string, StoredPicture | null>): LandingContent {
+  const find = (photo: { page: string; alt?: string } | undefined, fallbackAlt: string) =>
+    photo ? (copied.get(pictureKey(shortPage(photo.page), photo.alt || fallbackAlt)) ?? null) : null;
+  return {
+    ...content,
+    sections: content.sections.map((s): Section => {
+      if (s.type === "about") {
+        const parts = s.parts.map((part) => {
+          if (part.images.length || !part.sitePhoto) return part;
+          const pic = find(part.sitePhoto, part.title);
+          return pic ? { ...part, images: [pic], sitePhoto: undefined } : part;
+        });
+        return { ...s, parts };
+      }
+      if (s.type === "story" && s.sitePhotos?.length && !s.images.length) {
+        const pics = s.sitePhotos.map((photo) => find(photo, s.title));
+        const images = pics.filter((p): p is StoredPicture => Boolean(p));
+        if (!images.length) return s;
+        return { ...s, images, sitePhotos: images.length === pics.length ? undefined : s.sitePhotos };
+      }
+      return s;
+    }),
+  };
+}
+
+/** Story and photo-wall pictures an earlier deploy already copied, from any of a winery's test pages. */
+export function knownStoryPictures(contents: unknown[]): Map<string, StoredPicture> {
+  const known = new Map<string, StoredPicture>();
+  const keep = (img: { url: string; alt: string; source?: string }) => {
+    if (img.source) known.set(pictureKey(img.source, img.alt), { url: img.url, alt: img.alt, source: img.source });
+  };
+  for (const raw of contents) {
+    const parsed = LandingContent.safeParse(raw);
+    if (!parsed.success) continue;
+    for (const s of parsed.data.sections) {
+      if (s.type === "about") s.parts.forEach((part) => part.images.forEach(keep));
+      if (s.type === "story") s.images.forEach(keep);
+    }
+  }
+  return known;
+}
+
+/** True when the winery's pack has a story the page doesn't show yet (pages made before Dec 14 2026). */
+export function needsStory(pack: TestPack, content: LandingContent): boolean {
+  return Boolean(pack.shared.story?.parts.length) && !content.sections.some((s) => s.id === STORY_ID);
+}
+
+/**
+ * A test page nobody has edited, rebuilt with the winery's story, photo wall and visit, in its page
+ * style. The bottle's and the winery's pictures it already had are kept, so they aren't copied again.
+ */
+export function rebuildWithStory(pack: TestPack, index: number, old: LandingContent): LandingContent {
+  const fresh = testContent(pack, index);
+  const oldFamily = old.sections.find((s) => s.id === FAMILY_ID);
+  const wineryPics = oldFamily?.images ?? [];
+  return {
+    ...fresh,
+    hero: old.hero.imageUrl ? { ...fresh.hero, imageUrl: old.hero.imageUrl, imageSource: old.hero.imageSource, sitePhoto: undefined } : fresh.hero,
+    sections: fresh.sections.map((s): Section =>
+      s.id === FAMILY_ID && s.type === "products" && wineryPics.length ? { ...s, images: wineryPics, sitePhoto: undefined } : s,
+    ),
   };
 }

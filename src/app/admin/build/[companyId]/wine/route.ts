@@ -5,6 +5,7 @@ import { onSite } from "@/lib/ai/winery";
 import { getCurrentUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { draftWinePage, saveWinePage, websiteFrom } from "@/app/portal/_lib/drafting";
+import { PAGE_STYLE_IDS } from "@/lib/page-styles";
 
 // Step two of "Build all their wines": writes ONE wine's page and saves it as a draft for the winery.
 // The admin page calls this once per wine, a few at a time, so every wine gets its own time limit and
@@ -21,6 +22,8 @@ const Body = z.object({
   pageUrl: z.string().url().max(500),
   website: z.string().max(300),
   sample: z.boolean().default(false),
+  /** The page style every page of this batch starts in (src/lib/page-styles.ts). */
+  style: z.enum(PAGE_STYLE_IDS).optional(),
 });
 
 export async function POST(req: Request, { params }: { params: Promise<{ companyId: string }> }) {
@@ -51,6 +54,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ company
 
   try {
     const page = await draftWinePage(company, user.id, website, { name, pageUrl }, sample);
+    if (body.data.style) page.content.theme = { ...page.content.theme, style: body.data.style };
     const id = await saveWinePage(company, website, page);
     return Response.json({ id, drafted: page.drafted });
   } catch (err) {

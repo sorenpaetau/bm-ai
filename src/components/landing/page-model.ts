@@ -84,7 +84,11 @@ export function pageModel(props: LandingProps): PageModel {
   const { theme, hero } = content;
   const check: GenuineCheck =
     genuine ?? (preview ? { status: "verified", tagCode: "", scans: 1, firstScanAt: null, sample: true } : { status: "none" });
-  const sections = sectionsToShow(content.sections, { preview, now });
+  const style = pageStyleId(theme);
+  const visible = sectionsToShow(content.sections, { preview, now });
+  const backdrop = style === "classic" ? null : backdropFor(content, visible);
+  // The picture-led styles show the place photo big at the top, so it isn't repeated further down.
+  const sections = backdrop ? withoutPhoto(visible, backdrop.src) : visible;
   const allButtons = content.buttons
     .map((b) => ({ ...b, href: buttonHref(b) }))
     .filter((b): b is QuickButton => b.href !== null);
@@ -97,7 +101,7 @@ export function pageModel(props: LandingProps): PageModel {
     slug,
     tagCode,
     vertical,
-    style: pageStyleId(theme),
+    style,
     themeStyle: landingThemeStyle(theme),
     check,
     noun: tapNoun(vertical),
@@ -105,7 +109,7 @@ export function pageModel(props: LandingProps): PageModel {
     logo: safeUrl(theme.logoUrl),
     productImage: productSrc ? { src: productSrc, alt: hero.title, source: hero.imageSource } : null,
     productIsDrawing: productSrc ? isDrawing(productSrc) : false,
-    backdrop: backdropFor(content, sections),
+    backdrop,
     sections,
     // "Contact us" is a small link under the big buttons (Jens, Nov 16), not a third big button.
     buttons: allButtons.filter((b) => b.slot !== "contact"),
@@ -158,18 +162,29 @@ function sectionPhotos(sections: Section[]): Photo[] {
 }
 
 /**
- * The wide photo of the place: the page's own choice (hero.backdropUrl), or the first photo of the
- * winery's story, of the picture above its family of wines, or of a website tab.
+ * The wide photo of the place: the page's own choice (hero.backdropUrl), or the picture of the winery
+ * above its family of wines, or the first photo of the winery's story, of another About box, or of a
+ * website tab.
  */
 export function backdropFor(content: LandingContent, sections: Section[]): Photo | null {
   const own = safeUrl(content.hero.backdropUrl);
   if (own) return { src: own, alt: `${content.hero.brand}`, ...(content.hero.backdropSource ? { source: content.hero.backdropSource } : {}) };
   const order = (s: Section) =>
-    s.id === STORY_ID ? 0 : s.type === "products" && s.display === "buttons" ? 1 : s.type === "about" ? 2 : s.type === "tab" ? 3 : 9;
+    s.type === "products" && s.display === "buttons" ? 0 : s.id === STORY_ID ? 1 : s.type === "about" ? 2 : s.type === "tab" ? 3 : 9;
   const candidates = sections.filter((s) => order(s) < 9).sort((a, b) => order(a) - order(b));
   for (const s of candidates) {
     const first = photosOf(s)[0];
     if (first) return first;
   }
   return null;
+}
+
+/** The sections without one photo (wherever it appears), so a photo shown at the top isn't repeated. */
+function withoutPhoto(sections: Section[], src: string): Section[] {
+  const keep = (img: { url: string }) => safeUrl(img.url) !== src;
+  return sections.map((s): Section => {
+    const out = s.images ? ({ ...s, images: s.images.filter(keep) } as Section) : s;
+    if (out.type === "about") return { ...out, parts: out.parts.map((p) => ({ ...p, images: p.images.filter(keep) })) };
+    return out;
+  });
 }

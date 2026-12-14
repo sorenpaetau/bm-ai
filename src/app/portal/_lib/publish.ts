@@ -47,11 +47,17 @@ export function signoffStatement(companyName: string, websitePictures = 0) {
 
 /**
  * Pictures on the page that our AI copied from the brand's own website (Nov 20 2026), counted for the
- * sign-off: the main photo and any section picture marked with the page it came from. Hidden sections
- * don't count (they don't go live).
+ * sign-off: the main photo, the place photo behind it, and any section or story-chapter picture marked
+ * with the page it came from. Hidden sections don't count (they don't go live).
  */
 export function websitePictureCount(content: LandingContent): number {
+  const fromSite = (images: Array<{ url: string; source?: string }> | undefined) => (images ?? []).filter((i) => i.url && i.source).length;
   let n = content.hero.imageUrl && content.hero.imageSource ? 1 : 0;
-  for (const s of content.sections) if (s.visible) n += (s.images ?? []).filter((i) => i.url && i.source).length;
+  if (content.hero.backdropUrl && content.hero.backdropSource) n += 1;
+  for (const s of content.sections) {
+    if (!s.visible) continue;
+    n += fromSite(s.images);
+    if (s.type === "about") for (const part of s.parts) n += fromSite(part.images);
+  }
   return n;
 }

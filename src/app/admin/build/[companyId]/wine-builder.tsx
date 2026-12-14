@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button, inputClass } from "@/components/ui";
+import { PAGE_STYLES, type PageStyleId } from "@/lib/page-styles";
 import { openCompanyPage } from "../../actions";
 import { findCompanyWines, type FoundWines } from "../actions";
 
@@ -30,6 +31,7 @@ export function WineBuilder({ companyId, website: initialWebsite, aiOn }: { comp
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [running, setRunning] = useState(false);
+  const [style, setStyle] = useState<PageStyleId>("classic");
   const wines = found?.wines ?? [];
 
   function find(sample: boolean) {
@@ -47,7 +49,7 @@ export function WineBuilder({ companyId, website: initialWebsite, aiOn }: { comp
       const res = await fetch(`/admin/build/${companyId}/wine`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: w.name, pageUrl: w.pageUrl, website: found?.website ?? website, sample: Boolean(found?.sample) }),
+        body: JSON.stringify({ name: w.name, pageUrl: w.pageUrl, website: found?.website ?? website, sample: Boolean(found?.sample), style }),
       });
       const data = (await res.json().catch(() => ({}))) as { id?: string; drafted?: string; error?: string };
       if (!res.ok || !data.id) throw new Error(data.error ?? "Something went wrong. Try it again.");
@@ -158,6 +160,16 @@ export function WineBuilder({ companyId, website: initialWebsite, aiOn }: { comp
               );
             })}
           </ul>
+          <label className="block max-w-md space-y-1">
+            <span className="text-xs font-medium text-muted">Page style for these pages (can be changed per page in the editor)</span>
+            <select value={style} onChange={(e) => setStyle(e.target.value as PageStyleId)} disabled={running} className={inputClass}>
+              {PAGE_STYLES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}: {s.bestFor}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" onClick={() => buildAll(toBuild)} disabled={running || finding || toBuild.length === 0}>
               {running ? `Writing pages… ${doneCount} done` : `Build ${toBuild.length} page${toBuild.length === 1 ? "" : "s"}`}

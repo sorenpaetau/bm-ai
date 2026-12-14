@@ -52,7 +52,67 @@
     ],
     "shopUrl": "https://www.rombauer.com/collection/shop/",
     "contactUrl": "https://www.rombauer.com/contact/",
-    "optin": { "headline": "Register this bottle", "prompt": "Get Rombauer news, new releases and invitations to our events in Napa Valley and the Sierra Foothills." }
+    "optin": { "headline": "Register this bottle", "prompt": "Get Rombauer news, new releases and invitations to our events in Napa Valley and the Sierra Foothills." },
+    "story": {
+      "title": "Our story",
+      "intro": "Founded in 1980 by Koerner and Joan Rombauer, Rombauer Vineyards is known for family-style hospitality and sharing the Joy of Wine.",
+      "parts": [
+        {
+          "title": "Our vineyards",
+          "body": "Rombauer's estate vineyards reach from Carneros and St. Helena to Calistoga, Sonoma Valley and the Sierra Foothills. They include Patriots, 172.6 acres in Carneros, and Stice Lane, 30 acres in St. Helena known for Cabernet Sauvignon. Each vineyard is carefully managed, with vine-by-vine decisions on varietal, rootstock, pruning and harvest, helped by aerial imagery.",
+          "pageUrl": "https://www.rombauer.com/vineyards/",
+          "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/08/vineyards-banner-scaled.webp",
+          "photoAlt": "A Rombauer estate vineyard",
+          "linkLabel": "Discover our vineyards"
+        },
+        {
+          "title": "The Rombauers",
+          "body": "In 1972 Koerner and Joan Rombauer moved their family to St. Helena, with two horses and five dogs, ready to farm and make their own wine. Koerner, a pilot and gracious host, worked the cellar, while Joan, drawing on her years at Stag's Leap Wine Cellars, handled sales. They made their first wine, a Cabernet, in their garage in 1980.",
+          "pageUrl": "https://www.rombauer.com/about/",
+          "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/08/Rombauer_Timeline_1980_720x780.webp",
+          "photoAlt": "Founder Koerner Rombauer",
+          "linkLabel": "Our Story"
+        },
+        {
+          "title": "Our winemaking team",
+          "body": "Our winemaking style has stayed consistent since 1980, with just three head winemakers in over 40 years. Richie Allen, Senior Director of Winemaking, began as a harvest intern and blends traditional and cutting-edge practices with Luke Clayton, Andrew Holloway and Joe Coughlin. Reserve reds are barrel fermented for a more textured palate and silky tannins.",
+          "pageUrl": "https://www.rombauer.com/about/winemaking/",
+          "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/08/about-winemaking-img-big.jpg",
+          "photoAlt": "A winemaking team member working in the cellar",
+          "linkLabel": "Learn about winemaking"
+        },
+        {
+          "title": "Our joyful journey",
+          "body": "The Rombauers broke ground on their St. Helena winery in 1982 and crushed their first Chardonnay that August. The first releases, the 1980 Cabernet Sauvignon and 1982 Chardonnay, followed in 1984. Over the years the family added vineyards in Atlas Peak, St. Helena, Calistoga and Carneros, a Sierra Foothills winery in 2019, and a first Pinot Noir in 2023.",
+          "pageUrl": "https://www.rombauer.com/about/",
+          "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/09/Atlas-Peak.jpg",
+          "photoAlt": "The Atlas Peak vineyard",
+          "linkLabel": ""
+        }
+      ],
+      "basis": "brand_pages",
+      "pages": ["https://www.rombauer.com/about/", "https://www.rombauer.com/vineyards/", "https://www.rombauer.com/about/winemaking/"]
+    },
+    "photos": [
+      { "pageUrl": "https://www.rombauer.com/visit/", "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/08/napa-valley-tasting-room.webp", "photoAlt": "Guests toasting at a table overlooking the Napa Valley" },
+      { "pageUrl": "https://www.rombauer.com/visit/", "photoUrl": "https://www.rombauer.com/wp-content/themes/wp-rombauer-gutenberg/images/visit/slider-left-peek.jpg", "photoAlt": "The tasting room grounds" },
+      { "pageUrl": "https://www.rombauer.com/about/winemaking/", "photoUrl": "https://www.rombauer.com/wp-content/themes/wp-rombauer-gutenberg/images/about/winemaking/barrel-2.jpg", "photoAlt": "Oak barrels in the Rombauer cellar" },
+      { "pageUrl": "https://www.rombauer.com/about/", "photoUrl": "https://www.rombauer.com/wp-content/uploads/2026/09/Sheep.jpg", "photoAlt": "Sheep at Rombauer Vineyards" },
+      { "pageUrl": "https://www.rombauer.com/about/sustainability/", "photoUrl": "https://www.rombauer.com/wp-content/themes/wp-rombauer-gutenberg/images/about/sustainability/team-1.jpg", "photoAlt": "Beekeeping at Rombauer Vineyards" }
+    ],
+    "visit": {
+      "pageUrl": "https://www.rombauer.com/visit/",
+      "address": "3522 Silverado Trail N, St. Helena, CA 94574",
+      "hours": "Monday-Sunday, 10am-5pm (PT)",
+      "phone": "(866) 280-2582",
+      "body": "Rombauer's Napa Valley tasting room is perched on a knoll in St. Helena, just off the Silverado Trail. Reservations are required for tastings, and we also welcome you at our Sierra Foothills tasting room in Plymouth.",
+      "experiences": [
+        { "title": "Hosted Tastings", "body": "A host leads you through our best-known wines alongside limited-production and single-vineyard releases.", "price": "$25 per person", "url": "https://www.rombauer.com/visit/napa-valley-experiences/" },
+        { "title": "Cave Tour and Tasting", "body": "Walk through the gardens to our winemaking caves and learn how our wines are made.", "price": "$125 per person", "url": "https://www.rombauer.com/visit/napa-valley-experiences/" },
+        { "title": "Wine & Bites Pairing", "body": "Five Rombauer wines paired with five bites.", "price": "$75 per person", "url": "https://www.rombauer.com/visit/napa-valley-experiences/" },
+        { "title": "Independent Experiences", "body": "Relax in the gardens with a self-paced tasting, or wines by the glass or bottle.", "price": "", "url": "https://www.rombauer.com/visit/napa-valley-experiences/" }
+      ]
+    }
   },
   "wines": [
     {
