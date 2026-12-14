@@ -9,6 +9,7 @@ import { shortPage } from "@/lib/ai/winery";
 import { randomCode, slugify } from "@/lib/codes";
 import { sql } from "@/lib/db";
 import type { LandingContent } from "@/lib/landing";
+import { startingWineTheme, type PageStyleId } from "@/lib/page-styles";
 import { readUpload, uploadIdFromUrl } from "@/lib/uploads";
 import { copyPageForNextProduct } from "./copy";
 
@@ -102,13 +103,25 @@ export async function draftWinePage(
   return { name: wine.name, content, drafted: draft.drafted, pageUrl: wine.pageUrl };
 }
 
-/** Saves a wine draft as a new product (a draft page). Returns its id. */
-export async function saveWinePage(company: { id: string; name: string }, website: string, page: WineDraft): Promise<string> {
+/** The winery's look as read from its own website (companies.brand_kit: { kit, found }), or null. */
+export async function savedLook(companyId: string): Promise<{ kit?: unknown; found?: unknown } | null> {
+  const [row] = await sql<{ brandKit: { kit?: unknown; found?: unknown } | null }[]>`SELECT brand_kit FROM companies WHERE id = ${companyId}`;
+  return row?.brandKit ?? null;
+}
+
+/**
+ * Saves a wine draft as a new product (a draft page). Returns its id. The page starts in the style staff
+ * picked, or by default in the winery's own look when we read a strong one, otherwise the Journal
+ * (startingWineTheme in src/lib/page-styles.ts). Sample pages never get a real winery's look.
+ */
+export async function saveWinePage(company: { id: string; name: string }, website: string, page: WineDraft, style?: PageStyleId): Promise<string> {
+  const look = page.drafted.startsWith("sample") ? null : await savedLook(company.id);
+  const content: LandingContent = { ...page.content, theme: startingWineTheme(page.content.theme, look, style) };
   const sku = await makeSku(company.id, page.name);
   const slug = await uniqueSlug(slugify(`${company.name} ${page.name}`));
   const [row] = await sql<{ id: string }[]>`
     INSERT INTO products (company_id, sku, name, description, slug, content, brand_links, vertical)
-    VALUES (${company.id}, ${sku}, ${page.name}, ${""}, ${slug}, ${sql.json(page.content)}, ${[website, page.pageUrl]}, 'wine_spirits')
+    VALUES (${company.id}, ${sku}, ${page.name}, ${""}, ${slug}, ${sql.json(content)}, ${[website, page.pageUrl]}, 'wine_spirits')
     RETURNING id`;
   return row.id;
 }

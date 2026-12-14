@@ -8,7 +8,7 @@ import { cleanSvg, findLogo } from "../src/lib/ai/site-logo";
 import { buttonShape, cssColour, fontFromStack, parseCss, readSiteStyle, resolveVars, stylesheetLinks } from "../src/lib/ai/site-style";
 import { LandingContent } from "../src/lib/landing";
 import { demoWineryContent } from "../src/lib/demo-winery";
-import { KIT_STYLES, pageStyleId } from "../src/lib/page-styles";
+import { defaultWineStyle, KIT_STYLES, pageStyleId, startingWineTheme, strongLook } from "../src/lib/page-styles";
 import { knownLogo, packBrandKit, TEST_PACKS, testContent } from "../src/lib/winery-tests";
 import { shortPage } from "../src/lib/ai/winery";
 import { carryOverBrandMedia } from "../src/lib/ai/brand-media";
@@ -203,4 +203,39 @@ test("an AI redraft keeps the page's look: its style and the winery's own colour
   const carried = carryOverBrandMedia(current, fresh);
   assert.equal(carried.theme.style, "house");
   assert.deepEqual(carried.theme.brand, KIT);
+});
+
+test("a new wine page starts in the winery's own look when we read a strong one, otherwise the Journal", () => {
+  const all = { page: true, ink: true, mark: true, button: true, headingFont: true, bodyFont: true, logo: true };
+  assert.equal(strongLook(all), true);
+  // Their logo, one of their colours and one of their fonts are enough.
+  assert.equal(strongLook({ logo: true, button: true, bodyFont: true }), true);
+  // Without any one of the three, "their own look" would mostly be our guesses.
+  assert.equal(strongLook({ ...all, logo: false }), false);
+  assert.equal(strongLook({ ...all, mark: false, button: false }), false);
+  assert.equal(strongLook({ ...all, headingFont: false, bodyFont: false }), false);
+  assert.equal(strongLook(null), false);
+  assert.equal(defaultWineStyle(all), "house");
+  assert.equal(defaultWineStyle({ ...all, logo: false }), "journal");
+  assert.equal(defaultWineStyle(undefined), "journal");
+
+  const theme = demoWineryContent().theme;
+  // A strong look: their own look, with the kit attached.
+  const strong = startingWineTheme(theme, { kit: KIT, found: all });
+  assert.equal(strong.style, "house");
+  assert.deepEqual(strong.brand, KIT);
+  // A weak look, no look, or a kit that isn't a kit: the Journal, with nothing of theirs attached.
+  for (const saved of [{ kit: KIT, found: { ...all, logo: false } }, null, { kit: { colors: "red" }, found: all }]) {
+    const t = startingWineTheme(theme, saved);
+    assert.equal(t.style, "journal");
+    assert.equal(t.brand, undefined);
+  }
+  // What staff picked wins; "their own look" without a usable kit becomes the Journal it is built on.
+  assert.equal(startingWineTheme(theme, { kit: KIT, found: all }, "estate").style, "estate");
+  assert.equal(startingWineTheme(theme, { kit: KIT, found: { ...all, logo: false } }, "house").style, "house");
+  assert.equal(startingWineTheme(theme, null, "house").style, "journal");
+  // The rest of the page's theme is kept, and the result is a valid page.
+  assert.equal(strong.primary, theme.primary);
+  assert.equal(strong.font, theme.font);
+  assert.ok(LandingContent.safeParse({ ...demoWineryContent(), theme: strong }).success);
 });

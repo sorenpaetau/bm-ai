@@ -7,6 +7,9 @@
 // Pure (no React, no database): the editor's picker, the private portfolio page and the landing page
 // all read this list.
 
+import { BrandKit } from "./brand-kit";
+import type { LandingContent } from "./landing";
+
 export const PAGE_STYLE_IDS = ["classic", "estate", "cellar", "journal", "postcard", "house"] as const;
 export type PageStyleId = (typeof PAGE_STYLE_IDS)[number];
 
@@ -89,4 +92,45 @@ export function pageStyleId(theme: { style?: string } | undefined | null): PageS
 
 export function pageStyle(id: string | undefined | null): PageStyle {
   return PAGE_STYLES.find((s) => s.id === id) ?? PAGE_STYLES[0];
+}
+
+/* ------------------------------------------------- the look a new wine page starts in */
+
+/** What the look reader found on a winery's own website (src/lib/ai/site-style.ts, plus its logo). */
+export type LookFindings = { logo?: boolean; mark?: boolean; button?: boolean; headingFont?: boolean; bodyFont?: boolean };
+
+/**
+ * A winery look strong enough to build its pages in: its own logo, at least one of its own colours (accent
+ * or button), and at least one of its own fonts were found on its website. With less than that, "Their own
+ * look" would mostly be our guesses dressed up as theirs.
+ */
+export function strongLook(found: LookFindings | null | undefined): boolean {
+  if (!found) return false;
+  return found.logo === true && (found.mark === true || found.button === true) && (found.headingFont === true || found.bodyFont === true);
+}
+
+/**
+ * The style a new wine page starts in (soren, Dec 14 2026): "Their own look" when we read a strong one from
+ * the winery's website, otherwise the Journal. Staff can pick another for a batch, and the style can be
+ * switched on any page in the editor.
+ */
+export function defaultWineStyle(found: LookFindings | null | undefined): "house" | "journal" {
+  return strongLook(found) ? "house" : "journal";
+}
+
+/**
+ * A new wine page's theme: the style staff picked, or the default above, with the winery's look attached
+ * for "Their own look". `saved` is what companies.brand_kit holds ({ kit, found }); "Their own look" without
+ * a usable kit becomes the Journal it is built on.
+ */
+export function startingWineTheme(
+  theme: LandingContent["theme"],
+  saved: { kit?: unknown; found?: unknown } | null | undefined,
+  picked?: PageStyleId,
+): LandingContent["theme"] {
+  const kit = BrandKit.safeParse(saved?.kit);
+  const found = kit.success && typeof saved?.found === "object" && saved.found ? (saved.found as LookFindings) : null;
+  const style = picked ?? defaultWineStyle(found);
+  if (style !== "house") return { ...theme, style };
+  return kit.success ? { ...theme, style, brand: kit.data } : { ...theme, style: "journal" };
 }
