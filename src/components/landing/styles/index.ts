@@ -17,4 +17,6 @@ export const STYLE_PAGES: Record<Exclude<PageStyleId, "classic">, ComponentType<
   cellar: CellarPage,
   journal: JournalPage,
   postcard: PostcardPage,
+  // "Their own look": the Journal layout in the winery's own colours, fonts and logo (theme.brand).
+  house: JournalPage,
 };

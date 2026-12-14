@@ -1,4 +1,5 @@
 import { sql } from "../src/lib/db";
+import { copySiteLogo } from "../src/lib/ai/brand-logo";
 import { cutOutHeroPhoto } from "../src/lib/ai/hero-cutout";
 import { copySitePicture } from "../src/lib/ai/site-photos";
 import { FAMILY_ID, shortPage } from "../src/lib/ai/winery";
@@ -9,7 +10,9 @@ import { preparePhoto } from "../src/lib/ai/picture-checks";
 import { mediaUrl, uploadIdFromUrl } from "../src/lib/image-type";
 import { LandingContent, type Section } from "../src/lib/landing";
 import {
+  knownLogo,
   knownStoryPictures,
+  packBrandKit,
   needsRebuild,
   needsStory,
   pictureKey,
@@ -32,6 +35,8 @@ import {
 // - one account per winery, started by B&M (started_by_bm) and never verified, so nothing can go live;
 // - one draft page per wine, built by the same page builder the live AI writer uses, with the bottle's
 //   and the winery's pictures copied from the winery's OWN website into our storage;
+// - the winery's own look (colours, fonts, logo copied from its own site) on every page, for the
+//   "Their own look" style (Dec 14 2026);
 // - made-up taps, button clicks and sign-ups (companies.sample_numbers) so the analytics page shows
 //   what a winery would see. Sign-ups use example.com addresses.
 //
@@ -74,6 +79,17 @@ async function storePack(pack: TestPack) {
   const existing = await sql<{ id: string; sku: string; content: unknown; untouched: boolean }[]>`
     SELECT id, sku, content, updated_at = created_at AS untouched FROM products
     WHERE company_id = ${companyId} AND sku LIKE 'BM-TEST-%'`;
+
+  // The winery's own look and its logo, the same on every page: the logo is copied once.
+  let logo = knownLogo(pack, existing.map((e) => e.content));
+  if (!logo && pack.look) {
+    const sites = [c.website, ...c.ownSites];
+    logo = await copySiteLogo({ page: pack.look.logo.page, url: pack.look.logo.url, ownSites: sites, companyId });
+    if (logo) console.log(`winery tests: ${c.name}: logo copied (${logo.tone})`);
+  }
+  const kit = packBrandKit(pack, logo);
+  const withKit = (content: LandingContent): LandingContent =>
+    kit && JSON.stringify(content.theme.brand) !== JSON.stringify(kit) ? { ...content, theme: { ...content.theme, brand: kit } } : content;
 
   // The winery's picture is the same on every page: copy it once and reuse it (one copy even when
   // three pages ask at once).
@@ -183,7 +199,7 @@ async function storePack(pack: TestPack) {
         const withStory = await cleanSeeThrough(await withStoryPictures(content));
         // The bottle cut out of its photo's background, once (Dec 14 2026).
         const cut = await cutOutHeroPhoto(withStory, { companyId, productId: before.id });
-        const placed = cut.content;
+        const placed = withKit(cut.content);
         if (!rebuilt && !restyled && !bottle && !wineryPic && JSON.stringify(placed) === JSON.stringify(parsed.data)) return;
         upgraded += Number(rebuilt);
         restyledPages += Number(restyled);
@@ -204,7 +220,8 @@ async function storePack(pack: TestPack) {
       const wineryPic = await wineryPicture();
       pictures += Number(Boolean(bottle));
       const withStory = await cleanSeeThrough(await withStoryPictures(withTestPictures(draft, { bottle, winery: wineryPic })));
-      const { content } = await cutOutHeroPhoto(withStory, { companyId, productId: row.id });
+      const cut = await cutOutHeroPhoto(withStory, { companyId, productId: row.id });
+      const content = withKit(cut.content);
       cutouts += Number(content.hero.imageCutout === true);
       await sql`UPDATE products SET content = ${sql.json(content)} WHERE id = ${row.id}`;
     }),

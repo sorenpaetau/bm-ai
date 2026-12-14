@@ -70,7 +70,7 @@ export function PostcardPage({ m }: { m: PageModel }) {
           Preview: this is how consumers will see the page
         </div>
       )}
-      <main className="mx-auto max-w-xl overflow-clip bg-white pb-10 sm:rounded-[2.25rem] sm:shadow-[0_30px_80px_-30px_rgb(0_0_0/0.35)] sm:ring-1 sm:ring-black/5">
+      <main className="mx-auto max-w-xl overflow-clip bg-white pb-10 sm:ring-1 sm:ring-black/5">
         <Hero m={m} />
         <Essentials m={m} />
         <QuickButtons m={m} />
@@ -84,7 +84,7 @@ export function PostcardPage({ m }: { m: PageModel }) {
           {content.optin.enabled && <Register m={m} />}
         </div>
 
-        <aside className="mx-3 mt-10 flex items-center gap-4 rounded-[28px] bg-[var(--pc-p-tint)] p-5">
+        <aside className="mx-3 mt-10 flex items-center gap-4 bg-[var(--pc-p-tint)] p-5">
           <NfcSticker className="h-16 w-16 shrink-0" label="TAP" />
           <p className="text-[15px] leading-snug text-ink/80">
             <span className="block text-[16px] font-extrabold tracking-[-0.02em] text-ink">Tap the sticker any time</span>
@@ -96,7 +96,7 @@ export function PostcardPage({ m }: { m: PageModel }) {
           {content.disclaimer && <p>{content.disclaimer}</p>}
           <a
             href={SITE.url}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-3.5 font-medium text-ink/70 shadow-sm ring-1 ring-black/[0.07] transition hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-2 bg-white px-3.5 font-medium text-ink/70 ring-1 ring-black/[0.07] transition hover:text-ink"
           >
             <LogoMark className="h-4 w-4 text-[#14213d]" />
             Powered by <span className="font-semibold text-ink">{SITE.name}</span>
@@ -131,7 +131,7 @@ function Hero({ m }: { m: PageModel }) {
 
   return (
     <header className="px-3 pt-3">
-      <div className="relative isolate overflow-hidden rounded-[28px] bg-[var(--lp-primary)] text-[var(--lp-on-primary)] shadow-[0_24px_50px_-30px_rgb(0_0_0/0.6)]">
+      <div className="relative isolate overflow-hidden bg-[var(--lp-primary)] text-[var(--lp-on-primary)]">
         {!photo && <HeroPattern brand={m.brand} />}
         {/* The stage: the photo of the place, with the bottle standing in it. */}
         <div className="relative">
@@ -150,7 +150,7 @@ function Hero({ m }: { m: PageModel }) {
           <div className="flex min-h-[3.75rem] flex-wrap items-start gap-2 px-4 pt-4">
             {m.tagCode && (
               <p
-                className={`inline-flex motion-safe:animate-rise items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-[12.5px] font-semibold ring-1 backdrop-blur-md ring-inset ${
+                className={`inline-flex motion-safe:animate-rise items-center gap-2 py-1 pr-3.5 pl-1 text-[12.5px] font-semibold ring-1 ring-inset ${
                   photo
                     ? "bg-black/40 text-white ring-white/20"
                     : "bg-[var(--lp-on-primary)]/12 text-[var(--lp-on-primary)] ring-[var(--lp-on-primary)]/20"
@@ -173,7 +173,7 @@ function Hero({ m }: { m: PageModel }) {
                 className={
                   m.productStandsFree
                     ? "relative h-full w-auto max-w-full object-contain drop-shadow-[0_18px_22px_rgb(0_0_0/0.4)]"
-                    : "relative h-full w-auto max-w-full rounded-[20px] object-contain shadow-[0_18px_36px_-12px_rgb(0_0_0/0.55)]"
+                    : "relative h-full w-auto max-w-full object-contain"
                 }
               />
             </div>
@@ -206,7 +206,7 @@ function Hero({ m }: { m: PageModel }) {
               <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2.5">
                 {price && (
                   <p className="flex items-center gap-2.5">
-                    <span className="rounded-full bg-[var(--lp-accent)] px-4 py-1.5 text-[1.4rem] leading-tight font-extrabold tracking-[-0.02em] tabular-nums text-[var(--lp-on-accent)] shadow-[0_8px_18px_-10px_rgb(0_0_0/0.6)]">
+                    <span className="bg-[var(--lp-accent)] px-4 py-1.5 text-[1.4rem] leading-tight font-extrabold tracking-[-0.02em] tabular-nums text-[var(--lp-on-accent)]">
                       {price}
                     </span>
                     <span className="max-w-[9.5rem] text-[12px] leading-tight font-medium opacity-85">
@@ -217,7 +217,7 @@ function Hero({ m }: { m: PageModel }) {
                 {sizes.length > 0 && (
                   <ul aria-label="Sizes" className="flex flex-wrap gap-1.5">
                     {sizes.map((size, i) => (
-                      <li key={i} className="rounded-full px-3 py-1 text-[13px] font-bold ring-[1.5px] ring-[var(--lp-on-primary)]/40 ring-inset">
+                      <li key={i} className="px-3 py-1 text-[13px] font-bold ring-[1.5px] ring-[var(--lp-on-primary)]/40 ring-inset">
                         {size}
                       </li>
                     ))}
@@ -281,7 +281,7 @@ function Essentials({ m }: { m: PageModel }) {
             const Icon = FACT_ICONS.find(([re]) => re.test(fact.label))?.[1] ?? ListIcon;
             const wide = keyFacts.length % 2 === 1 && i === keyFacts.length - 1;
             return (
-              <div key={fact.label} className={`flex flex-col gap-2 rounded-[22px] p-3.5 ${tint(i)} ${wide ? "col-span-2" : ""}`}>
+              <div key={fact.label} className={`flex flex-col gap-2 p-3.5 ${tint(i)} ${wide ? "col-span-2" : ""}`}>
                 <dt className="flex items-center gap-2 text-[11.5px] font-bold tracking-[0.1em] text-muted uppercase">
                   <span
                     aria-hidden="true"
@@ -302,7 +302,7 @@ function Essentials({ m }: { m: PageModel }) {
           <p className={`mr-1 text-[18px] text-ink ${warm}`}>Tastes like</p>
           <ul className="contents">
             {tastes.map((taste, i) => (
-              <li key={i} className={`rounded-full px-3.5 py-1.5 text-[14px] font-bold tracking-[-0.01em] ${CHIPS[i % CHIPS.length]}`}>
+              <li key={i} className={`px-3.5 py-1.5 text-[14px] font-bold tracking-[-0.01em] ${CHIPS[i % CHIPS.length]}`}>
                 {taste}
               </li>
             ))}
@@ -334,7 +334,7 @@ function QuickButtons({ m }: { m: PageModel }) {
             href={contact.href}
             data-kind={contact.kind}
             {...externalProps(contact.href)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-bold text-[var(--pc-ink)] ring-1 ring-black/10 transition ring-inset active:scale-[0.97]"
+            className="inline-flex min-h-11 items-center gap-2 px-4 text-[14px] font-bold text-[var(--pc-ink)] ring-1 ring-black/10 transition ring-inset active:scale-[0.97]"
           >
             {contact.kind === "phone" ? <PhoneIcon className="h-4 w-4" /> : <MailIcon className="h-4 w-4" />}
             {contact.label.trim() || "Contact us"}
@@ -349,14 +349,14 @@ function BigButton({ button }: { button: QuickButton }) {
   const Icon = buttonIcons[button.kind];
   const look =
     button.style === "primary"
-      ? "bg-[var(--lp-accent)] text-[var(--lp-on-accent)] shadow-[0_12px_24px_-14px_rgb(0_0_0/0.55)]"
+      ? "bg-[var(--lp-accent)] text-[var(--lp-on-accent)]"
       : "bg-[var(--pc-p-tint)] text-[var(--pc-ink)] ring-[1.5px] ring-[var(--lp-primary)]/25 ring-inset";
   return (
     <a
       href={button.href}
       data-kind={button.kind}
       {...externalProps(button.href)}
-      className={`flex min-h-14 items-center justify-center gap-2 rounded-full px-4 py-3 text-center text-[15.5px] leading-tight font-bold tracking-[-0.01em] transition hover:brightness-105 active:scale-[0.98] ${look}`}
+      className={`flex min-h-14 items-center justify-center gap-2 px-4 py-3 text-center text-[15.5px] leading-tight font-bold tracking-[-0.01em] transition hover:brightness-105 active:scale-[0.98] ${look}`}
     >
       <Icon className="h-5 w-5 shrink-0" />
       {button.label}
@@ -369,7 +369,7 @@ function Genuine({ m }: { m: PageModel }) {
   const { check, brand, noun } = m;
   if (check.status === "none") {
     return (
-      <p className="reveal mx-3 mt-5 flex items-center gap-3 rounded-[22px] bg-[var(--pc-p-tint)] px-4 py-3.5 text-[13.5px] leading-snug text-ink/80">
+      <p className="reveal mx-3 mt-5 flex items-center gap-3 bg-[var(--pc-p-tint)] px-4 py-3.5 text-[13.5px] leading-snug text-ink/80">
         <ShieldIcon className="h-5 w-5 shrink-0 text-[var(--pc-ink)]" />
         <span>
           <span className="font-bold text-ink">Official {brand} page.</span> To check that your {noun} is genuine, tap the sticker on it.
@@ -380,7 +380,7 @@ function Genuine({ m }: { m: PageModel }) {
 
   if (check.status === "unmatched") {
     return (
-      <section aria-label="Genuine product check" className="mx-3 mt-5 flex gap-4 rounded-[28px] bg-amber-50 p-5 text-amber-950 ring-1 ring-amber-300">
+      <section aria-label="Genuine product check" className="mx-3 mt-5 flex gap-4 bg-amber-50 p-5 text-amber-950 ring-1 ring-amber-300">
         <ShieldIcon className="mt-0.5 h-7 w-7 shrink-0 text-amber-600" />
         <div>
           <h2 className="text-[17px] font-extrabold tracking-[-0.02em]">We couldn&apos;t confirm this {noun}</h2>
@@ -400,12 +400,12 @@ function Genuine({ m }: { m: PageModel }) {
   return (
     <section
       aria-label="Genuine product certificate"
-      className="reveal mx-3 mt-5 overflow-hidden rounded-[28px] bg-white shadow-[0_14px_34px_-22px_rgb(0_0_0/0.35)] ring-1 ring-black/[0.08]"
+      className="reveal mx-3 mt-5 overflow-hidden bg-white ring-1 ring-black/[0.08]"
     >
       <div className="flex items-center gap-4 bg-[var(--pc-a-tint)] px-5 py-4">
         <Seal className="h-14 w-14 shrink-0" />
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-bold tracking-[0.12em] text-[var(--pc-ink)] uppercase">
+          <p className="inline-flex items-center gap-1.5 bg-white px-2.5 py-1 text-[10.5px] font-bold tracking-[0.12em] text-[var(--pc-ink)] uppercase">
             <CheckIcon className="h-3.5 w-3.5" />
             Certificate of authenticity
           </p>
@@ -418,7 +418,7 @@ function Genuine({ m }: { m: PageModel }) {
         </p>
         <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
           {facts.map((f) => (
-            <div key={f.label} className="rounded-[18px] bg-[var(--pc-p-tint)] px-2 py-3">
+            <div key={f.label} className=" bg-[var(--pc-p-tint)] px-2 py-3">
               <dt className="text-[10px] font-bold tracking-[0.1em] text-muted uppercase">{f.label}</dt>
               <dd className="mt-1 text-[13.5px] leading-tight font-bold text-ink">{f.value}</dd>
             </div>
@@ -438,14 +438,14 @@ function JumpRow({ links, preview }: { links: JumpLink[]; preview: boolean }) {
   return (
     <nav
       aria-label="On this page"
-      className={`sticky ${preview ? "top-7" : "top-0"} z-30 mt-6 border-b border-black/[0.06] bg-white/85 backdrop-blur-lg`}
+      className={`sticky ${preview ? "top-7" : "top-0"} z-30 mt-6 border-b border-black/[0.06] bg-white/85`}
     >
       <ul className="flex snap-x gap-2 overflow-x-auto scroll-px-3 py-2.5 pr-12 pl-3 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {links.map(({ href, label, Icon }) => (
           <li key={href} className="shrink-0 snap-start">
             <a
               href={href}
-              className="flex h-11 items-center gap-2 rounded-full bg-[var(--pc-p-tint)] pr-4 pl-1.5 text-[14px] font-bold whitespace-nowrap text-ink ring-1 ring-[var(--lp-primary)]/10 transition ring-inset active:scale-[0.96]"
+              className="flex h-11 items-center gap-2 bg-[var(--pc-p-tint)] pr-4 pl-1.5 text-[14px] font-bold whitespace-nowrap text-ink ring-1 ring-[var(--lp-primary)]/10 transition ring-inset active:scale-[0.96]"
             >
               <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--lp-primary)] text-[var(--lp-on-primary)]">
                 <Icon className="h-4 w-4" />
@@ -466,20 +466,20 @@ function Register({ m }: { m: PageModel }) {
     <section
       id="register"
       aria-labelledby="pc-register"
-      className={`reveal relative mx-3 ${scrollMt(m.preview)} overflow-hidden rounded-[28px] bg-[var(--pc-a-tint)] px-5 pt-6 pb-5`}
+      className={`reveal relative mx-3 ${scrollMt(m.preview)} overflow-hidden bg-[var(--pc-a-tint)] px-5 pt-6 pb-5`}
     >
       <svg aria-hidden="true" viewBox="0 0 120 120" className="absolute -top-8 -right-8 h-40 w-40 text-[var(--lp-accent)] opacity-35">
         <circle cx="60" cy="60" r="58" fill="currentColor" opacity="0.35" />
         <circle cx="60" cy="60" r="38" fill="currentColor" opacity="0.5" />
       </svg>
-      <span className="relative grid h-12 w-12 place-items-center rounded-full bg-[var(--lp-accent)] text-[var(--lp-on-accent)] shadow-[0_10px_20px_-10px_rgb(0_0_0/0.5)]">
+      <span className="relative grid h-12 w-12 place-items-center rounded-full bg-[var(--lp-accent)] text-[var(--lp-on-accent)]">
         <GiftIcon className="h-6 w-6" />
       </span>
       <h2 id="pc-register" className="relative mt-4 text-[2.05rem] leading-[1] font-black tracking-[-0.045em]">
         {optin.headline}
       </h2>
       <p className="relative mt-2.5 text-[16px] leading-snug text-ink/75">{optin.prompt}</p>
-      <div className="relative mt-5 rounded-[22px] bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.05)]">
+      <div className="relative mt-5 bg-white p-4">
         <OptinForm optin={optin} slug={m.slug} tagCode={m.tagCode} preview={m.preview} />
       </div>
     </section>

@@ -67,7 +67,7 @@ export function CellarPage({ m }: { m: PageModel }) {
         </div>
       )}
       <main
-        className={`${CELLAR_SCOPE} relative mx-auto max-w-xl overflow-hidden bg-[var(--cl-bg)] pb-4 sm:rounded-[1.25rem] sm:shadow-[0_40px_120px_-40px_rgb(0_0_0/0.9)] sm:ring-1 sm:ring-[var(--cl-hair)]`}
+        className={`${CELLAR_SCOPE} relative mx-auto max-w-xl overflow-hidden bg-[var(--cl-bg)] pb-4 sm:ring-1 sm:ring-[var(--cl-hair)]`}
       >
         <Hero m={m} />
         <Essentials m={m} />
@@ -101,7 +101,7 @@ export function CellarPage({ m }: { m: PageModel }) {
           {content.disclaimer && <p>{content.disclaimer}</p>}
           <a
             href={SITE.url}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--cl-hair)] px-4 text-[var(--cl-dim)] transition hover:text-[var(--cl-ivory)]"
+            className="inline-flex min-h-11 items-center gap-2 border border-[var(--cl-hair)] px-4 text-[var(--cl-dim)] transition hover:text-[var(--cl-ivory)]"
           >
             <LogoMark className="h-4 w-4 text-[#14213d]" />
             Powered by <span className="font-semibold text-[var(--cl-ivory)]">{SITE.name}</span>
@@ -151,7 +151,7 @@ function Hero({ m }: { m: PageModel }) {
 
       {m.tagCode && (
         <p className={`flex justify-center ${rise}`}>
-          <span className="inline-flex items-center gap-2 rounded-full bg-black/30 py-1 pr-3.5 pl-1 text-[12px] font-medium text-[var(--cl-text)] ring-1 ring-[var(--cl-hair)] ring-inset">
+          <span className="inline-flex items-center gap-2 bg-black/30 py-1 pr-3.5 pl-1 text-[12px] font-medium text-[var(--cl-text)] ring-1 ring-[var(--cl-hair)] ring-inset">
             <NfcSticker className="h-6 w-6" label="" />
             You tapped the sticker on this {m.noun}
           </span>
@@ -313,7 +313,7 @@ function CellarButton({ button }: { button: QuickButton }) {
   const Icon = buttonIcons[button.kind];
   const look =
     button.style === "primary"
-      ? "bg-[var(--lp-accent)] bg-[image:linear-gradient(180deg,rgb(255_255_255/0.18),transparent_55%)] text-[var(--lp-on-accent)] shadow-[0_18px_40px_-22px_color-mix(in_oklab,var(--cl-gold)_55%,transparent)]"
+      ? "bg-[var(--lp-accent)] bg-[image:linear-gradient(180deg,rgb(255_255_255/0.18),transparent_55%)] text-[var(--lp-on-accent)]"
       : "border border-[var(--cl-line)] text-[var(--cl-ivory)] hover:border-[var(--cl-gold)]";
   return (
     <a

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { addFindingNotes, checkDraft } from "../ai/checks";
 import { buildDraftContent, type DraftInput } from "../ai/template";
 import { AiWineryDraft, FAMILY_ID, onSite, ownSite, shortPage, STORY_ID, webLink } from "../ai/winery";
+import { BrandKit } from "../brand-kit";
 import { LandingContent, type Section } from "../landing";
 import type { PageStyleId } from "../page-styles";
 import caymus from "./caymus.json";
@@ -62,6 +63,17 @@ export const TestPack = z.object({
     photos: AiWineryDraft.shape.photos,
     visit: AiWineryDraft.shape.visit,
   }),
+  /**
+   * The winery's own look (Dec 14 2026, for "Their own look"), read from its home page that day: its
+   * colours, the free matches of its fonts, how it sets headings and buttons, and where its logo is (the
+   * logo's address, or the page that draws it). The deploy copies the logo from the winery's own site.
+   */
+  look: z
+    .object({
+      kit: BrandKit.omit({ logo: true }),
+      logo: z.object({ page: z.string(), url: z.string().optional() }),
+    })
+    .optional(),
   /** One page per drafted wine: the top of the page and its "The wine" box. */
   wines: z.array(z.object({ subtitle: z.string(), wine: AiWineryDraft.shape.wine })),
 });
@@ -115,6 +127,7 @@ export function testContent(pack: TestPack, index: number): LandingContent {
   const input = testInput(pack, index);
   const content = buildDraftContent(testDraft(pack, index), input);
   content.theme.style = TEST_STYLES[pack.key];
+  if (pack.look) content.theme.brand = { ...pack.look.kit };
   return addFindingNotes(content, checkDraft(content, input));
 }
 
@@ -169,6 +182,27 @@ export function asShopperSees(content: LandingContent): LandingContent {
     ...content,
     sections: content.sections.map((s): Section => ({ ...s, reviewed: true })),
   };
+}
+
+/**
+ * The winery's own look with its copied logo, for every page of the pack; null for packs without one.
+ * `logo` is the stored copy (an earlier deploy's, or a fresh one), or null when it couldn't be copied.
+ */
+export function packBrandKit(pack: TestPack, logo: BrandKit["logo"] | null): BrandKit | null {
+  if (!pack.look) return null;
+  return BrandKit.parse({ ...pack.look.kit, ...(logo ? { logo } : {}) });
+}
+
+/** A logo an earlier deploy copied for this pack (any of its pages), so it is copied only once. */
+export function knownLogo(pack: TestPack, contents: unknown[]): BrandKit["logo"] | null {
+  if (!pack.look) return null;
+  const page = shortPage(pack.look.logo.page);
+  for (const raw of contents) {
+    const parsed = LandingContent.safeParse(raw);
+    const logo = parsed.success ? parsed.data.theme.brand?.logo : undefined;
+    if (logo && logo.source === page) return logo;
+  }
+  return null;
 }
 
 /** How many wines each winery's site lists, and how many got a page, for the summary line. */

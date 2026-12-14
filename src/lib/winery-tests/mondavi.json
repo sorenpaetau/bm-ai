@@ -119,6 +119,42 @@
       ]
     }
   },
+  "look": {
+    "kit": {
+      "source": "https://robertmondaviwinery.com/",
+      "readOn": "2026-12-14",
+      "colors": {
+        "page": "#ffffff",
+        "ink": "#222222",
+        "heading": "#000000",
+        "mark": "#942a28",
+        "button": "#222222",
+        "buttonText": "#ffffff",
+        "band": "#222222"
+      },
+      "fonts": {
+        "heading": "assistant",
+        "body": "assistant",
+        "accent": "merriweather",
+        "siteHeading": "Assistant",
+        "siteBody": "Assistant (with Merriweather)"
+      },
+      "headings": {
+        "case": "normal",
+        "italic": false,
+        "weight": 600
+      },
+      "buttons": {
+        "shape": "square",
+        "style": "solid",
+        "case": "normal"
+      }
+    },
+    "logo": {
+      "page": "https://robertmondaviwinery.com/",
+      "url": "https://robertmondaviwinery.com/cdn/shop/files/Logo_light_D.png"
+    }
+  },
   "wines": [
     {
       "subtitle": "Napa Valley",

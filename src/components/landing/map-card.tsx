@@ -12,7 +12,7 @@ export function MapCard({ address, embedUrl, directionsUrl }: { address: string;
 
   if (open) {
     return (
-      <div className="overflow-hidden rounded-2xl ring-1 ring-black/10">
+      <div className="overflow-hidden ring-1 ring-black/10">
         <iframe
           src={embedUrl}
           title={`Map of ${address}`}
@@ -25,7 +25,7 @@ export function MapCard({ address, embedUrl, directionsUrl }: { address: string;
   }
 
   return (
-    <div className="relative h-52 overflow-hidden rounded-2xl bg-[var(--lp-tint)] ring-1 ring-[var(--lp-primary)]/10 ring-inset">
+    <div className="relative h-52 overflow-hidden bg-[var(--lp-tint)] ring-1 ring-[var(--lp-primary)]/10 ring-inset">
       <svg aria-hidden="true" viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
         {/* vineyard blocks */}
         <g fill="var(--lp-primary)" opacity="0.07">
@@ -54,7 +54,7 @@ export function MapCard({ address, embedUrl, directionsUrl }: { address: string;
         </g>
       </svg>
       <div className="absolute top-[50%] left-1/2 -translate-x-1/2 -translate-y-full">
-        <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[var(--lp-primary)] text-[var(--lp-on-primary)] shadow-lg shadow-black/25 ring-4 ring-white">
+        <span className="relative flex h-11 w-11 items-center justify-center rounded-full bg-[var(--lp-primary)] text-[var(--lp-on-primary)] ring-4 ring-white">
           <PinIcon className="h-5 w-5" />
         </span>
         <span aria-hidden="true" className="mx-auto block h-3 w-0.5 bg-[var(--lp-primary)]" />
@@ -63,7 +63,7 @@ export function MapCard({ address, embedUrl, directionsUrl }: { address: string;
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex-1 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--lp-primary)] shadow-md shadow-black/10 transition active:scale-[0.98]"
+          className="flex-1 rounded-[3px] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--lp-primary)] transition active:scale-[0.98]"
         >
           Show map
         </button>
@@ -71,7 +71,7 @@ export function MapCard({ address, embedUrl, directionsUrl }: { address: string;
           href={directionsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 rounded-full bg-[var(--lp-primary)] px-4 py-2.5 text-center text-sm font-semibold text-[var(--lp-on-primary)] shadow-md shadow-black/20 transition active:scale-[0.98]"
+          className="flex-1 rounded-[3px] bg-[var(--lp-primary)] px-4 py-2.5 text-center text-sm font-semibold text-[var(--lp-on-primary)] transition active:scale-[0.98]"
         >
           Directions
         </a>

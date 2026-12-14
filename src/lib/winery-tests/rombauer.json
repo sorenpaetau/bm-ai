@@ -115,6 +115,41 @@
       ]
     }
   },
+  "look": {
+    "kit": {
+      "source": "https://www.rombauer.com/",
+      "readOn": "2026-12-14",
+      "colors": {
+        "page": "#ffffff",
+        "ink": "#001446",
+        "heading": "#003087",
+        "mark": "#003087",
+        "button": "#003087",
+        "buttonText": "#ffffff"
+      },
+      "fonts": {
+        "heading": "playfair",
+        "body": "albert-sans",
+        "accent": "playfair",
+        "siteHeading": "Ivy Mode",
+        "siteBody": "Neuzeit Grotesk"
+      },
+      "headings": {
+        "case": "normal",
+        "italic": false,
+        "weight": 400
+      },
+      "buttons": {
+        "shape": "leaf",
+        "style": "solid",
+        "case": "normal"
+      }
+    },
+    "logo": {
+      "page": "https://www.rombauer.com/",
+      "url": "https://www.rombauer.com/wp-content/themes/wp-rombauer-gutenberg/images/logo.svg"
+    }
+  },
   "wines": [
     {
       "subtitle": "Carneros",

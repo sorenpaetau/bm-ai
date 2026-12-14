@@ -45,7 +45,7 @@ export function EstatePage({ m }: { m: PageModel }) {
           Preview: this is how consumers will see the page
         </div>
       )}
-      <main className="mx-auto max-w-xl overflow-clip bg-[var(--es-page)] pb-10 sm:rounded-[2rem] sm:shadow-[0_30px_80px_-30px_rgb(40_28_16/0.35)] sm:ring-1 sm:ring-black/5">
+      <main className="mx-auto max-w-xl overflow-clip bg-[var(--es-page)] pb-10 sm:ring-1 sm:ring-black/5">
         <Hero m={m} />
         <Essentials m={m} />
         <QuickButtons m={m} />
@@ -74,7 +74,7 @@ export function EstatePage({ m }: { m: PageModel }) {
           {content.disclaimer && <p>{content.disclaimer}</p>}
           <a
             href={SITE.url}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-full border ${hairline} bg-[var(--es-paper)] px-4 font-medium text-[var(--es-ink)]/75 transition hover:text-[var(--es-ink)]`}
+            className={`inline-flex min-h-11 items-center gap-2 border ${hairline} bg-[var(--es-paper)] px-4 font-medium text-[var(--es-ink)]/75 transition hover:text-[var(--es-ink)]`}
           >
             <LogoMark className="h-4 w-4 text-[#14213d]" />
             Powered by <span className="font-semibold text-[var(--es-ink)]">{SITE.name}</span>
@@ -134,9 +134,9 @@ function Hero({ m }: { m: PageModel }) {
         {tagCode && (
           <p className="flex animate-rise justify-center px-6 pt-4 motion-reduce:animate-none">
             <span
-              className={`inline-flex items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-[12px] font-medium backdrop-blur-md ${
+              className={`inline-flex items-center gap-2 py-1 pr-3.5 pl-1 text-[12px] font-medium ${
                 onPhoto
-                  ? "bg-black/25 text-white ring-1 ring-white/20 ring-inset"
+                  ? "bg-black/45 text-white"
                   : `border ${hairline} bg-[var(--es-paper)]/80 text-[var(--es-ink)]`
               }`}
             >
@@ -148,7 +148,7 @@ function Hero({ m }: { m: PageModel }) {
         <div className={`flex animate-rise justify-center px-6 motion-reduce:animate-none ${tagCode ? "pt-6" : "pt-9"}`}>
           {m.logo ? (
             <span
-              className={`inline-flex items-center rounded-full px-5 py-2 ${onPhoto ? "bg-[var(--es-page)]/85 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.4)] backdrop-blur-md" : ""}`}
+              className={`inline-flex items-center px-5 py-2 ${onPhoto ? "bg-[var(--es-page)]/85" : ""}`}
             >
               <img src={m.logo} alt={m.brand} decoding="async" className="h-9 w-auto max-w-[11rem] object-contain" />
             </span>
@@ -185,7 +185,7 @@ function Hero({ m }: { m: PageModel }) {
               {sizes.length > 0 && (
                 <ul aria-label="Sizes" className="flex flex-wrap justify-center gap-1.5">
                   {sizes.map((size, i) => (
-                    <li key={i} className="rounded-full px-2.5 py-1 text-[12.5px] font-medium text-[var(--es-ink)]/80 ring-1 ring-[var(--es-line)] ring-inset">
+                    <li key={i} className="px-2.5 py-1 text-[12.5px] font-medium text-[var(--es-ink)]/80 ring-1 ring-[var(--es-line)] ring-inset">
                       {size}
                     </li>
                   ))}
@@ -227,7 +227,7 @@ function Bottle({ m }: { m: PageModel }) {
           src={bottle.src}
           alt={bottle.alt}
           fetchPriority="high"
-          className="h-auto max-h-full w-auto max-w-[72%] rounded-[1.25rem] object-contain shadow-[0_24px_40px_-18px_rgb(46_32_20/0.45)]"
+          className="h-auto max-h-full w-auto max-w-[72%] object-contain"
         />
       )}
       {m.preview && bottle.source && <SourceLabel className="-bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap" />}
@@ -339,14 +339,14 @@ function EstateButton({ button }: { button: QuickButton }) {
   const Icon = buttonIcons[button.kind] ?? ArrowRightIcon;
   const look =
     button.style === "primary"
-      ? "bg-[var(--lp-accent)] text-[var(--lp-on-accent)] shadow-[0_12px_26px_-14px_rgb(46_32_20/0.55)]"
+      ? "bg-[var(--lp-accent)] text-[var(--lp-on-accent)]"
       : "bg-[var(--es-paper)] text-[var(--es-head)] ring-1 ring-[color-mix(in_oklab,var(--es-head)_38%,transparent)] ring-inset";
   return (
     <a
       href={button.href}
       data-kind={button.kind}
       {...externalProps(button.href)}
-      className={`flex min-h-[3.25rem] items-center justify-center gap-1.5 rounded-full px-3 py-3 text-center text-[14.5px] leading-tight font-semibold tracking-[-0.005em] transition hover:brightness-[1.04] active:scale-[0.985] ${look}`}
+      className={`flex min-h-[3.25rem] items-center justify-center gap-1.5 px-3 py-3 text-center text-[14.5px] leading-tight font-semibold tracking-[-0.005em] transition hover:brightness-[1.04] active:scale-[0.985] ${look}`}
     >
       <Icon className="h-[18px] w-[18px] shrink-0" />
       {button.label}
@@ -372,7 +372,7 @@ function Certificate({ m }: { m: PageModel }) {
   }
   if (check.status === "unmatched") {
     return (
-      <section aria-label="Genuine product check" className="mx-6 mt-9 flex gap-4 rounded-[1.25rem] bg-amber-50 p-5 text-amber-950 ring-1 ring-amber-300 ring-inset">
+      <section aria-label="Genuine product check" className="mx-6 mt-9 flex gap-4 bg-amber-50 p-5 text-amber-950 ring-1 ring-amber-300 ring-inset">
         <ShieldIcon className="mt-0.5 h-7 w-7 shrink-0 text-amber-600" />
         <div>
           <h2 className="font-semibold">We couldn&apos;t confirm this {noun}</h2>
@@ -389,8 +389,8 @@ function Certificate({ m }: { m: PageModel }) {
     { label: "History", value: scanSummary(check.scans) },
   ];
   return (
-    <section aria-label="Genuine product certificate" className={`reveal mx-6 mt-10 rounded-[1.4rem] border ${hairline} bg-[var(--es-paper)] p-1.5`}>
-      <div className="rounded-[1.1rem] border border-[color-mix(in_oklab,var(--lp-accent)_45%,transparent)] px-5 pt-6 pb-5 text-center">
+    <section aria-label="Genuine product certificate" className={`reveal mx-6 mt-10 border ${hairline} bg-[var(--es-paper)] p-1.5`}>
+      <div className="border border-[color-mix(in_oklab,var(--lp-accent)_45%,transparent)] px-5 pt-6 pb-5 text-center">
         <Seal className="mx-auto h-12 w-12" />
         <p className={`mt-3 ${eyebrowText} text-[10.5px] text-[var(--es-head)]`}>Certificate of authenticity</p>
         <h2 className={`${display} mt-1.5 text-[1.55rem] leading-tight tracking-[-0.015em] text-[var(--es-ink)]`}>Genuine {brand} product</h2>
@@ -421,7 +421,7 @@ function JumpLinks({ links, preview }: { links: PageModel["jumpLinks"]; preview:
   return (
     <nav
       aria-label="On this page"
-      className={`sticky z-30 mt-10 border-y ${hairline} bg-[color-mix(in_oklab,var(--es-page)_84%,transparent)] backdrop-blur-lg backdrop-saturate-150 ${
+      className={`sticky z-30 mt-10 border-y ${hairline} bg-[var(--es-page)] ${
         preview ? "top-7" : "top-0"
       }`}
     >
@@ -429,7 +429,7 @@ function JumpLinks({ links, preview }: { links: PageModel["jumpLinks"]; preview:
         {links.map(({ href, label }) => (
           <li key={href} className="shrink-0">
             <a href={href} className="flex min-h-12 items-center">
-              <span className="rounded-full bg-[var(--es-paper)] px-3.5 py-1.5 text-[13.5px] font-medium whitespace-nowrap text-[var(--es-ink)]/85 ring-1 ring-[var(--es-line)] transition ring-inset hover:text-[var(--es-ink)] active:scale-[0.97]">
+              <span className="bg-[var(--es-paper)] px-3.5 py-1.5 text-[13.5px] font-medium whitespace-nowrap text-[var(--es-ink)]/85 ring-1 ring-[var(--es-line)] transition ring-inset hover:text-[var(--es-ink)] active:scale-[0.97]">
                 {label}
               </span>
             </a>
@@ -449,7 +449,7 @@ function SignUp({ m }: { m: PageModel }) {
     <section
       id="register"
       aria-labelledby="register-title"
-      className={`reveal mx-4 mt-4 mb-10 scroll-mt-24 rounded-[1.6rem] border ${hairline} bg-[var(--es-panel)] px-6 pt-9 pb-7 sm:mx-5 sm:px-8`}
+      className={`reveal mx-4 mt-4 mb-10 scroll-mt-24 border ${hairline} bg-[var(--es-panel)] px-6 pt-9 pb-7 sm:mx-5 sm:px-8`}
       // The form's fields sit on near-white inside the tinted panel.
       style={{ "--lp-page": "var(--es-paper)" } as CSSProperties}
     >

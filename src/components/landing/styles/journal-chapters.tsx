@@ -172,7 +172,7 @@ function PullQuote({ text }: { text: string }) {
   return (
     <figure aria-hidden="true" className="relative mx-1 border-y border-[color:var(--jr-ink)] py-8 text-center">
       <span className={`${DISPLAY} block text-[4.25rem] leading-[0.5] text-[var(--jr-mark)]`}>&ldquo;</span>
-      <p className={`${TITLE} mt-3 text-[1.55rem] leading-[1.25] font-light tracking-[-0.01em] text-[var(--jr-ink)] italic`}>{text}</p>
+      <p className={`${TITLE} jr-q mt-3 text-[1.55rem] leading-[1.25] font-light tracking-[-0.01em] text-[var(--jr-ink)] italic`}>{text}</p>
     </figure>
   );
 }
@@ -191,7 +191,7 @@ function StoryChapter(props: ChapterProps & { section: Sec<"about"> }) {
             .map((p) => p.trim())
             .filter(Boolean)
             .map((p, i) => (
-              <p key={i} className={`${TITLE} text-[1.3rem] leading-[1.4] text-[var(--jr-ink)] italic`}>
+              <p key={i} className={`${TITLE} jr-q text-[1.3rem] leading-[1.4] text-[var(--jr-ink)] italic`}>
                 {p}
               </p>
             ))}

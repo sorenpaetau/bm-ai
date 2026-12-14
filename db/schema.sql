@@ -346,3 +346,8 @@ CREATE INDEX IF NOT EXISTS page_fee_checkouts_fee_idx ON page_fee_checkouts (fee
 INSERT INTO page_fee_checkouts (stripe_session_id, fee_id)
   SELECT stripe_session_id, id FROM page_fees WHERE stripe_session_id IS NOT NULL
   ON CONFLICT DO NOTHING;
+
+-- A winery's own look (colours, fonts, heading and button style, logo), read from its own website when
+-- B&M staff build its pages, for the "Their own look" page style (src/lib/brand-kit.ts). Each page built
+-- in that style gets its own copy in products.content (theme.brand), so changing this changes no page.
+ALTER TABLE companies ADD COLUMN IF NOT EXISTS brand_kit jsonb;

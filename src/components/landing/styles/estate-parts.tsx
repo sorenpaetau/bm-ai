@@ -51,7 +51,7 @@ export function toPhotos(images: Array<{ url: string; alt?: string; source?: str
 /** The editor preview's note on a picture our AI copied from the brand's own website. Never on a live page. */
 export function SourceLabel({ className = "top-3 left-3" }: { className?: string }) {
   return (
-    <span className={`absolute z-10 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-ink shadow-sm ${className}`}>
+    <span className={`absolute z-10 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-ink ${className}`}>
       Picture from your website · only you see this
     </span>
   );
@@ -59,7 +59,7 @@ export function SourceLabel({ className = "top-3 left-3" }: { className?: string
 
 export function ReviewBadge() {
   return (
-    <p className="mb-4 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">AI draft: needs review</p>
+    <p className="mb-4 inline-block bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">AI draft: needs review</p>
   );
 }
 
@@ -95,7 +95,7 @@ export function SwipeRow({
     const [only] = photos;
     return (
       <figure className={`px-6 ${className}`}>
-        <EsPhoto photo={only} preview={preview} className="aspect-[4/3] rounded-[1.1rem]" />
+        <EsPhoto photo={only} preview={preview} className="aspect-[4/3]" />
         {captions && only.alt && <figcaption className="mt-3 text-[13.5px] leading-snug text-[var(--es-muted)]">{only.alt}</figcaption>}
       </figure>
     );
@@ -110,7 +110,7 @@ export function SwipeRow({
       {photos.map((p, i) => (
         <li key={`${p.src}-${i}`} className="w-[78%] shrink-0 snap-start">
           <figure>
-            <EsPhoto photo={p} preview={preview} className={`${aspect} rounded-[1.1rem]`} />
+            <EsPhoto photo={p} preview={preview} className={`${aspect} `} />
             {captions && p.alt && <figcaption className="mt-3 text-[13.5px] leading-snug text-[var(--es-muted)]">{p.alt}</figcaption>}
           </figure>
         </li>
@@ -138,7 +138,7 @@ export function ChapterLink({ link, className = "mt-8" }: { link?: { label: stri
       <a
         href={href}
         {...externalProps(href)}
-        className="group inline-flex min-h-12 items-center gap-2.5 rounded-full border border-[color-mix(in_oklab,var(--es-head)_40%,transparent)] bg-[var(--es-paper)] px-5 text-[15px] font-medium text-[var(--es-head)] transition active:scale-[0.985]"
+        className="group inline-flex min-h-12 items-center gap-2.5 border border-[color-mix(in_oklab,var(--es-head)_40%,transparent)] bg-[var(--es-paper)] px-5 text-[15px] font-medium text-[var(--es-head)] transition active:scale-[0.985]"
       >
         {link.label}
         <ArrowRightIcon className="h-4 w-4 transition group-hover:translate-x-0.5 motion-reduce:transition-none" />
