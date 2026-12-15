@@ -20,7 +20,8 @@ import { MAX_PAGES_AT_ONCE, SAMPLE_CATALOG, type CatalogWine } from "@/lib/ai/wi
 import { onSite } from "@/lib/ai/winery";
 import { signoffStatement, websitePictureCount } from "../_lib/publish";
 import { attachSitePhotos } from "@/lib/ai/site-photos";
-import { draftFor, draftWinePage, makeSku, saveWinePage, uniqueSlug, uploadedPhotos, websiteFrom } from "../_lib/drafting";
+import { draftFor, draftWinePage, makeSku, savedLook, saveWinePage, uniqueSlug, uploadedPhotos, websiteFrom } from "../_lib/drafting";
+import { startingWineTheme } from "@/lib/page-styles";
 import { canCopyPage, copyPageForNextProduct } from "../_lib/copy";
 import { canBuildPages } from "../_lib/roles";
 import { syncPageFees } from "@/lib/page-fees";
@@ -151,8 +152,10 @@ export async function createProduct(_prev: ActionState, form: FormData): Promise
   const drafted0 = await draftFor(input, form.get("useAi") === "on");
   const { drafted } = drafted0;
   // Wine drafts: the bottle's picture and one picture per website tab, from the winery's own site only.
-  const content =
+  const withPhotos =
     wine && drafted === "ai" ? await attachSitePhotos(drafted0.content, { companyId: user.companyId, userId: user.id, website: site }) : drafted0.content;
+  // Wine pages start in the winery's own look when we read a strong one, otherwise the Journal.
+  const content = wine ? { ...withPhotos, theme: startingWineTheme(withPhotos.theme, await savedLook(user.companyId)) } : withPhotos;
   const slug = await uniqueSlug(slugify(`${company.name} ${name}`));
   const [row] = await sql<{ id: string }[]>`
     INSERT INTO products (company_id, sku, name, description, slug, content, brand_links, vertical)

@@ -88,11 +88,11 @@ page can switch style at any time without losing anything. The list, with names 
 | Style | Look | Suits |
 | --- | --- | --- |
 | **Classic** | The bottle on the brand's colour, tidy white cards below | Any wine, every other market (clothing, beauty, electronics), wineries without many photos |
-| **Estate** | Light and airy; a big vineyard photo across the top, the bottle in front, the story in large photos | Most wineries; family estates with a vineyard and a tasting room |
+| **Estate** | Light and airy; a big vineyard photo across the top, the bottle in front, the story in large photos | Family estates with a vineyard and a tasting room |
 | **Cellar** | Dark and dramatic but quiet; the bottle lit in a pool of light, gold hairlines, cinematic photos | Red wines and premium bottles (about $40 and up); not whites or rosé |
-| **Journal** | A wine magazine: nameplate, huge cover line, numbered chapters, drop caps, captions, a pull quote | Wineries with a long history or a strong founder or family story |
+| **Journal** | A wine magazine: nameplate, huge cover line, numbered chapters, drop caps, captions, a pull quote | The default when we can't read a winery's look; best for a long history or a strong founder or family story |
 | **Postcard** | Bright and swipeable: a tall photo card, chunky fact tiles, rows of photo cards to swipe | Everyday, fun and younger-audience wines: rosé, sparkling, cans |
-| **Their own look** | The Journal layout in the winery's own colours, fonts, heading and button style, and logo (section 6) | Every winery whose website has a look it is proud of; only offered once its look has been read |
+| **Their own look** | The Journal layout in the winery's own colours, fonts, heading and button style, and logo (section 6) | The default for every winery whose look we could read (its logo, a colour and a font); only offered once its look has been read |
 
 ### Estate
 - Hero: the place photo fills about half of the first screen and fades into a warm ivory page; brand name or
@@ -159,16 +159,23 @@ The original page (since October 2026): the bottle on a gradient of the brand's 
 
 ## 4. Picking a style
 
-- When B&M has read the winery's look from its website (the staff builder does it while finding the wines):
-  **Their own look**, so the page feels like part of the winery's own site (soren, Dec 14 2026).
-- Otherwise, default for a new winery: **Estate**.
-- Red wine at about $40 or more, or a reserve bottling: **Cellar**.
-- A famous history or founder (a winery founded in the 1800s, a family in its third generation): **Journal**.
-- Rosé, sparkling, cans, or a playful brand: **Postcard**.
-- Few or no photos on the winery's site, or not a wine: **Classic**.
+Every new wine page starts in a default (soren, Dec 14 2026; `startingWineTheme` in src/lib/page-styles.ts):
 
-B&M staff pick the style on the "Build all their wines" page (every page of that batch starts in it), and it
-can be changed on any page in the editor (Step 5, "Page style").
+- **Their own look** when B&M read a strong look from the winery's website: its logo, at least one of its
+  own colours and at least one of its own fonts (`strongLook`). The staff builder reads it while finding the
+  wines. The page then feels like part of the winery's own site.
+- Otherwise **Journal**, our anchor look (and the layout "Their own look" is built on).
+
+Staff may start a batch in another style instead:
+
+- A famous history or founder (a winery founded in the 1800s, a family in its third generation): **Journal**.
+- A family estate with a beautiful vineyard and a tasting room to visit: **Estate**.
+- Red wine at about $40 or more, or a reserve bottling: **Cellar**.
+- Rosé, sparkling, cans, or a playful brand: **Postcard**.
+- Few or no photos on the winery's site: **Classic**. Other markets (not wine) always start in Classic.
+
+B&M staff pick the style on the "Build all their wines" page (every page of that batch starts in it; the
+page says why it chose the default), and it can be changed on any page in the editor (Step 5, "Page style").
 
 ## 5. How it is built
 

@@ -135,19 +135,19 @@ export default async function StylePortfolio({ searchParams }: Props) {
           <h2 className="text-xl font-semibold text-ink">Which style for which winery</h2>
           <ul className="list-disc space-y-1.5 pl-5 text-ink">
             <li>
-              <span className="font-medium">Their own look</span> first, for any winery whose website already has a look it is proud of:
-              the page reads like part of the winery&apos;s own site. We read the colours, fonts and logo from its home page; the winery
-              approves them with the page.
+              <span className="font-medium">Their own look</span> is where every new winery starts when we can read its logo, colours and
+              fonts from its website: the page reads like part of the winery&apos;s own site. The winery approves the look with the page.
             </li>
             <li>
-              <span className="font-medium">Estate</span> for most wineries: light, with lots of photos. It suits any wine.
+              <span className="font-medium">Journal</span> is where a winery starts when we can&apos;t read enough of its look. It is also the
+              layout &ldquo;their own look&rdquo; is built on, and it suits a long history or a strong family story best.
+            </li>
+            <li>
+              <span className="font-medium">Estate</span> for family estates with a beautiful vineyard and a tasting room to visit.
             </li>
             <li>
               <span className="font-medium">Cellar</span> for red wines and bottles over about $40. Dark looks only helped red wines in
               studies, so we don&apos;t suggest it for whites or rosé.
-            </li>
-            <li>
-              <span className="font-medium">Journal</span> for wineries with a long history or a strong family story.
             </li>
             <li>
               <span className="font-medium">Postcard</span> for everyday, fun and younger-audience wines: rosé, sparkling, cans.

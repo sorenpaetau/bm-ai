@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Button, inputClass } from "@/components/ui";
-import { KIT_STYLES, PAGE_STYLES, type PageStyleId } from "@/lib/page-styles";
+import { defaultWineStyle, KIT_STYLES, PAGE_STYLES, strongLook, type PageStyleId } from "@/lib/page-styles";
 import { openCompanyPage } from "../../actions";
 import type { ReadBrand } from "@/lib/ai/brand-reader";
 import { findCompanyWines, type FoundWines } from "../actions";
@@ -46,18 +46,18 @@ export function WineBuilder({
   const [running, setRunning] = useState(false);
   const [look, setLook] = useState<ReadBrand | null>(initialLook);
   const [lookError, setLookError] = useState<string | null>(null);
-  // soren (Dec 14 2026): build in the winery's own style, "so it's still their style, not ours".
-  const [style, setStyle] = useState<PageStyleId>(initialLook ? "house" : "classic");
+  // soren (Dec 14 2026): build in the winery's own style, "so it's still their style, not ours", when we
+  // could read a strong one from their website; otherwise the Journal. Once staff pick a style, it stays.
+  const [style, setStyle] = useState<PageStyleId>(defaultWineStyle(initialLook?.found));
+  const [stylePicked, setStylePicked] = useState(false);
   const wines = found?.wines ?? [];
 
   function find(sample: boolean) {
     startFind(async () => {
       const result = await findCompanyWines(companyId, website, sample);
       setFound(result);
-      if (result.look) {
-        setLook(result.look);
-        if (!look) setStyle("house");
-      }
+      if (result.look) setLook(result.look);
+      if (!stylePicked) setStyle(result.sample ? "journal" : defaultWineStyle((result.look ?? look)?.found));
       setStatus({});
       setPicked(new Set((result.wines ?? []).filter((w) => !w.builtId).map((w) => w.pageUrl)));
     });
@@ -186,7 +186,10 @@ export function WineBuilder({
               website={found?.website ?? website}
               look={look}
               onLook={(next, error) => {
-                if (next) setLook(next);
+                if (next) {
+                  setLook(next);
+                  if (!stylePicked) setStyle(defaultWineStyle(next.found));
+                }
                 setLookError(error ?? null);
               }}
             />
@@ -194,13 +197,22 @@ export function WineBuilder({
           {lookError && <p className="text-sm text-red-700">{lookError}</p>}
           <label className="block max-w-md space-y-1">
             <span className="text-xs font-medium text-muted">Page style for these pages (can be changed per page in the editor)</span>
-            <select value={style} onChange={(e) => setStyle(e.target.value as PageStyleId)} disabled={running} className={inputClass}>
+            <select
+              value={style}
+              onChange={(e) => {
+                setStyle(e.target.value as PageStyleId);
+                setStylePicked(true);
+              }}
+              disabled={running}
+              className={inputClass}
+            >
               {PAGE_STYLES.filter((s) => (look && !found?.sample) || !KIT_STYLES.includes(s.id)).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}: {s.bestFor}
                 </option>
               ))}
             </select>
+            {!stylePicked && <span className="block text-xs text-muted">{whyThisStyle(Boolean(found?.sample), look)}</span>}
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" onClick={() => buildAll(toBuild)} disabled={running || finding || toBuild.length === 0}>
@@ -217,6 +229,14 @@ export function WineBuilder({
       )}
     </div>
   );
+}
+
+/** Why the batch starts in the style it does (the default from defaultWineStyle in src/lib/page-styles.ts). */
+function whyThisStyle(sample: boolean, look: ReadBrand | null): string {
+  if (sample) return "Starts in the Journal: the made-up sample winery has no look of its own.";
+  if (!look) return "Starts in the Journal: we couldn't read their look from their website.";
+  if (strongLook(look.found)) return "Starts in their own look: we found their logo, colours and fonts on their website.";
+  return "Starts in the Journal: we couldn't find enough of their look (their logo, a colour and a font). You can still pick their own look.";
 }
 
 function StatusChip({ status, built }: { status?: Status; built: boolean }) {
