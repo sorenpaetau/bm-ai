@@ -5,7 +5,7 @@ import { sql } from "@/lib/db";
 import { safeContent } from "@/app/portal/_lib/content";
 import { LandingView } from "@/components/landing/landing-view";
 
-// Renders a product's DRAFT content for its owner (or B&M.ai staff). Shown in the editor's phone frame.
+// Renders a product's DRAFT content for its owner (or B&M staff). Shown in the editor's phone frame.
 export const dynamic = "force-dynamic";
 
 export default async function PreviewPage({ params }: { params: Promise<{ id: string }> }) {

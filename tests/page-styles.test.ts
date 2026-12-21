@@ -139,7 +139,7 @@ test("the picture-led styles show the place photo once, at the top", async () =>
   const place = family.images?.[0]?.url;
   assert.ok(place, "the demo has a picture of the winery");
   const { pageModel } = await import("../src/components/landing/page-model");
-  assert.equal(pageModel({ content }).backdrop, null, "Classic has no place photo at the top");
+  assert.equal(pageModel({ content: inStyle(content, "classic") }).backdrop, null, "Classic has no place photo at the top");
   for (const style of PAGE_STYLE_IDS.filter((s) => s !== "classic")) {
     const m = pageModel({ content: inStyle(content, style) });
     assert.equal(m.backdrop?.src, place, style);

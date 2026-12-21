@@ -2,16 +2,16 @@ import { sql } from "../src/lib/db";
 import { randomCode } from "../src/lib/codes";
 import { DEMO_COMPANY, DEMO_CONTENT, DEMO_PRODUCT } from "../src/lib/demo";
 import { DEMO_MARKETS } from "../src/lib/demo-markets";
-import { DEMO_WINERY_PRODUCT, DEMO_WINERY_TAG, OLD_WINERY_IDS, WINERY_STORY_IDS, demoWineryContent } from "../src/lib/demo-winery";
+import { DEMO_WINERY_PRODUCT, DEMO_WINERY_STYLE, DEMO_WINERY_TAG, OLD_WINERY_IDS, WINERY_STORY_IDS, demoWineryContent } from "../src/lib/demo-winery";
 import bcrypt from "bcryptjs";
 
 // Seeds a demo manufacturer, a published demo product with 10 tags and some sample taps,
-// plus a B&M.ai admin. Safe to re-run: it skips anything that already exists.
+// plus a B&M admin. Safe to re-run: it skips anything that already exists.
 //
 // Logins. Locally they default to the passwords below. On a public deploy (VERCEL is set) a login is
 // only created when its password env var is set, so a preview never ships a well-known admin password.
 //   demo@ridgeline.example / demo1234   (manufacturer admin)  DEMO_PASSWORD
-//   admin@bm.example       / admin1234  (B&M.ai staff)        ADMIN_PASSWORD
+//   admin@bm.example       / admin1234  (B&M staff)        ADMIN_PASSWORD
 
 async function main() {
   let [company] = await sql<{ id: string }[]>`SELECT id FROM companies WHERE name = ${DEMO_COMPANY.name}`;
@@ -194,6 +194,16 @@ async function seedWineryDemo(companyId: string) {
     await sql`
       UPDATE products SET content = ${json}, published_content = ${json}, vertical = 'wine_spirits', updated_at = now()
       WHERE id = ${product.id}`;
+  }
+  // A demo that never had a page look chosen moves to the Journal look once (Dec 2026). A look picked
+  // in the portal since is kept.
+  if (product && !outdated) {
+    await sql`
+      UPDATE products
+      SET content = jsonb_set(content, '{theme,style}', to_jsonb(${DEMO_WINERY_STYLE}::text)),
+          published_content = jsonb_set(published_content, '{theme,style}', to_jsonb(${DEMO_WINERY_STYLE}::text)),
+          updated_at = now()
+      WHERE id = ${product.id} AND content->'theme'->>'style' IS NULL AND published_content ? 'theme'`;
   }
   if (!product) {
     const json = sql.json(demoWineryContent());

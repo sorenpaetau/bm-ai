@@ -54,7 +54,7 @@ async function readOrder(user: CurrentUser & { companyId: string }, form: FormDa
   };
 }
 
-/** Saves a tag order request; B&M.ai follows up with an invoice. */
+/** Saves a tag order request; B&M follows up with an invoice. */
 export async function requestQuote(_prev: QuoteState, form: FormData): Promise<QuoteState> {
   const user = await requireUser();
   const order = await readOrder(user, form);
@@ -99,7 +99,7 @@ export async function payByCard(_prev: QuoteState, form: FormData): Promise<Quot
       client_reference_id: quote.id,
       metadata: { quote_id: quote.id, company_id: user.companyId, order_number: number },
       payment_intent_data: {
-        description: `B&M.ai tag order ${number} for ${user.companyName ?? "a brand"}`,
+        description: `B&M tag order ${number} for ${user.companyName ?? "a brand"}`,
         receipt_email: user.email,
         metadata: { quote_id: quote.id, company_id: user.companyId, order_number: number },
       },

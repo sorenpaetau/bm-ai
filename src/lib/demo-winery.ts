@@ -16,6 +16,9 @@ export const DEMO_WINERY_PRODUCT = {
 
 export const DEMO_WINERY_TAG = "DEMOWINE";
 
+/** The page look of the public demo (src/lib/page-styles.ts). */
+export const DEMO_WINERY_STYLE = "journal" as const;
+
 /**
  * Section ids only the older wine layouts had: a stored demo with one of these is upgraded by the seed
  * (Nov 16 boxes, Nov 17 "About" and "Nearby", the Nov 18 website tabs with Reviews and Where to buy,
@@ -40,5 +43,8 @@ export function demoWineryContent(): LandingContent {
     }
     return reviewed;
   });
-  return { ...content, sections, disclaimer: "Demo page for a made-up winery. Prices and awards are examples. Please enjoy responsibly." };
+  // The public demo shows the Journal look, the one new wine pages start in (Jens, Dec 19 2026: show a
+  // live demo "with one of the new Landing pages you build").
+  const theme = { ...content.theme, style: DEMO_WINERY_STYLE };
+  return { ...content, theme, sections, disclaimer: "Demo page for a made-up winery. Prices and awards are examples. Please enjoy responsibly." };
 }

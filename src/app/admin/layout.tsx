@@ -8,7 +8,7 @@ import { logout } from "../login/actions";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
-// B&M.ai staff only.
+// B&M staff only.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireBmAdmin();
   return (

@@ -8,12 +8,32 @@
   --ink: #15130f;
   --muted: #645d55;
   --line: #e7e1d7;
-  --brand: #14213d;       /* B&M.ai midnight navy */
+  --brand: #14213d;       /* B&M midnight navy */
   --brand-ink: #ffffff;
   --accent: #c4552f;      /* warm copper for calls to action */
   --gold: #c9a24a;        /* champagne highlight, used sparingly */
   --night: #0b1324;       /* dark sections (hero, call to action) */
 }
+
+/* The dark look of the public website (Jens, Dec 19-20 2026: "I typically prefer dark backgrounds").
+   The marketing layout wraps its pages in .theme-night, which swaps the tokens above for night ones.
+   The client portal and the consumer pages keep the light tokens. */
+.theme-night {
+  --paper: #0b1324;
+  --surface: #121c33;
+  --ink: #f4efe6;
+  --muted: #a9b1c2;
+  --line: #26324d;
+  --brand: #f1e9da;       /* cream buttons and highlights on the dark background */
+  --brand-ink: #0b1324;
+  --night: #070d1a;       /* feature panels sit a shade darker than the page */
+  color-scheme: dark;
+  background: var(--paper);
+  color: var(--ink);
+}
+.theme-night .text-red-700 { color: #fca5a5; }
+.theme-night .logo-mark { color: #22335e; }
+.theme-night ::selection { background: rgb(196 85 47 / 0.45); }
 
 @theme inline {
   --color-paper: var(--paper);

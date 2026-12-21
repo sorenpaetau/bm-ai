@@ -24,7 +24,7 @@ function Icon({ children, ...props }: IconProps) {
   );
 }
 
-/** The B&M.ai mark: a tag with radiating "tap" waves. */
+/** The B&M mark: a tag with radiating "tap" waves. */
 export function LogoMark({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
@@ -56,7 +56,7 @@ export function Wordmark({
   const sub = { sm: "text-[8.5px]", md: "text-[9.5px]", lg: "text-[11px]" }[size];
   return (
     <span className={`flex items-center gap-3 ${className}`}>
-      <LogoMark className={`${mark} shrink-0 ${tone === "dark" ? "text-white/10" : "text-brand"}`} />
+      <LogoMark className={`logo-mark ${mark} shrink-0 ${tone === "dark" ? "text-white/10" : "text-brand"}`} />
       <span className="flex flex-col leading-none">
         <span className={`font-serif ${title} font-semibold tracking-tight ${tone === "dark" ? "text-white" : "text-ink"}`}>{name}</span>
         <span

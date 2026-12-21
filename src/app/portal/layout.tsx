@@ -52,7 +52,7 @@ export default async function PortalLayout({ children }: { children: React.React
         <div className="border-b border-sky-200 bg-sky-50 text-sm text-sky-950 print:hidden">
           <Container className="flex flex-wrap items-center justify-between gap-2 py-3">
             <span>
-              <strong>B&amp;M.ai staff:</strong> you&apos;re building pages for {user.companyName}. They approve and publish them after you hand
+              <strong>B&amp;M staff:</strong> you&apos;re building pages for {user.companyName}. They approve and publish them after you hand
               them over.
             </span>
             <form action={stopWorkingOnCompany}>
@@ -66,7 +66,7 @@ export default async function PortalLayout({ children }: { children: React.React
       {company?.testPack && (
         <div className="border-b border-amber-200 bg-amber-50 text-sm text-amber-950 print:hidden">
           <Container className="py-3">
-            <strong>Test account.</strong> B&amp;M.ai built these pages from {user.companyName}&apos;s own website to show how it works.
+            <strong>Test account.</strong> B&amp;M built these pages from {user.companyName}&apos;s own website to show how it works.
             You can look around, edit and copy pages, but nothing here can go live.
           </Container>
         </div>

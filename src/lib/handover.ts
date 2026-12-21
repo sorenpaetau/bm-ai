@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 
-// One-time links B&M.ai staff send a winery to take over the account and pages B&M.ai built for it
+// One-time links B&M staff send a winery to take over the account and pages B&M built for it
 // (Jens, Nov 18 2026). The link carries a random token; only its SHA-256 hash is stored (handovers).
 
 /** How long a hand-over link works. */

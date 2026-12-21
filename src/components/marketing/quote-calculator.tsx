@@ -105,16 +105,16 @@ export function QuoteCalculator() {
       </div>
 
       <div
-        className="relative isolate h-fit overflow-hidden rounded-3xl bg-night p-7 text-brand-ink shadow-[0_30px_60px_-20px_rgb(11_19_36/0.6)] lg:sticky lg:top-24"
+        className="relative isolate h-fit overflow-hidden rounded-3xl bg-night p-7 text-white shadow-[0_30px_60px_-20px_rgb(11_19_36/0.6)] lg:sticky lg:top-24"
         aria-live="polite"
       >
         <span
           aria-hidden="true"
           className="absolute -top-24 -right-24 -z-10 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgb(196_85_47/0.45),transparent)] blur-xl"
         />
-        <p className="text-sm text-brand-ink/70">Your tag order</p>
+        <p className="text-sm text-white/70">Your tag order</p>
         <p className="mt-1 font-serif text-5xl font-semibold tracking-[-0.02em] tabular-nums">{formatCents(quote.totalCents)}</p>
-        <p className="mt-1 text-sm text-brand-ink/80">
+        <p className="mt-1 text-sm text-white/80">
           {quote.totalQuantity > 0
             ? `${quote.totalQuantity.toLocaleString("en-US")} tags in one order, so every tag gets the ${formatCents(quote.tierCents)} price`
             : "Enter how many tags you need."}
@@ -124,7 +124,7 @@ export function QuoteCalculator() {
           <ul className="mt-5 space-y-2 border-t border-white/15 pt-4 text-sm">
             {quote.lines.map((l, i) => (
               <li key={i} className="flex justify-between gap-3">
-                <span className="text-brand-ink/80">
+                <span className="text-white/80">
                   {l.label || "Product"} · {l.quantity.toLocaleString("en-US")} × {formatCents(l.unitCents)}
                 </span>
                 <span className="font-semibold">{formatCents(l.totalCents)}</span>
@@ -144,7 +144,7 @@ export function QuoteCalculator() {
           </p>
         )}
 
-        <p className="mt-5 text-xs text-brand-ink/70">
+        <p className="mt-5 text-xs text-white/70">
           Page fees are billed separately and are not part of this tag price. This is an estimate; we confirm the final
           price on your quote.
         </p>

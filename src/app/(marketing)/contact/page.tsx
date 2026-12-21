@@ -44,7 +44,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 <GiftIcon className="h-5 w-5" />
               </IconTile>
               <p className="mt-4 font-serif text-xl font-medium">Want to try it first?</p>
-              <p className="mt-1 text-sm text-white/70">We build a free page for one of your wines and send you 5 programmed stickers.</p>
+              <p className="mt-1 text-sm text-white/70">We build a free page for one of your wines and send you 3 stickers and 2 wet inlays, all programmed.</p>
               <ButtonLink href="/starter-kit" className="mt-5">
                 Get the free kit
               </ButtonLink>

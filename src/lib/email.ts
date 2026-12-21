@@ -14,7 +14,7 @@ export async function sendEmail({ to, subject, text }: { to: string[]; subject: 
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "B&M.ai <onboarding@resend.dev>", to, subject, text }),
+      body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "B&M <onboarding@resend.dev>", to, subject, text }),
     });
     if (!res.ok) console.error(`[email failed] ${res.status} ${await res.text()}`);
     return res.ok;

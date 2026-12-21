@@ -12,7 +12,7 @@ export default async function SignupPage() {
   return (
     <AuthShell
       title="Register your brand"
-      subtitle="We build a page for each of your products from your own website. You check it and approve it, and it goes live once we've confirmed your brand."
+      subtitle="Registering is free. Next, ask for your free kit: we build a page for one of your wines from your own website, you check and approve it, and we send you tags to try it."
       footer={
         <>
           Already have an account?{" "}

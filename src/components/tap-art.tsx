@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-// Our own illustrations of the "tap" moment: the B&M.ai sticker, a phone tapping a bottle, and the
+// Our own illustrations of the "tap" moment: the B&M sticker, a phone tapping a bottle, and the
 // three how-it-works steps. Inline SVG (no image files) so they stay sharp and light on phones.
 
 const NAVY = "#14213d";
@@ -23,7 +23,7 @@ function Waves({ cx, cy, h, color, width = 2.2 }: { cx: number; cy: number; h: n
   );
 }
 
-/** The round B&M.ai tap sticker as it appears on a product: navy disc, tap waves, "TAP HERE". */
+/** The round B&M tap sticker as it appears on a product: navy disc, tap waves, "TAP HERE". */
 export function NfcSticker({ className = "", label = "TAP HERE" }: { className?: string; label?: string }) {
   return (
     <svg viewBox="0 0 120 120" className={className} role="img" aria-label="The round tap sticker with the contactless symbol">
@@ -276,25 +276,55 @@ export function OpenStepArt({ className = "" }: { className?: string }) {
   );
 }
 
-/** A sheet of stickers, as they arrive in the free kit (five in a row, Jens's Dec 13 2026 kit). */
-export function StickerSheet({ className = "", count = 5 }: { className?: string; count?: number }) {
-  const rows = Math.ceil(count / 5);
-  const spots = Array.from({ length: count }, (_, i) => ({ x: 46 + (i % 5) * 52, y: 62 + Math.floor(i / 5) * 56 + (rows === 1 ? 28 : 0) }));
+/**
+ * A sheet of tags, as they arrive in the free kit: round stickers, then wet inlays (the clear tag with a
+ * copper antenna that goes under a label). Jens, Dec 20 2026: 3 stickers and 2 inlays.
+ */
+export function StickerSheet({ className = "", count = 5, inlays = 0 }: { className?: string; count?: number; inlays?: number }) {
+  const total = count + inlays;
+  const rows = Math.ceil(total / 5);
+  const spot = (i: number) => ({ x: 46 + (i % 5) * 52, y: 62 + Math.floor(i / 5) * 56 + (rows === 1 ? 28 : 0) });
+  const label = inlays ? `${count} tap stickers and ${inlays} wet inlays` : `${count} tap stickers`;
   return (
-    <svg viewBox="0 0 300 180" className={className} role="img" aria-label={`A sheet of ${count} tap stickers`}>
+    <svg viewBox="0 0 300 180" className={className} role="img" aria-label={`A sheet of ${label}`}>
       <rect x="6" y="10" width="288" height="164" rx="14" fill="#000" opacity="0.06" />
       <rect x="0" y="0" width="288" height="164" rx="14" fill="#fff" stroke="rgb(0 0 0 / 0.08)" />
       <text x="20" y="24" fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="9" fontWeight="700" letterSpacing="1.4" fill={NAVY}>
         B&amp;M · FREE KIT
       </text>
       <text x="268" y="24" textAnchor="end" fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="8.5" fill="#645d55">
-        {count} tags
+        {total} tags
       </text>
-      {spots.map((p, i) => (
-        <g key={i} transform={`translate(${p.x - 26} ${p.y - 30})`}>
-          <StickerMark x={26} y={30} r={21} />
-        </g>
-      ))}
+      {Array.from({ length: count }, (_, i) => {
+        const p = spot(i);
+        return (
+          <g key={`s${i}`} transform={`translate(${p.x - 26} ${p.y - 30})`}>
+            <StickerMark x={26} y={30} r={21} />
+          </g>
+        );
+      })}
+      {Array.from({ length: inlays }, (_, i) => {
+        const p = spot(count + i);
+        return <InlayMark key={`i${i}`} x={p.x} y={p.y} />;
+      })}
+      {inlays > 0 && (
+        <text x="20" y="150" fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize="8" fill="#645d55">
+          {count} stickers · {inlays} wet inlays for under the label
+        </text>
+      )}
     </svg>
+  );
+}
+
+/** A wet inlay: a clear tag with a coiled copper antenna and a tiny chip. */
+function InlayMark({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <rect x={x - 21} y={y - 15} width="42" height="30" rx="4" fill="#eef1f4" stroke="rgb(0 0 0 / 0.12)" />
+      {[0, 1, 2].map((k) => (
+        <rect key={k} x={x - 16 + k * 3} y={y - 10 + k * 3} width={32 - k * 6} height={20 - k * 6} rx="2" fill="none" stroke="#b87333" strokeWidth="1.1" />
+      ))}
+      <rect x={x - 2.5} y={y - 2} width="5" height="4" rx="0.8" fill="#3a3a3a" />
+    </g>
   );
 }

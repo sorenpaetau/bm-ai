@@ -9,7 +9,7 @@ import { sql } from "./db";
 // Swap for a hosted auth provider later if needed; callers only use the functions below.
 
 const COOKIE = "bm_session";
-/** For B&M.ai staff: the company whose pages they are building (see requireUser). */
+/** For B&M staff: the company whose pages they are building (see requireUser). */
 const STAFF_COMPANY_COOKIE = "bm_staff_company";
 const SESSION_DAYS = 30;
 
@@ -21,7 +21,7 @@ export type CurrentUser = {
   role: "admin" | "editor" | "bm_admin";
   companyId: string | null;
   companyName: string | null;
-  /** True when B&M.ai staff are building this company's pages for it (before handing them over). */
+  /** True when B&M staff are building this company's pages for it (before handing them over). */
   staff?: boolean;
 };
 
@@ -66,7 +66,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
 }
 
 /**
- * For portal pages: a signed-in manufacturer user, or redirect to /login. B&M.ai staff who chose a
+ * For portal pages: a signed-in manufacturer user, or redirect to /login. B&M staff who chose a
  * company on the admin page ("Build pages for this winery") get the portal as that company, marked
  * `staff`, so they can build its first pages before handing them over (Jens, Nov 18 2026). Staff can't
  * publish: the company approves and publishes its own pages.
@@ -89,7 +89,7 @@ async function staffCompany(): Promise<{ id: string; name: string } | null> {
   return company ?? null;
 }
 
-/** B&M.ai staff: start (or stop, with null) building a company's pages in the portal. */
+/** B&M staff: start (or stop, with null) building a company's pages in the portal. */
 export async function setStaffCompany(companyId: string | null) {
   const jar = await cookies();
   if (!companyId) {
@@ -105,7 +105,7 @@ export async function setStaffCompany(companyId: string | null) {
   });
 }
 
-/** For /admin pages: B&M.ai staff only. */
+/** For /admin pages: B&M staff only. */
 export async function requireBmAdmin(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

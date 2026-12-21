@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 type Handover = { email: string; firstName: string | null; lastName: string | null; companyName: string; pages: string[] };
 
 /**
- * The link B&M.ai sends a winery after building its first page (Jens, Nov 18 2026): it shows the
+ * The link B&M sends a winery after building its first page (Jens, Nov 18 2026): it shows the
  * pages waiting for it and lets the winery set a password to take the account over.
  */
 export default async function WelcomePage({ params }: { params: Promise<{ token: string }> }) {
@@ -35,7 +35,7 @@ export default async function WelcomePage({ params }: { params: Promise<{ token:
           </Link>
         }
       >
-        <p className="text-sm text-muted">Need a new link? Reply to the email from B&amp;M.ai and we&apos;ll send one.</p>
+        <p className="text-sm text-muted">Need a new link? Reply to the email from B&amp;M and we&apos;ll send one.</p>
       </AuthShell>
     );
   }
@@ -43,7 +43,7 @@ export default async function WelcomePage({ params }: { params: Promise<{ token:
   return (
     <AuthShell
       title={`Welcome, ${handover.companyName}`}
-      subtitle="B&M.ai has built your first product page. Choose a password to take it over: you can change anything, then approve it before it goes live."
+      subtitle="B&M has built your first product page. Choose a password to take it over: you can change anything, then approve it before it goes live."
     >
       {handover.pages.length > 0 && (
         <div className="mb-5 rounded-xl border border-line bg-paper p-4 text-sm">

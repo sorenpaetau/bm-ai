@@ -74,7 +74,7 @@ export function formatShipTo(s: ShipTo | null | undefined): string {
     .join("\n");
 }
 
-/** The plain-text order alert B&M.ai staff get by email. */
+/** The plain-text order alert B&M staff get by email. */
 export function orderAlertText(o: {
   number: string;
   companyName: string;
