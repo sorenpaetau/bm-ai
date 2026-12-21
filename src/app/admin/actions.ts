@@ -170,7 +170,7 @@ const Handover = z.object({
 
 /**
  * Makes a one-time link for the winery's contact to take over the account: they open it, choose a
- * password and land in the portal with the pages B&M.ai built. Making a new link cancels older ones.
+ * password and land in the portal with the pages B&M built. Making a new link cancels older ones.
  */
 export async function createHandover(companyId: string, _prev: AdminFormState, form: FormData): Promise<AdminFormState> {
   const admin = await requireBmAdmin();

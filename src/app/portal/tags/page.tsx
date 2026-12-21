@@ -22,7 +22,7 @@ export default async function TagsPage() {
     <div className="space-y-8">
       <PageHeader
         title="Tags"
-        intro="Every tag and QR code holds a short B&M.ai link. When someone taps it, we count the tap and send them to your product page. You can point a tag at a different product any time, without reprinting."
+        intro="Every tag and QR code holds a short B&M link. When someone taps it, we count the tap and send them to your product page. You can point a tag at a different product any time, without reprinting."
       />
 
       <Card>

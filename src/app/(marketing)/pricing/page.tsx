@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui";
 import {
   FIRST_FREE_PAGE_YEAR,
   FREE_KIT,
+  FREE_KIT_TAGS,
   PAGE_FEE_AFTER_CENTS,
   PAGE_FEE_CENTS,
   PAGE_LIFETIME_CENTS,
@@ -78,10 +79,10 @@ export default function PricingPage() {
           <div className="space-y-3">
             <Eyebrow tone="light">Free to try</Eyebrow>
             <h2 className="font-serif text-3xl font-medium tracking-[-0.02em] sm:text-4xl">
-              Free kit: {FREE_KIT.pages} page + {FREE_KIT.tags} stickers
+              Free kit: {FREE_KIT.pages} page + {FREE_KIT.tags} tags
             </h2>
             <p className="max-w-2xl leading-relaxed text-white/70">
-              We build a page for one of your wines from your own website and send you {FREE_KIT.tags} programmed stickers. Put them on
+              We build a page for one of your wines from your own website and send you {FREE_KIT_TAGS}, all programmed. Put them on
               a few bottles, tap them, and see the taps in your portal before you spend anything. The page is free for its first year.
             </p>
           </div>
@@ -179,7 +180,6 @@ export default function PricingPage() {
                 </p>
               </div>
             ))}
-            <p className="text-sm text-muted">Every tag also has a QR code, for phones that can&apos;t tap.</p>
           </div>
         </div>
       </Section>
@@ -208,7 +208,7 @@ export default function PricingPage() {
                 "Pay page fees and tag orders by card in your portal, or ask us for an invoice.",
               ].map((step, i) => (
                 <li key={step} className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-brand-ink">
                     {i + 1}
                   </span>
                   <span className="pt-1">{step}</span>

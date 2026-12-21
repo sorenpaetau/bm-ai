@@ -54,7 +54,7 @@ export function AuthShell({ title, subtitle, children, footer }: {
           {subtitle && <p className="mt-2 text-muted">{subtitle}</p>}
           <div className="mt-7">{children}</div>
         </div>
-        {footer && <div className="mt-6 text-sm text-muted">{footer}</div>}
+        {footer && <div className="mt-6 w-full max-w-md text-center text-sm text-muted">{footer}</div>}
       </div>
     </main>
   );

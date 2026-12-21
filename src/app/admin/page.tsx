@@ -228,7 +228,7 @@ export default async function AdminPage() {
               <td className="p-3">
                 {c.startedByBm && (
                   <div className="mb-1">
-                    <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-900">Started by B&amp;M.ai</span>
+                    <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-900">Started by B&amp;M</span>
                   </div>
                 )}
                 <div>{c.contactName}</div>
@@ -408,7 +408,7 @@ export default async function AdminPage() {
       <Section
         id="starter-kits"
         title="Free kit requests"
-        hint={`From the Free kit form on the website: ${FREE_KIT.pages} free page and ${FREE_KIT.tags} programmed stickers each. Start their account to build the free page, hand it over, then ship the stickers.`}
+        hint={`From the Free kit form on the website: ${FREE_KIT.pages} free page and ${FREE_KIT.stickers} programmed stickers and ${FREE_KIT.wetInlays} wet inlays each. Start their account to build the free page, hand it over, then ship the stickers.`}
       >
         {kits.length === 0 ? (
           <Empty>No requests yet.</Empty>

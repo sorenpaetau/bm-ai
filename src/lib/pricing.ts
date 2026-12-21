@@ -1,4 +1,4 @@
-// All B&M.ai prices. The marketing Pricing page, the portal tag order and the portal Billing page all
+// All B&M prices. The marketing Pricing page, the portal tag order and the portal Billing page all
 // use this file, so a price change here shows up everywhere.
 //
 // Two things are priced, and they are never on the same bill:
@@ -42,11 +42,15 @@ export function pageYear(liveSince: Date, now: Date = new Date()): number {
 }
 
 /**
- * The free kit (Jens's Dec 13 go-to-market plan): one landing page for one of the winery's wines, built by
- * B&M, plus 5 programmed stickers to try on their own bottles. The free page costs nothing in its first
- * year; after that it follows the normal yearly fee.
+ * The free kit: one landing page for one of the winery's wines, built by B&M, plus 5 programmed tags to
+ * try on their own bottles: 3 standard stickers for the outside of the bottle and 2 wet inlays to try
+ * under the label (Jens, Dec 20 2026; it was 5 stickers in his Dec 13 plan). The free page costs nothing
+ * in its first year; after that it follows the normal yearly fee.
  */
-export const FREE_KIT = { pages: 1, tags: 5, priceCents: 0 } as const;
+export const FREE_KIT = { pages: 1, stickers: 3, wetInlays: 2, tags: 5, priceCents: 0 } as const;
+
+/** The free kit's tags in words, e.g. "3 stickers and 2 wet inlays". */
+export const FREE_KIT_TAGS = `${FREE_KIT.stickers} stickers and ${FREE_KIT.wetInlays} wet inlays`;
 
 // ---------------------------------------------------------------- Tags
 
@@ -69,7 +73,7 @@ export const TAG_QUOTE_FROM = 50_000;
 export const TAG_TYPES: Record<TagType, { label: string; description: string; upchargeCents: number }> = {
   standard: {
     label: "Standard sticker",
-    description: "A programmed NFC sticker with a printed QR code, ready to put on the bottle.",
+    description: "A programmed NFC sticker with the tap symbol, ready to put on the bottle.",
     upchargeCents: 0,
   },
   custom_print: {
@@ -80,8 +84,8 @@ export const TAG_TYPES: Record<TagType, { label: string; description: string; up
   },
   wet_inlay: {
     // PLACEHOLDER upcharge: confirm with the label printer partners (Resource Label, Cellotape).
-    label: "Tag inside your label",
-    description: "An NFC tag built into your own label by your label printer, at your next bottling.",
+    label: "Wet inlay (inside your label)",
+    description: "A thin NFC tag that goes under or inside your own label. We send it to your label printer for your next bottling.",
     upchargeCents: 15,
   },
 };

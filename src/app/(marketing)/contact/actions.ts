@@ -38,7 +38,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
       values,
     };
   }
-  // Tell B&M.ai staff right away (a no-op until RESEND_API_KEY and ORDER_ALERT_EMAIL are set).
+  // Tell B&M staff right away (a no-op until RESEND_API_KEY and ORDER_ALERT_EMAIL are set).
   await sendEmail({
     to: staffAlertRecipients(),
     subject: `New Contact Us message from ${r.firstName} ${r.lastName}`,

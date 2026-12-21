@@ -2,7 +2,7 @@ import "server-only";
 import Stripe from "stripe";
 import { sql } from "./db";
 
-// Stripe card payments. Brands (manufacturers) pay B&M.ai here for tag orders and landing page fees.
+// Stripe card payments. Brands (manufacturers) pay B&M here for tag orders and landing page fees.
 // Shoppers never pay on a landing page.
 //
 // Turn it on by setting STRIPE_SECRET_KEY (sk_test_... while testing). Without it the portal falls back to

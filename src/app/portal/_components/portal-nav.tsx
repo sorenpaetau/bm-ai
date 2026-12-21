@@ -6,8 +6,9 @@ import { usePathname } from "next/navigation";
 // Portal sections. Tags and Analytics pages are built by the tags workstream.
 const NAV = [
   { href: "/portal", label: "Products", match: (p: string) => p === "/portal" || p.startsWith("/portal/products") },
-  { href: "/portal/tags", label: "Tags", match: (p: string) => p.startsWith("/portal/tags") },
+  { href: "/portal/customers", label: "Customers", match: (p: string) => p.startsWith("/portal/customers") },
   { href: "/portal/analytics", label: "Analytics", match: (p: string) => p.startsWith("/portal/analytics") },
+  { href: "/portal/tags", label: "Tags", match: (p: string) => p.startsWith("/portal/tags") },
   { href: "/portal/quote", label: "Order tags", match: (p: string) => p.startsWith("/portal/quote") },
   { href: "/portal/plan", label: "Billing", match: (p: string) => p.startsWith("/portal/plan") },
 ];

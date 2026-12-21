@@ -9,7 +9,7 @@ import { openTestPortal } from "./actions";
 
 // The private page for Jens's five-winery test (email Nov 28 2026): every page our AI built from each
 // winery's own website, the shopper's view of each, and the steps for showing it on a winery visit.
-// Only with the private link or a B&M.ai staff login (lib/winery-tests/access.ts).
+// Only with the private link or a B&M staff login (lib/winery-tests/access.ts).
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Five-winery test", robots: { index: false, follow: false } };

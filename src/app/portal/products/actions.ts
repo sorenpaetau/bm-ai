@@ -305,7 +305,7 @@ export async function publish(productId: string, content: unknown, approved = fa
   if (!parsed.success) return { error: "Something on the page couldn't be saved. Check the fields and try again." };
   const company = await currentCompany(user.companyId);
   await sql`UPDATE products SET content = ${sql.json(parsed.data)}, updated_at = now() WHERE id = ${productId}`;
-  // B&M.ai staff build pages for a winery, but only the winery approves and publishes them (Jens, Nov 18).
+  // B&M staff build pages for a winery, but only the winery approves and publishes them (Jens, Nov 18).
   if (user.staff) return { error: `Only ${company.name} can approve and publish this page. Your changes are saved; hand the page over from the admin page.` };
   // The five-winery test: real wineries that haven't signed up. Their pages are never published.
   if (company.testPack) return { error: `This is a test page for ${company.name}. Test pages can't go live until ${company.name} signs up and approves them.` };

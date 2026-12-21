@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Badge, CallToAction, IconTile, PageHeader, Section, SectionHeading } from "@/components/marketing/section";
 import { BagIcon, ChartIcon, HeartIcon, MailIcon, ShieldIcon, SparkIcon, CalendarIcon } from "@/components/icons";
+import { DashboardSection } from "@/components/marketing/sample-dashboard";
 import { Card } from "@/components/ui";
 import { SITE } from "@/lib/site";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 // Each row pairs what the shopper experiences with what the brand gets from that same moment.
 const grid = [
   {
-    consumer: "Taps the tag or scans the QR code with any phone. No app, no sign-up.",
+    consumer: "Taps the sticker with any phone. No app, no sign-up.",
     manufacturer: "Every tap is counted: which product, what day, what kind of phone and which city.",
   },
   {
@@ -121,7 +122,9 @@ export default function BenefitsPage() {
         </div>
       </Section>
 
-      <Section className="bg-surface">
+      <DashboardSection className="bg-surface" />
+
+      <Section>
         <SectionHeading
           eyebrow="For manufacturers"
           title="Benefits to your business"

@@ -136,7 +136,7 @@ test("the sample shows the bottle and the winery 'from the winery's website', ma
   const wall = content.sections.find((s) => s.id === GALLERY_ID)!;
   assert.ok(wall.type === "story" && !wall.sitePhotos);
   assert.equal(new Set((wall.images ?? []).map((i) => i.url)).size, 5, "no drawing twice on the photo wall");
-  assert.match(signoffStatement("Ridgeline Cellars", 2), /the 2 pictures B&M\.ai's AI copied from our own website/);
+  assert.match(signoffStatement("Ridgeline Cellars", 2), /the 2 pictures B&M's AI copied from our own website/);
 });
 
 test("the writer is told the bottle's SKU and its own page on the winery's site", () => {

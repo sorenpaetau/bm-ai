@@ -48,7 +48,7 @@ async function main() {
   const created = await stripe.webhookEndpoints.create({
     url,
     enabled_events: EVENTS,
-    description: "B&M.ai: paid tag orders and hosting plans",
+    description: "B&M: paid tag orders and hosting plans",
     metadata: { app: "bm-ai" },
   });
   await sql`

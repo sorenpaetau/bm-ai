@@ -85,7 +85,11 @@ test("a page's year counts from the day it first went live", () => {
 });
 
 test("the free kit is 1 page and 5 stickers", () => {
-  assert.deepEqual({ pages: FREE_KIT.pages, tags: FREE_KIT.tags, priceCents: FREE_KIT.priceCents }, { pages: 1, tags: 5, priceCents: 0 });
+  assert.deepEqual(
+    { pages: FREE_KIT.pages, stickers: FREE_KIT.stickers, wetInlays: FREE_KIT.wetInlays, priceCents: FREE_KIT.priceCents },
+    { pages: 1, stickers: 3, wetInlays: 2, priceCents: 0 },
+  );
+  assert.equal(FREE_KIT.tags, FREE_KIT.stickers + FREE_KIT.wetInlays);
 });
 
 test("billable years cover every paid year so far, so a missed year is still billed", () => {

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRightIcon } from "@/components/icons";
 import { ButtonLink, Container } from "@/components/ui";
-import { FREE_KIT } from "@/lib/pricing";
+import { FREE_KIT_TAGS } from "@/lib/pricing";
 
 // Layout pieces shared by the marketing pages.
 
@@ -120,8 +120,8 @@ export function CallToAction() {
           Try it on your own products
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/70">
-          We build a page for one of your wines from your own website and send you {FREE_KIT.tags} programmed stickers, free. Put
-          them on a few bottles and watch the taps come in.
+          We build a page for one of your wines from your own website and send you {FREE_KIT_TAGS} (tags that go under your
+          label), all programmed and free. Put them on a few bottles and watch the taps come in.
         </p>
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
           <ButtonLink href="/starter-kit" size="lg">

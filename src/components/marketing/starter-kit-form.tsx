@@ -53,7 +53,7 @@ export function StarterKitForm() {
         required
         rows={3}
         placeholder={"Street\nCity, State ZIP"}
-        hint="Where we send your stickers. US, Canada and Mexico for now."
+        hint="Where we send your tags. US, Canada and Mexico for now."
       />
       <FormMessage state={state} />
       <p className="text-xs text-muted">

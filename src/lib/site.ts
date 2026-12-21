@@ -1,6 +1,6 @@
 // Site-wide constants. Change the domain or contact email here, nowhere else.
 export const SITE = {
-  name: "B&M.ai",
+  name: "B&M",
   /** What the logo says, with "Brand & Marketing" spelled out underneath (Jens, Nov 6 2026). */
   logoName: "B&M",
   tagline: "Simple and Easy AI Marketing Platform for Manufacturers and Consumers",
@@ -9,8 +9,9 @@ export const SITE = {
 } as const;
 
 export const MARKETING_NAV = [
-  { href: "/", label: "Home & Use Cases" },
+  { href: "/", label: "Home" },
   { href: "/benefits", label: "Benefits" },
+  { href: "/use-cases", label: "Use Cases" },
   { href: "/pricing", label: "Pricing & Ordering" },
   { href: "/contact", label: "Contact Us" },
 ] as const;

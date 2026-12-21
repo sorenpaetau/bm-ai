@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { ButtonLink, Card } from "@/components/ui";
 import { safeColor, safeUrl } from "@/components/landing/helpers";
+import { GettingStarted } from "./_components/getting-started";
 import { canCopyPage } from "./_lib/copy";
 import { safeContent } from "./_lib/content";
 import { needsReview, STATUS_LABEL } from "./_lib/publish";
@@ -48,6 +49,9 @@ export default async function ProductsPage({
       AND (r.kind = 'new_pages' OR ${builder})
       AND (r.status <> 'done' OR r.created_at > now() - interval '30 days')
     ORDER BY (r.status = 'done'), r.created_at DESC LIMIT 20`;
+  // The getting-started steps are for the winery itself, not for staff building its pages or test accounts.
+  const [company] = await sql<{ testPack: string | null }[]>`SELECT test_pack FROM companies WHERE id = ${user.companyId}`;
+  const showSteps = !builder && !user.staff && !company?.testPack;
 
   return (
     <div className="space-y-6">
@@ -61,10 +65,11 @@ export default async function ProductsPage({
           <p className="relative mt-1 text-sm text-white/70">
             {welcome === "handover"
               ? "B&M has built your first page. Open it, change anything you like or ask us for changes, check each section and approve it to go live. Want pages for more of your wines? Ask below and we'll build them."
-              : "Thanks for registering. B&M builds your pages for you from your own website: we'll email you as soon as your first page is ready to check, usually within two business days."}
+              : "Thanks for registering. Start with your free kit below: tell us which wine, and we build its page from your own website and send you tags to try it."}
           </p>
         </div>
       )}
+      {showSteps && <GettingStarted user={user} />}
       {madeCount > 0 && (
         <Card className="border-sky-200 bg-sky-50 text-sky-950">
           <p className="font-semibold">
@@ -78,7 +83,7 @@ export default async function ProductsPage({
           </p>
         </Card>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div id="pages" className="flex scroll-mt-28 flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-medium tracking-[-0.01em] sm:text-4xl">Your products</h1>
           <p className="mt-1 text-muted">
@@ -94,7 +99,7 @@ export default async function ProductsPage({
         <Card className="text-center">
           <p className="font-medium">No pages yet.</p>
           <p className="mt-1 text-sm text-muted">
-            {builder ? "Create the first one, or build them all from the admin page." : "B&M is building your first page from your website. We'll email you when it's ready to check."}
+            {builder ? "Create the first one, or build them all from the admin page." : "Your pages appear here as soon as we've built them from your website. We'll email you when each one is ready to check."}
           </p>
         </Card>
       ) : (

@@ -53,7 +53,7 @@ export default function TermsPage() {
         <Block title="What we do">
           <ul>
             <li>We build a mobile landing page for each of your products, using your own website and the material you give us.</li>
-            <li>We program NFC tags (stickers, or tags inside your label) with a short link to us, plus a QR code.</li>
+            <li>We program NFC tags (stickers, or tags inside your label) with a short link to us.</li>
             <li>When a shopper taps or scans, we count the tap and show them your current page.</li>
             <li>Your portal shows your pages, your tap and sign-up reports, and lets you order tags and pay.</li>
           </ul>
@@ -92,7 +92,7 @@ export default function TermsPage() {
               and in your portal.
             </li>
             <li>
-              <strong>Free kit:</strong> {FREE_KIT.pages} page, free for its first year, and {FREE_KIT.tags} programmed stickers. One
+              <strong>Free kit:</strong> {FREE_KIT.pages} page, free for its first year, and {FREE_KIT.stickers} programmed stickers plus {FREE_KIT.wetInlays} programmed wet inlays. One
               per business.
             </li>
             <li>

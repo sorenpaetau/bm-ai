@@ -10,7 +10,7 @@ export function needsReview(content: LandingContent) {
 /** Plain-English reasons the draft can't go live yet. Empty means it can be published. */
 export function publishBlockers(content: LandingContent, companyVerified: boolean): string[] {
   const out: string[] = [];
-  if (!companyVerified) out.push("B&M.ai hasn't verified your company yet.");
+  if (!companyVerified) out.push("B&M hasn't verified your company yet.");
   for (const s of needsReview(content)) out.push(`Review the AI-written section "${s.title || "Untitled"}" and mark it reviewed (or hide it).`);
   if (!content.hero.title.trim()) out.push("Add a product name at the top of the page.");
   for (const s of content.sections) {
@@ -40,7 +40,7 @@ export const STATUS_LABEL: Record<string, string> = {
 export function signoffStatement(companyName: string, websitePictures = 0) {
   const fromSite =
     websitePictures > 0
-      ? ` That includes the ${websitePictures === 1 ? "picture" : `${websitePictures} pictures`} B&M.ai's AI copied from our own website.`
+      ? ` That includes the ${websitePictures === 1 ? "picture" : `${websitePictures} pictures`} B&M's AI copied from our own website.`
       : "";
   return `I have read this page and approve it. The facts, prices, photos, videos and links on it are correct, and ${companyName} has the right to use them.${fromSite}`;
 }

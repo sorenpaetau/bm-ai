@@ -29,7 +29,7 @@ type Props = {
   companyName: string;
   /** Who approved the page last time it was published, and when. */
   lastSignoff?: Signoff | null;
-  /** B&M.ai staff building this page for the company: they can edit, but only the company publishes. */
+  /** B&M staff building this page for the company: they can edit, but only the company publishes. */
   staff?: boolean;
 };
 
@@ -158,7 +158,7 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
           </div>
           {staff && (
             <p className="mt-3 rounded-lg bg-sky-50 p-3 text-sm text-sky-950 ring-1 ring-sky-200 ring-inset">
-              You&apos;re building this page for {companyName} as B&amp;M.ai staff. Your changes save as you go; {companyName} approves and
+              You&apos;re building this page for {companyName} as B&amp;M staff. Your changes save as you go; {companyName} approves and
               publishes it after you hand it over from the admin page.
             </p>
           )}

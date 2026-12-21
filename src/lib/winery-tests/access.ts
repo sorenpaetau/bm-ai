@@ -3,7 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getCurrentUser } from "../auth";
 import { sql } from "../db";
 
-// Who may see the five-winery test pages: anyone with the private link, or signed-in B&M.ai staff.
+// Who may see the five-winery test pages: anyone with the private link, or signed-in B&M staff.
 // The pages are real wineries' content that the wineries haven't approved, so they are never public
 // and never indexed.
 //

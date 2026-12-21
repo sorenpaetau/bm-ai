@@ -14,7 +14,7 @@ const StarterKitRequest = z.object({
   email,
   phone: optionalText(40),
   website: requiredText("your winery's website", 300).refine((s) => /^(https?:\/\/)?[^\s/]+\.[a-z]{2,}(\/\S*)?$/i.test(s), "Enter your website, like yourwinery.com"),
-  shippingAddress: requiredText("where we should ship the stickers", 500),
+  shippingAddress: requiredText("where we should ship the tags", 500),
   productDescription: requiredText("the wine you want to try it on", 1_000),
 });
 
@@ -38,7 +38,7 @@ export async function submitStarterKit(_prev: FormState, formData: FormData): Pr
       values,
     };
   }
-  // Tell B&M.ai staff right away (a no-op until RESEND_API_KEY and ORDER_ALERT_EMAIL are set).
+  // Tell B&M staff right away (a no-op until RESEND_API_KEY and ORDER_ALERT_EMAIL are set).
   await sendEmail({
     to: staffAlertRecipients(),
     subject: `New free kit request from ${r.companyName}`,

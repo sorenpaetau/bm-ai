@@ -16,11 +16,11 @@ const Accept = z.object({
 });
 
 /**
- * The winery takes over the account B&M.ai started for it: chooses a password, is signed in and lands
+ * The winery takes over the account B&M started for it: chooses a password, is signed in and lands
  * on its pages. The link works once.
  */
 export async function acceptHandover(token: string, _prev: WelcomeState, form: FormData): Promise<WelcomeState> {
-  if (!isHandoverToken(token)) return { error: "This link isn't valid. Ask B&M.ai for a new one." };
+  if (!isHandoverToken(token)) return { error: "This link isn't valid. Ask B&M for a new one." };
   const parsed = Accept.safeParse({ firstName: form.get("firstName") ?? "", lastName: form.get("lastName") ?? "", password: form.get("password") ?? "" });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   if (form.get("terms") !== "on") return { error: "Please agree to the Terms of use and Privacy policy." };
@@ -40,7 +40,7 @@ export async function acceptHandover(token: string, _prev: WelcomeState, form: F
     await tx`UPDATE companies SET started_by_bm = false WHERE id = ${handover.companyId}`;
     return handover.userId;
   });
-  if (!userId) return { error: "This link has already been used or has run out. Ask B&M.ai for a new one, or log in." };
+  if (!userId) return { error: "This link has already been used or has run out. Ask B&M for a new one, or log in." };
   await createSession(userId);
   redirect("/portal?welcome=handover");
 }
