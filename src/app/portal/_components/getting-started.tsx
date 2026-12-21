@@ -55,8 +55,9 @@ export async function GettingStarted({ user }: { user: CurrentUser & { companyId
           : p.kit
             ? `We have your request. We build your first page and send ${FREE_KIT_TAGS}.`
             : `A free page for one of your wines, and ${FREE_KIT_TAGS} to try it on your own bottles.`,
-      done: !!p.kit || p.pages > 0,
-      form: !p.kit && p.pages === 0,
+      // Done only once a kit request exists: staff may build a first page before the winery asks for its kit.
+      done: !!p.kit,
+      form: !p.kit,
     },
     {
       title: "Check your page",
