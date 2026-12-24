@@ -73,6 +73,15 @@
 .portal-night .ring-orange-200 { --tw-ring-color: rgb(249 115 22 / 0.35); }
 .portal-night :is(.text-orange-700, .text-orange-800, .text-orange-900, .text-orange-950) { color: #fdba74; }
 
+/* Printed tag labels are real paper: keep them white with black writing, on screen and on the sheet,
+   and print the portal on a white page. */
+.portal-night .paper-label { background-color: #fff; border-color: #d6d0c4; }
+.portal-night .paper-label .text-black { color: #000; }
+.portal-night .paper-label .text-neutral-500 { color: #737373; }
+@media print {
+  .theme-night { --paper: #fff; --surface: #fff; --ink: #15130f; --muted: #645d55; --line: #e7e1d7; background: #fff; color: #15130f; color-scheme: light; }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
