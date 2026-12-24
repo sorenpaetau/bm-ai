@@ -17,7 +17,7 @@
 
 /* The dark look of the public website (Jens, Dec 19-20 2026: "I typically prefer dark backgrounds").
    The marketing layout wraps its pages in .theme-night, which swaps the tokens above for night ones.
-   The client portal and the consumer pages keep the light tokens. */
+   The client portal uses it too (plus .portal-night below); the consumer pages keep the light tokens. */
 .theme-night {
   --paper: #0b1324;
   --surface: #121c33;
@@ -34,6 +34,44 @@
 .theme-night .text-red-700 { color: #fca5a5; }
 .theme-night .logo-mark { color: #22335e; }
 .theme-night ::selection { background: rgb(196 85 47 / 0.45); }
+
+/* The client portal is dark too (Jens, Dec 21 2026). Its layout adds .portal-night next to .theme-night;
+   these rules turn the light status colours (amber notes, sky tips, green "live" badges ...) into their
+   night versions. The page preview inside the editor is a separate document and keeps its own colours. */
+.portal-night :is(.bg-white, .bg-stone-50, .hover\:bg-stone-50:hover, .hover\:bg-white:hover) { background-color: var(--surface); }
+.portal-night :is(.bg-stone-100, .bg-stone-200) { background-color: rgb(255 255 255 / 0.08); }
+.portal-night :is(.text-stone-700, .text-neutral-500) { color: var(--muted); }
+.portal-night .text-black { color: var(--ink); }
+/* --brand and --ink turn cream at night, so white writing on them would vanish: use the dark ink instead. */
+.portal-night :is(.bg-brand, .bg-ink):is(.text-white, :has(> .text-white)),
+.portal-night :is(.bg-brand, .bg-ink) > .text-white { color: var(--brand-ink); }
+.portal-night .border-stone-800 { border-color: #1f2a44; }
+.portal-night .bg-stone-800 { background-color: #1f2a44; }
+.portal-night :is(.bg-amber-50, .from-amber-50, .to-amber-50) { background: rgb(245 158 11 / 0.1); }
+.portal-night .bg-amber-100 { background-color: rgb(245 158 11 / 0.18); }
+.portal-night :is(.border-amber-200, .border-amber-300) { border-color: rgb(245 158 11 / 0.35); }
+.portal-night .ring-amber-200 { --tw-ring-color: rgb(245 158 11 / 0.35); }
+.portal-night :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950) { color: #fcd34d; }
+.portal-night :is(.bg-sky-50, .from-sky-50, .to-sky-50) { background: rgb(14 165 233 / 0.1); }
+.portal-night .bg-sky-100 { background-color: rgb(14 165 233 / 0.18); }
+.portal-night :is(.border-sky-200, .border-sky-300) { border-color: rgb(14 165 233 / 0.35); }
+.portal-night .ring-sky-200 { --tw-ring-color: rgb(14 165 233 / 0.35); }
+.portal-night :is(.text-sky-700, .text-sky-800, .text-sky-900, .text-sky-950) { color: #7dd3fc; }
+.portal-night :is(.bg-emerald-50, .from-emerald-50, .to-emerald-50) { background: rgb(16 185 129 / 0.1); }
+.portal-night .bg-emerald-100 { background-color: rgb(16 185 129 / 0.18); }
+.portal-night :is(.border-emerald-200, .border-emerald-300) { border-color: rgb(16 185 129 / 0.35); }
+.portal-night .ring-emerald-200 { --tw-ring-color: rgb(16 185 129 / 0.35); }
+.portal-night :is(.text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950) { color: #6ee7b7; }
+.portal-night :is(.bg-red-50, .from-red-50, .to-red-50) { background: rgb(239 68 68 / 0.1); }
+.portal-night .bg-red-100 { background-color: rgb(239 68 68 / 0.18); }
+.portal-night :is(.border-red-200, .border-red-300) { border-color: rgb(239 68 68 / 0.35); }
+.portal-night .ring-red-200 { --tw-ring-color: rgb(239 68 68 / 0.35); }
+.portal-night :is(.text-red-700, .text-red-800, .text-red-900, .text-red-950) { color: #fca5a5; }
+.portal-night :is(.bg-orange-50, .from-orange-50, .to-orange-50) { background: rgb(249 115 22 / 0.1); }
+.portal-night .bg-orange-100 { background-color: rgb(249 115 22 / 0.18); }
+.portal-night :is(.border-orange-200, .border-orange-300) { border-color: rgb(249 115 22 / 0.35); }
+.portal-night .ring-orange-200 { --tw-ring-color: rgb(249 115 22 / 0.35); }
+.portal-night :is(.text-orange-700, .text-orange-800, .text-orange-900, .text-orange-950) { color: #fdba74; }
 
 @theme inline {
   --color-paper: var(--paper);

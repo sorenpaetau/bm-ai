@@ -2,13 +2,24 @@ import type { Metadata } from "next";
 import { getOptins } from "@/lib/analytics";
 import { requireUser } from "@/lib/auth";
 import { ButtonLink, Card } from "@/components/ui";
-import { CopyEmails } from "./copy-emails";
+import { CopyEmails, CopyText } from "./copy-emails";
 
 export const metadata: Metadata = { title: "Your customers" };
 
 // Everyone who tapped a product and asked to hear from the brand, in one place (Jens, Dec 20 2026: the
 // portal is where clients "reach out to loyal consumers"). The list is the same one Analytics shows; this
 // page is about using it.
+
+// What to invite shoppers to (Jens, Dec 21 2026), and sign-up wording that names them. The winery only
+// offers what it really has, so this is a suggestion to paste into a page's sign-up box, not a default.
+const INVITES = [
+  ["New releases", "Be first to hear when a new vintage or a small-lot wine comes out."],
+  ["Offers and discounts", "A thank-you price for people who already bought your wine."],
+  ["Wine club", "Invite them to join, with what members get."],
+  ["Gift ideas", "Before the holidays, Mother's and Father's Day."],
+  ["Events", "Tastings, release parties, winemaker dinners and harvest days."],
+] as const;
+const SIGNUP_WORDING = "Be the first to hear about new releases, member offers, our wine club, gift ideas and events.";
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 
@@ -78,6 +89,31 @@ export default async function CustomersPage() {
             </li>
           ))}
         </ol>
+      </Card>
+
+      <Card className="p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-ink">What to invite them to</h2>
+        <p className="mt-1 text-sm text-muted">
+          Shoppers sign up in the box at the bottom of your page. Tell them what they&apos;ll get, and send them just that.
+        </p>
+        <ul className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
+          {INVITES.map(([title, body]) => (
+            <li key={title} className="rounded-xl bg-paper p-3 ring-1 ring-line ring-inset">
+              <span className="block font-semibold text-ink">{title}</span>
+              <span className="text-muted">{body}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line p-3 text-sm">
+          <p className="min-w-0 flex-1">
+            <span className="block text-xs font-medium text-muted">Wording for your page&apos;s sign-up box</span>
+            <span className="text-ink">&ldquo;{SIGNUP_WORDING}&rdquo;</span>
+          </p>
+          <CopyText text={SIGNUP_WORDING} label="Copy the wording" />
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          Paste it into &ldquo;Sign-up box&rdquo; in each page&apos;s editor (Products, open a page), and keep only what you really offer.
+        </p>
       </Card>
 
       <Card className="p-0">

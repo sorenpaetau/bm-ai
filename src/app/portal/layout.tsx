@@ -6,7 +6,7 @@ import { SITE } from "@/lib/site";
 import { LogoMark, Wordmark } from "@/components/icons";
 import { Container } from "@/components/ui";
 import { logout } from "../login/actions";
-import { PortalNav } from "./_components/portal-nav";
+import { BillingTabs, PortalNav } from "./_components/portal-nav";
 import { stopWorkingOnCompany } from "../admin/actions";
 
 export const metadata: Metadata = { title: { default: "Client portal", template: `%s | ${SITE.name} portal` } };
@@ -18,7 +18,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const [company] = await sql<{ verifiedAt: Date | null; testPack: string | null }[]>`SELECT verified_at, test_pack FROM companies WHERE id = ${user.companyId}`;
 
   return (
-    <div className="min-h-screen">
+    <div className="theme-night portal-night min-h-screen">
       <header className="sticky top-0 z-30 border-b border-line/80 bg-surface/85 backdrop-blur-xl print:static print:hidden">
         <Container>
           <div className="flex h-16 items-center justify-between gap-4">
@@ -46,6 +46,7 @@ export default async function PortalLayout({ children }: { children: React.React
             </form>
           </div>
           <PortalNav />
+          <BillingTabs />
         </Container>
       </header>
       {user.staff && (
@@ -72,7 +73,7 @@ export default async function PortalLayout({ children }: { children: React.React
         </div>
       )}
       {!company?.verifiedAt && !user.staff && !company?.testPack && (
-        <div className="border-b border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 text-sm text-amber-900 print:hidden">
+        <div className="border-b border-amber-200 bg-amber-50 text-sm text-amber-900 print:hidden">
           <Container className="py-3">
             <strong>We&apos;re confirming your brand.</strong> You can check and edit your pages now. Publishing unlocks once
             B&amp;M has verified your company, usually within one business day.
