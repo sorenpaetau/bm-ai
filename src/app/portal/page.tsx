@@ -154,9 +154,12 @@ export default async function ProductsPage({
         </ul>
       )}
 
-      <section id="more-pages" className="scroll-mt-24 space-y-3 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <section
+        id="more-pages"
+        className={`scroll-mt-24 space-y-3 rounded-2xl p-4 sm:p-5 ${builder ? "border border-line bg-surface" : "border-2 border-accent/70 bg-accent/10 shadow-[var(--shadow-glow)]"}`}
+      >
         <div>
-          <h2 className="font-semibold">{builder ? "What the winery asked for" : "Want pages for more of your wines?"}</h2>
+          <h2 className={builder ? "font-semibold" : "font-serif text-2xl font-medium"}>{builder ? "What the winery asked for" : "Want pages for more of your wines?"}</h2>
           {!builder && (
             <p className="text-sm text-muted">
               Tell us which wines. We build each page from that wine&apos;s page on your website, then you check and approve it. See{" "}

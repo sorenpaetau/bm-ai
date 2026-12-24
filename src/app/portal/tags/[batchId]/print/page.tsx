@@ -45,7 +45,7 @@ export default async function PrintPage({ params }: { params: Promise<{ batchId:
         {labels.map((l) => (
           <div
             key={l.code}
-            className="flex break-inside-avoid flex-col items-center rounded-xl border border-dashed border-line bg-white p-4 text-center print:h-[2.5in] print:justify-center print:rounded-none"
+            className="paper-label flex break-inside-avoid flex-col items-center rounded-xl border border-dashed border-line bg-white p-4 text-center print:h-[2.5in] print:justify-center print:rounded-none"
           >
             <div className="aspect-square w-full max-w-[1.5in] [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: l.svg }} />
             <p className="mt-2 text-xs font-medium text-black">Scan for details & offers</p>

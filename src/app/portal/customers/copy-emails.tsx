@@ -20,3 +20,21 @@ export function CopyEmails({ emails }: { emails: string[] }) {
     </Button>
   );
 }
+
+/** Copies a piece of text, such as suggested sign-up wording. */
+export function CopyText({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={async () => {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }}
+    >
+      {copied ? "Copied" : label}
+    </Button>
+  );
+}

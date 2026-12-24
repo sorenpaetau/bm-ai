@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { LandingContent, Section, SectionType } from "@/lib/landing";
 import { Button, inputClass } from "@/components/ui";
 import { otherButtonIndexes, quickLinkUrl, setQuickLink, type TopicExample } from "../../_lib/builder";
-import { publishBlockers, signoffStatement, websitePictureCount } from "../../_lib/publish";
+import { needsReview, publishBlockers, signoffStatement, websitePictureCount } from "../../_lib/publish";
 import { wineryBox } from "@/lib/ai/winery";
-import { pageStyleId } from "@/lib/page-styles";
+import { KIT_STYLES, PAGE_STYLES, pageStyleId, type PageStyleId } from "@/lib/page-styles";
 import { StylePicker } from "@/components/landing/style-picker";
 import { publish, saveDraft, type Signoff } from "../actions";
 import { ItemList, Panel, TextArea, TextField, Toggle } from "./fields";
@@ -112,6 +112,20 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
     });
   }
 
+  // "Accept page" (Jens, Dec 21 2026): the winery has read the whole page and is happy with it. Marks every
+  // AI-written section they can see as reviewed and ticks the sign-off box, so Publish is one click away.
+  function onAccept() {
+    if (needsReview(latest.current).length > 0)
+      update((d) => {
+        for (const sec of d.sections) if (sec.visible && sec.aiGenerated) sec.reviewed = true;
+      });
+    setApproved(true);
+    setMessage({ kind: "ok", text: "Page accepted. Check the sign-off box below, then press Publish to put it live." });
+  }
+  const modify = () => document.getElementById("edit-page")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const publishLabel = publishing ? "Publishing…" : isLive ? "Publish changes" : "Publish page";
+  const acceptReady = blockers.every((b) => b.startsWith("Review the AI-written") || b.startsWith("B&M hasn't verified"));
+
   const setSection = (i: number) => (section: Section) => update((d) => void (d.sections[i] = section));
   // Photo uploads finish a moment later, so find the section by id in the newest version.
   const updateSection = (id: string) => (fn: (section: Section) => Section) =>
@@ -151,8 +165,24 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
                   View live page
                 </a>
               )}
+              {!staff && (
+                <>
+                  <button type="button" onClick={modify} className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold hover:bg-paper">
+                    Modify page
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onAccept}
+                    disabled={!acceptReady || (approved && needsReview(content).length === 0)}
+                    title={acceptReady ? undefined : "Finish the things listed below first"}
+                    className="rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50"
+                  >
+                    {approved ? "Accepted ✓" : "Accept page"}
+                  </button>
+                </>
+              )}
               <Button type="button" onClick={onPublish} disabled={publishing || !canPublish || !approved || staff}>
-                {publishing ? "Publishing…" : isLive ? "Publish changes" : "Publish page"}
+                {publishLabel}
               </Button>
             </div>
           </div>
@@ -197,7 +227,7 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
           )}
         </div>
 
-        <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
+        <div id="edit-page" className="scroll-mt-24 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
           <p className="font-semibold">Fill in the blanks, top to bottom</p>
           <p className="mt-1">
             {wine
@@ -475,9 +505,34 @@ export function Editor({ productId, slug, initial, live, liveIsCurrent, verified
           </div>
           <TextArea label="Small print at the bottom (optional)" rows={2} value={content.disclaimer} onChange={(v) => update((d) => void (d.disclaimer = v || undefined))} />
         </Panel>
+        {!staff && (
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-4">
+            <p className="mr-auto text-sm text-muted">Done checking? Accept the page, then publish it.</p>
+            <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="rounded-full border border-line px-4 py-2 text-sm font-semibold hover:bg-paper">
+              Back to the top
+            </button>
+            <button
+              type="button"
+              onClick={onAccept}
+              disabled={!acceptReady || (approved && needsReview(content).length === 0)}
+              className="rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50"
+            >
+              {approved ? "Accepted ✓" : "Accept page"}
+            </button>
+            <Button type="button" onClick={onPublish} disabled={publishing || !canPublish || !approved}>
+              {publishLabel}
+            </Button>
+          </div>
+        )}
       </div>
 
-      <Preview productId={productId} version={previewVersion} />
+      <Preview
+        productId={productId}
+        version={previewVersion}
+        style={pageStyleId(content.theme)}
+        hasKit={Boolean(content.theme.brand)}
+        onStyle={(style) => update((d) => void (d.theme.style = style))}
+      />
     </div>
     </PhotoProductContext.Provider>
   );
@@ -520,7 +575,19 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
 }
 
 /** Phone-sized preview of the saved draft. Reloads after each save and keeps its scroll position. */
-function Preview({ productId, version }: { productId: string; version: number }) {
+function Preview({
+  productId,
+  version,
+  style,
+  hasKit,
+  onStyle,
+}: {
+  productId: string;
+  version: number;
+  style: PageStyleId;
+  hasKit: boolean;
+  onStyle: (style: PageStyleId) => void;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const scroll = useRef(0);
   const src = `/portal-preview/${productId}`;
@@ -541,6 +608,7 @@ function Preview({ productId, version }: { productId: string; version: number })
           Open full screen
         </a>
       </div>
+      <LookSwitcher value={style} hasKit={hasKit} onChange={onStyle} />
       <div className="mx-auto w-full max-w-[380px] rounded-[2.2rem] border-[10px] border-stone-800 bg-stone-800 shadow-xl">
         <iframe
           ref={frame}
@@ -550,7 +618,42 @@ function Preview({ productId, version }: { productId: string; version: number })
           className="h-[680px] w-full rounded-[1.6rem] bg-white"
         />
       </div>
-      <p className="mt-2 text-center text-xs text-muted">This is how it looks on a phone. Changes appear here once saved.</p>
+      <p className="mt-2 text-center text-xs text-muted">This is how it looks on a phone. Changes, and a new look, appear here a moment after you make them.</p>
     </aside>
+  );
+}
+
+/**
+ * Try the page's looks right next to the preview (Jens, Dec 21 2026): one small button per look; the
+ * phone preview reloads in that look a moment later. Same choice as "Page style" in Step 5.
+ */
+function LookSwitcher({ value, hasKit, onChange }: { value: PageStyleId; hasKit: boolean; onChange: (style: PageStyleId) => void }) {
+  const looks = PAGE_STYLES.filter((s) => hasKit || !KIT_STYLES.includes(s.id));
+  return (
+    <div className="mb-3 rounded-2xl border border-line bg-surface p-3">
+      <p className="text-xs font-medium text-muted">Try a different look</p>
+      <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Page look">
+        {looks.map((s) => {
+          const on = s.id === value;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onChange(s.id)}
+              title={s.tagline}
+              className={`flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-xs font-semibold ring-1 ring-inset transition ${on ? "bg-brand text-brand-ink ring-brand" : "text-ink ring-line hover:bg-paper"}`}
+            >
+              <span aria-hidden="true" className="flex h-5 w-5 overflow-hidden rounded-full ring-1 ring-black/20">
+                <span className="flex-[2]" style={{ background: s.swatch[0] }} />
+                <span className="flex-1" style={{ background: s.swatch[1] }} />
+              </span>
+              {s.name}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
