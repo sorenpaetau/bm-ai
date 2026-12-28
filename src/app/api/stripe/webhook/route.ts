@@ -26,8 +26,12 @@ export async function POST(req: Request) {
     case "checkout.session.async_payment_succeeded": {
       const session = event.data.object;
       if (session.mode !== "payment") break;
+      // "billing" (the Billing page) can carry tags and page fees; each record call ignores what isn't its own.
       if (session.metadata?.kind === "page_fees") await recordPageFeePayment(session);
-      else await recordTagOrderPayment(session);
+      else if (session.metadata?.kind === "billing") {
+        await recordTagOrderPayment(session);
+        await recordPageFeePayment(session);
+      } else await recordTagOrderPayment(session);
       break;
     }
   }

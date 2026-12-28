@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Portal sections. Jens (Dec 21 2026) wanted four: Products, Customers, Analytics and Billing, with
-// "Your tags" and "Order tags" living under Billing. Those pages keep their own addresses; Billing simply
-// covers them and shows a small row of links to move between them (BILLING_TABS).
+// Portal sections. Jens (Dec 21 2026) wanted four: Products, Customers, Analytics and Billing. Billing is
+// one page to order tags and pay page fees together (Dec 26), plus "Your tags" (BILLING_TABS).
 const isBilling = (p: string) => ["/portal/plan", "/portal/quote", "/portal/tags"].some((b) => p.startsWith(b));
 const NAV = [
   { href: "/portal", label: "Products", match: (p: string) => p === "/portal" || p.startsWith("/portal/products") },
@@ -14,8 +13,7 @@ const NAV = [
   { href: "/portal/plan", label: "Billing", match: isBilling },
 ];
 const BILLING_TABS = [
-  { href: "/portal/plan", label: "Page fees" },
-  { href: "/portal/quote", label: "Order tags" },
+  { href: "/portal/plan", label: "Order & pay" },
   { href: "/portal/tags", label: "Your tags" },
 ];
 

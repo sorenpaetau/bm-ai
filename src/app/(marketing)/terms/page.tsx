@@ -96,7 +96,7 @@ export default function TermsPage() {
               per business.
             </li>
             <li>
-              <strong>Tags:</strong> a one-time price per tag, quoted before you order. Tag orders are billed separately from page fees.
+              <strong>Tags:</strong> a one-time price per tag, quoted before you order. Tags and any page fees due can be paid together in one checkout.
             </li>
             <li>
               You can pay by card in the portal (handled by Stripe) or ask for an invoice. Invoices are due within 30 days. Fees are in
