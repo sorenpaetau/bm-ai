@@ -3,19 +3,29 @@
 import { useActionState, useState } from "react";
 import { Button, Card, inputClass } from "@/components/ui";
 import { formatCents, quoteTags, TAG_QUOTE_FROM, TAG_TIERS, TAG_TYPES, type TagType } from "@/lib/pricing";
-import { payByCard, requestQuote, type QuoteState } from "./actions";
+import { checkout, requestInvoice, type BillingState } from "./actions";
 
 type Line = { productId: string; label: string; quantity: number; tagType: TagType };
 
-export function QuoteForm({ products, canPayByCard }: { products: { id: string; name: string }[]; canPayByCard: boolean }) {
-  const [lines, setLines] = useState<Line[]>([{ productId: products[0]?.id ?? "", label: "", quantity: 1000, tagType: "standard" }]);
-  const [requestState, requestAction, requesting] = useActionState<QuoteState, FormData>(requestQuote, {});
-  const [payState, payAction, paying] = useActionState<QuoteState, FormData>(payByCard, {});
+/** A landing page fee still to pay, shown under the tags and paid in the same checkout. */
+export type FeeDue = { id: string; label: string; amountCents: number; invoiced: boolean };
+
+/**
+ * The Billing page's order (Jens, Dec 21 and 26 2026): tags for each product, then every landing page fee
+ * still to pay, one total, and one button to pay it all by card (or ask for one invoice).
+ */
+export function OrderForm({ products, fees, canPayByCard }: { products: { id: string; name: string }[]; fees: FeeDue[]; canPayByCard: boolean }) {
+  const [lines, setLines] = useState<Line[]>([{ productId: products[0]?.id ?? "", label: "", quantity: fees.length ? 0 : 1000, tagType: "standard" }]);
+  const [requestState, requestAction, requesting] = useActionState<BillingState, FormData>(requestInvoice, {});
+  const [payState, payAction, paying] = useActionState<BillingState, FormData>(checkout, {});
   const state = requestState.ok ? requestState : { error: payState.error ?? requestState.error };
   const pending = requesting || paying;
   const nameOf = (l: Line) => products.find((p) => p.id === l.productId)?.name ?? l.label;
   const quote = quoteTags(lines.map((l) => ({ label: nameOf(l), quantity: l.quantity || 0, tagType: l.tagType })));
   const set = (i: number, patch: Partial<Line>) => setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  const feeCents = fees.reduce((n, f) => n + f.amountCents, 0);
+  const total = quote.totalCents + feeCents;
+  const empty = quote.totalQuantity === 0 && fees.length === 0;
   // Very large orders get a price from us, so they can't be paid by card straight away.
   const cardOk = canPayByCard && !quote.quoteOnly;
 
@@ -96,18 +106,18 @@ export function QuoteForm({ products, canPayByCard }: { products: { id: string; 
       </Card>
 
       <Card>
-        <h2 className="font-semibold">Your price</h2>
-        {quote.totalQuantity === 0 ? (
-          <p className="mt-2 text-sm text-muted">Enter a quantity to see your price.</p>
+        <h2 className="font-semibold">Your total</h2>
+        {empty ? (
+          <p className="mt-2 text-sm text-muted">Enter a number of tags to see your price.</p>
         ) : (
           <>
             <table className="mt-3 w-full text-sm">
               <thead className="text-left text-xs text-muted">
                 <tr>
                   <th className="pb-2 font-medium">Item</th>
-                  <th className="pb-2 text-right font-medium">Tags</th>
-                  <th className="pb-2 text-right font-medium">Each</th>
-                  <th className="pb-2 text-right font-medium">Total</th>
+                  <th className="pb-2 pl-3 text-right font-medium">Qty</th>
+                  <th className="pb-2 pl-3 text-right font-medium">Each</th>
+                  <th className="pb-2 pl-3 text-right font-medium">Total</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -117,26 +127,39 @@ export function QuoteForm({ products, canPayByCard }: { products: { id: string; 
                       {q.label || "Tags"}
                       <span className="block text-xs text-muted">{TAG_TYPES[q.tagType].label}</span>
                     </td>
-                    <td className="py-2 text-right">{q.quantity.toLocaleString()}</td>
-                    <td className="py-2 text-right">{formatCents(q.unitCents)}</td>
-                    <td className="py-2 text-right">{formatCents(q.totalCents)}</td>
+                    <td className="py-2 pl-3 text-right">{q.quantity.toLocaleString()}</td>
+                    <td className="py-2 pl-3 text-right">{formatCents(q.unitCents)}</td>
+                    <td className="py-2 pl-3 text-right">{formatCents(q.totalCents)}</td>
+                  </tr>
+                ))}
+                {fees.map((f) => (
+                  <tr key={f.id}>
+                    <td className="py-2">
+                      {f.label}
+                      <span className="block text-xs text-muted">Yearly page fee{f.invoiced ? " · on an invoice we sent you" : ""}</span>
+                    </td>
+                    <td className="py-2 pl-3 text-right">1</td>
+                    <td className="py-2 pl-3 text-right">{formatCents(f.amountCents)}</td>
+                    <td className="py-2 pl-3 text-right">{formatCents(f.amountCents)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t-2 border-ink font-semibold">
                   <td className="pt-2">Total</td>
-                  <td className="pt-2 text-right">{quote.totalQuantity.toLocaleString()}</td>
                   <td />
-                  <td className="pt-2 text-right">{formatCents(quote.totalCents)}</td>
+                  <td />
+                  <td className="pt-2 text-right">{formatCents(total)}</td>
                 </tr>
               </tfoot>
             </table>
-            <p className="mt-3 text-xs text-muted">
-              Your whole order gets the {formatCents(quote.tierCents)}-per-tag rate for {quote.totalQuantity.toLocaleString()} tags. Bigger
-              orders pay less per tag (down to {formatCents(TAG_TIERS[TAG_TIERS.length - 1].cents)} each). Page fees are billed separately, not on
-              this order.
-            </p>
+            {quote.totalQuantity > 0 && (
+              <p className="mt-3 text-xs text-muted">
+                Your {quote.totalQuantity.toLocaleString()} tags all get the {formatCents(quote.tierCents)}-per-tag rate. Bigger orders pay less
+                per tag (down to {formatCents(TAG_TIERS[TAG_TIERS.length - 1].cents)} each). Tags you don&apos;t use, we can reprogram for
+                another page for a small fee.
+              </p>
+            )}
             {quote.quoteOnly && (
               <p className="mt-2 rounded-lg bg-sky-50 p-3 text-xs text-sky-950 ring-1 ring-sky-200 ring-inset">
                 Orders of {TAG_QUOTE_FROM.toLocaleString("en-US")} tags or more get a price from us. The total above is the most you&apos;d
@@ -153,22 +176,22 @@ export function QuoteForm({ products, canPayByCard }: { products: { id: string; 
         {cardOk ? (
           <>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button type="submit" disabled={pending || quote.totalQuantity === 0}>
-                {paying ? "Opening secure checkout…" : `Pay ${quote.totalCents ? formatCents(quote.totalCents) : ""} by card`}
+              <Button type="submit" disabled={pending || empty}>
+                {paying ? "Opening secure checkout…" : `Check out · pay ${total ? formatCents(total) : ""}`}
               </Button>
-              <Button type="submit" variant="ghost" formAction={requestAction} disabled={pending || quote.totalQuantity === 0}>
+              <Button type="submit" variant="ghost" formAction={requestAction} disabled={pending || empty}>
                 {requesting ? "Sending…" : "Request an invoice instead"}
               </Button>
             </div>
             <p className="mt-2 text-xs text-muted">
-              Card payments are handled by Stripe. You&apos;ll add your shipping address there, and get a receipt by email. We
-              program and ship your tags once the payment goes through.
+              Card payments are handled by Stripe, and you get a receipt by email.
+              {quote.totalQuantity > 0 && " You'll add your shipping address there. We program and ship your tags once the payment goes through."}
             </p>
           </>
         ) : (
           <>
-            <Button type="submit" disabled={pending || quote.totalQuantity === 0} className="mt-4">
-              {pending ? "Sending…" : "Request this order"}
+            <Button type="submit" disabled={pending || empty} className="mt-4">
+              {pending ? "Sending…" : "Request an invoice"}
             </Button>
             <p className="mt-2 text-xs text-muted">Nothing is charged now. We&apos;ll confirm by email and send an invoice.</p>
           </>

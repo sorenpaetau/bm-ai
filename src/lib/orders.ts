@@ -20,19 +20,21 @@ export async function recordTagOrderPayment(session: Stripe.Checkout.Session): P
     ? { name: shipping.name, phone: session.customer_details?.phone ?? null, address: shipping.address }
     : null;
   const paymentIntent = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null);
+  // The Billing page's checkout can carry page fees too (metadata.kind "billing"): only tag_cents is for tags.
+  const tagCents = session.metadata?.kind === "billing" ? Number(session.metadata.tag_cents) : session.amount_total;
 
   const [order] = await sql<{ id: string; companyId: string; lines: OrderLine[]; totalCents: number; notes: string | null; requestedBy: string | null }[]>`
     UPDATE quotes
-    SET status = 'paid', paid_at = now(), amount_paid_cents = ${session.amount_total ?? null},
+    SET status = 'paid', paid_at = now(), amount_paid_cents = ${tagCents ?? null},
         stripe_payment_intent_id = ${paymentIntent}, ship_to = ${shipTo ? sql.json(shipTo) : null}
     WHERE id = ${quoteId} AND stripe_session_id = ${session.id} AND status = 'draft'
     RETURNING id, company_id, lines, total_cents, notes, requested_by`;
   if (!order) return false;
 
-  if (session.amount_total !== order.totalCents) {
-    console.error(`Order ${orderNumber(order.id)}: Stripe charged ${session.amount_total} cents but the order total is ${order.totalCents}.`);
+  if (tagCents !== order.totalCents) {
+    console.error(`Order ${orderNumber(order.id)}: Stripe charged ${tagCents} cents for tags but the order total is ${order.totalCents}.`);
   }
-  await alertStaffOfPaidOrder(order, session.amount_total ?? order.totalCents, shipTo, session.customer_details?.email ?? null);
+  await alertStaffOfPaidOrder(order, tagCents ?? order.totalCents, shipTo, session.customer_details?.email ?? null);
   return true;
 }
 

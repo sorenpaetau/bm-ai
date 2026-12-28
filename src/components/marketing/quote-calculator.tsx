@@ -145,7 +145,7 @@ export function QuoteCalculator() {
         )}
 
         <p className="mt-5 text-xs text-white/70">
-          Page fees are billed separately and are not part of this tag price. This is an estimate; we confirm the final
+          Page fees are not part of this tag price; in your portal you pay tags and page fees in one checkout. This is an estimate; we confirm the final
           price on your quote.
         </p>
 

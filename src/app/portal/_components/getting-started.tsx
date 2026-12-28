@@ -66,7 +66,7 @@ export async function GettingStarted({ user }: { user: CurrentUser & { companyId
       href: p.pages ? "/portal#pages" : undefined,
     },
     { title: "Approve and publish", body: "Your page goes live the moment you approve it.", done: p.live > 0, href: p.pages ? "/portal#pages" : undefined },
-    { title: "Order tags", body: "Stickers for the bottle, or wet inlays for under the label.", done: p.tagOrders > 0, href: "/portal/quote" },
+    { title: "Order tags", body: "Stickers for the bottle, or wet inlays for under the label.", done: p.tagOrders > 0, href: "/portal/plan#order" },
     { title: "Watch the taps", body: "See every tap by day, city and phone.", done: p.taps > 0, href: "/portal/analytics" },
     { title: "Reach your customers", body: "Everyone who signed up on your pages, ready to invite.", done: p.customers > 0, href: "/portal/customers" },
   ];

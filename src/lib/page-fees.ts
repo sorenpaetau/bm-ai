@@ -76,7 +76,9 @@ export async function listPageFees(opts: { companyId: string } | { unpaid: true 
 /** Marks page fees paid after Stripe Checkout. Returns true the first time, false if already recorded. */
 export async function recordPageFeePayment(session: Stripe.Checkout.Session): Promise<boolean> {
   const companyId = session.metadata?.company_id;
-  if (session.mode !== "payment" || session.metadata?.kind !== "page_fees" || !companyId || session.payment_status !== "paid") return false;
+  // "page_fees": the older fees-only checkout. "billing": the Billing page's checkout of tags + page fees.
+  const kind = session.metadata?.kind;
+  if (session.mode !== "payment" || (kind !== "page_fees" && kind !== "billing") || !companyId || session.payment_status !== "paid") return false;
   const paymentIntent = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null);
   const paid = await sql<{ id: string; amountCents: number; year: number; productName: string }[]>`
     UPDATE page_fees f SET status = 'paid', paid_at = now(), stripe_payment_intent_id = ${paymentIntent}
@@ -86,15 +88,15 @@ export async function recordPageFeePayment(session: Stripe.Checkout.Session): Pr
     RETURNING f.id, f.amount_cents, f.year, p.name AS product_name`;
   if (!paid.length) return false;
   const total = paid.reduce((n, f) => n + f.amountCents, 0);
-  if (session.amount_total !== null && session.amount_total !== total) {
-    console.error(`Page fees: Stripe charged ${session.amount_total} cents but the fees add up to ${total}.`);
-  }
+  // On a combined checkout only part of the charge is page fees: the session says how much.
+  const charged = kind === "billing" ? Number(session.metadata?.page_fee_cents ?? NaN) : session.amount_total;
+  if (charged !== null && charged !== total) console.error(`Page fees: Stripe charged ${charged} cents for page fees but they add up to ${total}.`);
   const [company] = await sql<{ name: string }[]>`SELECT name FROM companies WHERE id = ${companyId}`;
   await sendEmail({
     to: staffAlertRecipients(),
-    subject: `Page fees paid: ${company?.name ?? "a brand"}, ${formatCents(session.amount_total ?? total)}`,
+    subject: `Page fees paid: ${company?.name ?? "a brand"}, ${formatCents(total)}`,
     text: [
-      `${company?.name ?? "A brand"} paid ${formatCents(session.amount_total ?? total)} by card for landing page fees:`,
+      `${company?.name ?? "A brand"} paid ${formatCents(total)} by card for landing page fees${kind === "billing" && session.metadata?.order_number ? ` (with tag order ${session.metadata.order_number})` : ""}:`,
       ...paid.map((f) => `- ${pageFeeLabel(f)}: ${formatCents(f.amountCents)}`),
       "",
       `All page fees: ${SITE.url.replace(/\/$/, "")}/admin#page-fees`,

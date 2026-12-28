@@ -110,7 +110,7 @@ export type Quote = {
   quoteOnly: boolean;
 };
 
-/** Tags only. Page fees are billed on their own, never on a tag order. */
+/** Tags only. Page fees are their own lines on the Billing checkout and never change the tag rate. */
 export function quoteTags(inputs: QuoteLineInput[]): Quote {
   const lines = inputs.filter((l) => l.quantity > 0);
   const totalQuantity = lines.reduce((n, l) => n + l.quantity, 0);

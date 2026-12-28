@@ -53,8 +53,9 @@ adds its pages under it; it can add nav links there in a small, separate commit.
   Publishing copies one to the other. A company must be verified (`companies.verified_at`) to publish.
 - **Pricing.** All prices come from `src/lib/pricing.ts`. Tag tiers apply to the whole order (50,000+ tags is
   quote only). Landing pages have a yearly fee per page from the day it first went live (`PAGE_FEE_CENTS`,
-  e.g. $100, $50, $20, then free), tracked in `page_fees` (`src/lib/page-fees.ts`) and billed on its own, never
-  part of a tag quote. The free kit (`FREE_KIT`) makes one page's first year free.
+  e.g. $100, $50, $20, then free), tracked in `page_fees` (`src/lib/page-fees.ts`). Page fees never change the tag rate, but the
+  portal's Billing page puts the tags being ordered and every unpaid page fee in one total and one Stripe
+  checkout (Jens, Dec 26 2026; `src/app/portal/plan`). The free kit (`FREE_KIT`) makes one page's first year free.
 - **B&M builds the pages.** Only B&M staff create, copy or AI-redraft pages (`canBuildPages` in
   `src/app/portal/_lib/roles.ts`; staff batch-build from `/admin/build/<companyId>`). Winery logins check, edit,
   ask for changes (`change_requests`), approve and publish.
