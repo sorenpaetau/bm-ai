@@ -151,8 +151,11 @@ export async function requestInvoice(_prev: BillingState, form: FormData): Promi
   if (user.staff) return { error: "B&M staff can't order for a winery. The winery orders from its own login." };
   const order = await readTagOrder(user, form);
   if ("error" in order) return order;
-  const fees = (await unpaidFees(user.companyId)).filter((f) => f.status === "due");
-  if (!order.lines.length && !fees.length) return { error: "Add some tags to your order. You have no page fees to pay right now." };
+  const unpaid = await unpaidFees(user.companyId);
+  const fees = unpaid.filter((f) => f.status === "due");
+  if (!order.lines.length && !fees.length) {
+    return { error: unpaid.length ? "Your page fees are already on an invoice we sent you. Add tags to order more." : "Add some tags to your order. You have no page fees to pay right now." };
+  }
 
   let number: string | null = null;
   if (order.lines.length) {

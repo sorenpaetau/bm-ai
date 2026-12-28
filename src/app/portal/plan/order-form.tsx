@@ -26,6 +26,8 @@ export function OrderForm({ products, fees, canPayByCard }: { products: { id: st
   const feeCents = fees.reduce((n, f) => n + f.amountCents, 0);
   const total = quote.totalCents + feeCents;
   const empty = quote.totalQuantity === 0 && fees.length === 0;
+  // Fees already on an invoice we sent can be paid by card, but asking for another invoice adds nothing.
+  const invoiceable = quote.totalQuantity > 0 || fees.some((f) => !f.invoiced);
   // Very large orders get a price from us, so they can't be paid by card straight away.
   const cardOk = canPayByCard && !quote.quoteOnly;
 
@@ -179,7 +181,7 @@ export function OrderForm({ products, fees, canPayByCard }: { products: { id: st
               <Button type="submit" disabled={pending || empty}>
                 {paying ? "Opening secure checkout…" : `Check out · pay ${total ? formatCents(total) : ""}`}
               </Button>
-              <Button type="submit" variant="ghost" formAction={requestAction} disabled={pending || empty}>
+              <Button type="submit" variant="ghost" formAction={requestAction} disabled={pending || !invoiceable}>
                 {requesting ? "Sending…" : "Request an invoice instead"}
               </Button>
             </div>
@@ -190,9 +192,10 @@ export function OrderForm({ products, fees, canPayByCard }: { products: { id: st
           </>
         ) : (
           <>
-            <Button type="submit" disabled={pending || empty} className="mt-4">
+            <Button type="submit" disabled={pending || !invoiceable} className="mt-4">
               {pending ? "Sending…" : "Request an invoice"}
             </Button>
+            {!invoiceable && !empty && <p className="mt-2 text-xs text-muted">Your page fees are already on an invoice we sent you.</p>}
             <p className="mt-2 text-xs text-muted">Nothing is charged now. We&apos;ll confirm by email and send an invoice.</p>
           </>
         )}
